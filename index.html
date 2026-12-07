@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Servicio - Dashboard</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://xasdwtlspuexreyqtifp.supabase.co" crossorigin>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.4/dist/umd/supabase.min.js"></script>
+    <!-- Scripts diferidos: Alpine debe ir ÚLTIMO para que Chart.js y alertify ya estén cargados -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/alertify.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/alertify.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/themes/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Cifras alineadas en columnas (montos, cantidades) */
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+        }
+
+        .sidebar-mobile {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-mobile.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 39;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar-mobile {
+                transform: translateX(0) !important;
+            }
+
+            .sidebar-overlay {
+                display: none !important;
+            }
+
+            .menu-toggle {
+                display: none !important;
+            }
+        }
+
+        /* Barras de progreso: la única animación, responde a la carga de datos */
+        .bar-fill {
+            transition: width 0.6s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bar-fill, .sidebar-mobile {
+                transition: none;
+            }
+        }
+
+        button:focus-visible, a:focus-visible, select:focus-visible {
+            outline: 2px solid #0284c7;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800" x-data="dashboardApp()" x-init="initDashboard()">
+
+    <!-- Overlay para móvil -->
+    <div class="sidebar-overlay" :class="{ 'show': mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar-mobile fixed left-0 top-0 h-full w-64 gradient-bg text-white z-40 lg:block"
+        :class="{ 'open': mobileMenuOpen }">
+        <div class="p-6">
+            <div class="mb-6">
+                <div class="flex items-center space-x-3 mb-3">
+                    <i class="fas fa-car-side text-4xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">Auto Servicio</h1>
+                        <p class="text-xs text-blue-200">Sistema de Gestión</p>
+                    </div>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
+                    <p class="text-xs text-blue-200 mb-0.5">Sucursal</p>
+                    <p class="font-semibold capitalize text-sm" x-text="userBranch || 'Cargando...'"></p>
+                </div>
+            </div>
+            <!--
+                CONTROL DE ACCESO POR ROL (sidebar)
+                ------------------------------------
+                - "Ventas": oculto para 'supervisor'.
+                - "Usuarios": visible para 'admin' y 'supervisor'.
+                - "Precios Personalizados": visible SOLO para 'admin'.
+                Esto es solo control de UI/UX. NO reemplaza la validación de permisos
+                en cada página (profiles.role) ni las RLS policies en Supabase.
+            -->
+            <nav class="space-y-2">
+                <a href="index.html" class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg"><i
+                        class="fas fa-home w-5"></i><span class="font-medium">Dashboard</span></a>
+                <!--<a href="ventas-cisternas.html" x-show="userBranch === 'geminis'"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                    <i class="fas fa-truck w-5"></i><span>Cisternas</span>
+                </a>-->
+                <a href="ventas.html" x-show="userRole !== 'supervisor'"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-shopping-cart w-5"></i><span>Ventas</span></a>
+                <a href="cuentas-cobrar.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span></a>
+                <a href="clientes.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-users w-5"></i><span>Clientes</span></a>
+                <a href="inventario.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-boxes w-5"></i><span>Inventario</span></a>
+                <a href="gastos.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-receipt w-5"></i><span>Gastos</span></a>
+                <a href="usuarios.html" x-show="userRole === 'admin' || userRole === 'supervisor'"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-user-cog w-5"></i><span>Usuarios</span></a>
+                <a href="reportes.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-chart-line w-5"></i><span>Reportes</span></a>
+                <a href="resumen-diario.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-file-alt w-5"></i><span>Resumen Diario</span></a>
+                <a href="precios-personalizados.html" x-show="userRole === 'admin'"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-file-alt w-5"></i><span>Precios Personalizados</span></a>
+            </nav>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-black bg-opacity-20">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center font-bold"
+                    x-text="userInitials"></div>
+                <div>
+                    <p class="text-sm font-medium" x-text="userName || 'Usuario'"></p>
+                    <p class="text-xs text-blue-200 capitalize" x-text="userRole || 'Cargando...'"></p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64 min-h-screen flex flex-col">
+        <header class="bg-white shadow-sm border-b px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Abrir menú"
+                    class="menu-toggle lg:hidden text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                    <p class="text-sm text-gray-500" x-text="'Resumen del ' + formatDateLong(new Date())"></p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Selector de sucursal (ADMIN y SUPERVISOR) -->
+                <div x-show="userRole === 'admin' || userRole === 'supervisor'" class="hidden md:block">
+                    <select x-model="selectedBranch" @change="refreshDashboard()" aria-label="Sucursal"
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                        <option value="all">🌐 Todas las Sucursales (Consolidado)</option>
+                        <template x-for="branch in availableBranches" :key="branch">
+                            <option :value="branch" x-text="branch.charAt(0).toUpperCase() + branch.slice(1)"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <div class="hidden md:flex items-center bg-blue-50 px-4 py-2 rounded-lg">
+                    <i class="fas fa-dollar-sign text-green-600 mr-2"></i>
+                    <span class="text-sm text-gray-600">Tasa: </span>
+                    <span class="text-sm font-bold text-blue-600 ml-1 tabular"
+                        x-text="'Bs. ' + (parseFloat(exchangeRate) || 700.22).toFixed(2)"></span>
+                </div>
+                <button class="relative p-2 text-gray-400 hover:text-gray-600" aria-label="Notificaciones">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span x-show="lowStockCount > 0" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <button onclick="logout()"
+                    class="flex items-center space-x-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition shadow-sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="font-medium">Salir</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6">
+            <div x-show="loading" class="text-center py-12">
+                <i class="fas fa-circle-notch fa-spin text-4xl text-blue-500"></i>
+                <p class="mt-4 text-gray-600">Cargando dashboard...</p>
+            </div>
+
+            <div x-show="!loading" x-cloak class="space-y-6">
+
+                <!-- Fila 1: indicadores del día -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-gray-500">Ventas de hoy</p>
+                            <span class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                                <i class="fas fa-shopping-cart"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="stats.todaySales"></p>
+                        <p class="text-xs mt-2" :class="salesTrend.cls">
+                            <i class="fas" :class="salesTrend.icon"></i>
+                            <span x-text="salesTrend.text"></span>
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-gray-500">Ingresos de hoy</p>
+                            <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="fas fa-dollar-sign"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtUsd(stats.todayRevenue)"></p>
+                        <p class="text-xs text-gray-500 mt-2 tabular" x-text="fmtBs(stats.todayRevenue)"></p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-gray-500">Piezas vendidas hoy</p>
+                            <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i class="fas fa-cogs"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="stats.unitsToday"></p>
+                        <p class="text-xs text-gray-500 mt-2 tabular"
+                            x-text="stats.todaySales > 0 ? (stats.unitsToday / stats.todaySales).toFixed(1) + ' piezas por venta' : 'Aún sin ventas hoy'">
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-gray-500">Cuentas por cobrar</p>
+                            <span class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtUsd(stats.creditAccounts)"></p>
+                        <p class="text-xs mt-2" :class="stats.creditCustomers > 0 ? 'text-rose-600' : 'text-gray-500'">
+                            <i class="fas fa-user-clock" x-show="stats.creditCustomers > 0"></i>
+                            <span
+                                x-text="stats.creditCustomers > 0 ? stats.creditCustomers + (stats.creditCustomers === 1 ? ' cliente con saldo' : ' clientes con saldo') : 'Sin saldos pendientes'"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fila 2: indicadores del mes e inventario -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Ingresos del mes</p>
+                            <p class="text-xl font-semibold text-gray-900 tabular" x-text="fmtUsd(stats.monthRevenue)"></p>
+                        </div>
+                        <p class="text-xs text-gray-500 text-right tabular" x-text="stats.monthSales + ' ventas'"></p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Ticket promedio del mes</p>
+                            <p class="text-xl font-semibold text-gray-900 tabular" x-text="fmtUsd(stats.avgTicket)"></p>
+                        </div>
+                        <p class="text-xs text-gray-500 text-right">por venta</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Productos con stock bajo</p>
+                            <p class="text-xl font-semibold tabular"
+                                :class="lowStockCount > 0 ? 'text-amber-600' : 'text-gray-900'" x-text="lowStockCount"></p>
+                        </div>
+                        <a href="inventario.html" class="text-xs text-sky-700 hover:underline">Ver inventario</a>
+                    </div>
+                </div>
+
+                <!-- Gráficos -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 lg:col-span-2">
+                        <div class="flex items-baseline justify-between mb-4">
+                            <h3 class="text-base font-semibold text-gray-800">Ventas de la semana</h3>
+                            <p class="text-sm text-gray-500 tabular">
+                                <span x-text="fmtUsd(weekTotal)"></span> esta semana
+                            </p>
+                        </div>
+                        <div style="position: relative; height: 240px;">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <h3 class="text-base font-semibold text-gray-800 mb-4">Ingresos por forma de pago</h3>
+                        <p class="text-xs text-gray-500 -mt-3 mb-3">Acumulado del mes</p>
+                        <div x-show="paymentTotal === 0" class="text-center py-10 text-gray-400">
+                            <i class="fas fa-wallet text-3xl mb-2"></i>
+                            <p class="text-sm">Aún no hay ventas completadas este mes</p>
+                        </div>
+                        <div x-show="paymentTotal > 0">
+                            <div style="position: relative; height: 150px;">
+                                <canvas id="paymentChart"></canvas>
+                            </div>
+                            <ul class="mt-4 space-y-2">
+                                <template x-for="(item, i) in paymentBreakdown" :key="item.label">
+                                    <li class="flex items-center justify-between text-sm">
+                                        <span class="flex items-center text-gray-600">
+                                            <span class="w-2.5 h-2.5 rounded-full mr-2"
+                                                :style="'background:' + chartColors[i % chartColors.length]"></span>
+                                            <span x-text="item.label"></span>
+                                        </span>
+                                        <span class="tabular text-gray-800">
+                                            <span x-text="fmtUsd(item.value)"></span>
+                                            <span class="text-gray-400 text-xs ml-1"
+                                                x-text="Math.round(item.value / paymentTotal * 100) + '%'"></span>
+                                        </span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listados -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+                    <!-- Actividad reciente -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <h3 class="text-base font-semibold text-gray-800 mb-4">Actividad reciente</h3>
+                        <div x-show="activityLoaded && recentActivity.length === 0" class="text-center py-8 text-gray-400">
+                            <i class="fas fa-history text-3xl mb-2"></i>
+                            <p class="text-sm">Las ventas que registres aparecerán aquí</p>
+                        </div>
+                        <ul class="divide-y divide-gray-100">
+                            <template x-for="activity in recentActivity" :key="activity.id">
+                                <li class="flex items-center justify-between py-3 gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <span
+                                            class="w-9 h-9 shrink-0 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                            <i class="fas fa-check text-sm"></i>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-medium text-gray-900 truncate"
+                                                x-text="activity.customer"></p>
+                                            <p class="text-xs text-gray-500 truncate" x-text="activity.description"></p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <p class="text-sm font-semibold text-emerald-600 tabular" x-text="activity.amount"></p>
+                                        <p class="text-xs text-gray-500" x-text="activity.time"></p>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    <!-- Más vendidos -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <h3 class="text-base font-semibold text-gray-800">Productos más vendidos</h3>
+                        <p class="text-xs text-gray-500 mb-4">Piezas vendidas en el mes</p>
+                        <div x-show="itemsLoaded && topProducts.length === 0" class="text-center py-8 text-gray-400">
+                            <i class="fas fa-chart-bar text-3xl mb-2"></i>
+                            <p class="text-sm">Sin ventas este mes</p>
+                        </div>
+                        <ul class="space-y-4">
+                            <template x-for="product in topProducts" :key="product.name">
+                                <li>
+                                    <div class="flex items-center justify-between text-sm mb-1.5 gap-3">
+                                        <span class="text-gray-800 truncate" x-text="product.name"></span>
+                                        <span class="font-semibold text-gray-900 tabular shrink-0"
+                                            x-text="product.quantity"></span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-2">
+                                        <div class="bar-fill h-2 rounded-full bg-sky-500"
+                                            :style="'width:' + product.percent + '%'"></div>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    <!-- Stock bajo -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <div class="flex items-baseline justify-between">
+                            <h3 class="text-base font-semibold text-gray-800">Reposición necesaria</h3>
+                            <a href="inventario.html" class="text-xs text-sky-700 hover:underline">Ver todo</a>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-4">Productos en o por debajo del mínimo</p>
+
+                        <div x-show="stockLoaded && stockUnavailable" class="text-center py-8 text-gray-400">
+                            <i class="fas fa-boxes text-3xl mb-2"></i>
+                            <p class="text-sm">No se pudo leer el stock de los productos</p>
+                            <p class="text-xs mt-1">Revisa los nombres de columna en STOCK_COLUMNS</p>
+                        </div>
+                        <div x-show="stockLoaded && !stockUnavailable && lowStockList.length === 0"
+                            class="text-center py-8 text-gray-400">
+                            <i class="fas fa-circle-check text-3xl mb-2 text-emerald-400"></i>
+                            <p class="text-sm">Todo el inventario está sobre el mínimo</p>
+                        </div>
+                        <ul class="divide-y divide-gray-100">
+                            <template x-for="p in lowStockList" :key="p.id">
+                                <li class="flex items-center justify-between py-3 gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-gray-900 truncate" x-text="p.name"></p>
+                                        <p class="text-xs text-gray-500 tabular"
+                                            x-text="'Mínimo: ' + p.min"></p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold tabular"
+                                            :class="p.stock <= 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'"
+                                            x-text="p.stock <= 0 ? 'Agotado' : p.stock + ' en stock'"></span>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-white border-t px-6 py-4 text-center text-sm text-gray-500">
+            <p>&copy; 2026 Auto Servicio. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://xasdwtlspuexreyqtifp.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhhc2R3dGxzcHVleHJleXF0aWZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODQ2MDksImV4cCI6MjExMDg2MDYwOX0.BYffuy97T_-Ri_ckBmtodUtPCehhFpF4IJoE6DaXSyM';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ============================================
+        // CONFIGURACIÓN (ajusta estos valores a tu base de datos)
+        // ============================================
+
+        // Nombres posibles de las columnas de stock y de stock mínimo en la tabla "products".
+        // Se usa el primero que exista en cada producto.
+        const STOCK_COLUMNS = ['stock', 'stock_quantity', 'quantity', 'current_stock'];
+        const MIN_STOCK_COLUMNS = ['min_stock', 'stock_min', 'min_level', 'minimum_stock'];
+        const DEFAULT_MIN_STOCK = 5; // se usa si el producto no tiene mínimo definido
+
+        // Ventas con estos estados no cuentan en el dashboard
+        const EXCLUDED_STATUSES = ['cancelled', 'canceled', 'anulada', 'anulado'];
+
+        // Nombres legibles para las formas de pago
+        const PAYMENT_LABELS = {
+            efectivo: 'Efectivo', credito: 'Crédito', transferencia: 'Transferencia',
+            pago_movil: 'Pago móvil', punto: 'Punto de venta', zelle: 'Zelle', divisas: 'Divisas'
+        };
+
+        async function logout() {
+            try {
+                await supabase.auth.signOut();
+                localStorage.clear();
+                if (typeof alertify !== 'undefined') {
+                    alertify.success('Sesión cerrada correctamente');
+                }
+                setTimeout(() => { window.location.href = 'login.html'; }, 1000);
+            } catch (error) {
+                console.error('Error al cerrar sesión:', error);
+                window.location.href = 'login.html';
+            }
+        }
+
+        function ensureValidRate(rate) {
+            const parsed = parseFloat(rate);
+            if (isNaN(parsed) || parsed <= 0) {
+                console.warn('⚠️ Tasa inválida detectada, usando valor por defecto 700.22');
+                return 700.22;
+            }
+            return parsed;
+        }
+
+        // ============================================
+        // UTILIDADES DE FECHA - ZONA HORARIA CARACAS (UTC-4, sin horario de verano)
+        // Se trabaja con fechas "YYYY-MM-DD" de Caracas y se convierten a ISO con
+        // el desfase explícito, para que no dependan de la zona del navegador.
+        // ============================================
+        const DateUtils = {
+            TIMEZONE: 'America/Caracas',
+
+            ymd(date = new Date()) {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: this.TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+                }).format(date);
+            },
+
+            startISO(ymd) {
+                return new Date(ymd + 'T00:00:00-04:00').toISOString();
+            },
+
+            add(ymd, days) {
+                const d = new Date(ymd + 'T12:00:00Z');
+                d.setUTCDate(d.getUTCDate() + days);
+                return d.toISOString().slice(0, 10);
+            },
+
+            // 0 = lunes ... 6 = domingo
+            weekdayIndex(ymd) {
+                return (new Date(ymd + 'T12:00:00Z').getUTCDay() + 6) % 7;
+            },
+
+            monday(ymd) {
+                return this.add(ymd, -this.weekdayIndex(ymd));
+            },
+
+            formatDateLong(date) {
+                return new Intl.DateTimeFormat('es-VE', {
+                    timeZone: this.TIMEZONE, day: 'numeric', month: 'long', year: 'numeric'
+                }).format(date);
+            }
+        };
+
+        // Trae todas las filas de una consulta, página por página (Supabase limita a 1000 por defecto)
+        async function fetchAll(makeQuery) {
+            const pageSize = 1000;
+            let from = 0;
+            let rows = [];
+            while (true) {
+                const { data, error } = await makeQuery().range(from, from + pageSize - 1);
+                if (error) throw error;
+                rows = rows.concat(data || []);
+                if (!data || data.length < pageSize || from > 50000) break;
+                from += pageSize;
+            }
+            return rows;
+        }
+
+        // Instancias de Chart.js FUERA del estado de Alpine (evita proxies reactivos)
+        let salesChartInstance = null;
+        let paymentChartInstance = null;
+
+        function dashboardApp() {
+            return {
+                mobileMenuOpen: false,
+                loading: true,
+                userName: '',
+                userRole: '',
+                userBranch: '',
+                userInitials: '??',
+                exchangeRate: 700.22,
+
+                selectedBranch: 'all',
+                availableBranches: [],
+
+                activityLoaded: false,
+                itemsLoaded: false,
+                stockLoaded: false,
+
+                chartColors: ['#0ea5e9', '#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#94a3b8'],
+
+                stats: {
+                    todaySales: 0,
+                    yesterdaySales: 0,
+                    todayRevenue: 0,
+                    yesterdayRevenue: 0,
+                    unitsToday: 0,
+                    monthRevenue: 0,
+                    monthSales: 0,
+                    avgTicket: 0,
+                    creditAccounts: 0,
+                    creditCustomers: 0
+                },
+
+                weeklySales: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    current: [0, 0, 0, 0, 0, 0, 0],
+                    previous: [0, 0, 0, 0, 0, 0, 0]
+                },
+
+                paymentBreakdown: [],
+                topProducts: [],
+                recentActivity: [],
+                lowStockList: [],
+                lowStockCount: 0,
+                stockUnavailable: false,
+
+                // ---------- Propiedades calculadas ----------
+                get salesTrend() {
+                    return this.trend(this.stats.todaySales, this.stats.yesterdaySales);
+                },
+                get weekTotal() {
+                    return this.weeklySales.current.reduce((a, b) => a + b, 0);
+                },
+                get paymentTotal() {
+                    return this.paymentBreakdown.reduce((a, b) => a + b.value, 0);
+                },
+
+                // ---------- Inicio ----------
+                async initDashboard() {
+                    if (typeof alertify !== 'undefined') {
+                        alertify.set('notifier', { position: 'top-right' });
+                    }
+
+                    const { data: { session } } = await supabase.auth.getSession();
+                    if (!session) { window.location.href = 'login.html'; return; }
+
+                    try {
+                        const { data: profile } = await supabase
+                            .from('profiles')
+                            .select('full_name, role, branch')
+                            .eq('id', session.user.id)
+                            .single();
+
+                        if (profile) {
+                            this.userName = profile.full_name;
+                            this.userRole = profile.role;
+                            this.userBranch = profile.branch;
+                            this.userInitials = this.getInitials(profile.full_name);
+
+                            // Consolidado por defecto para admin y supervisor; su sucursal para el resto
+                            this.selectedBranch = (profile.role === 'admin' || profile.role === 'supervisor') ? 'all' : profile.branch;
+                        }
+
+                        // Secundarias: se cargan en segundo plano
+                        const secondary = [this.loadRecentActivity(), this.loadTopProducts(), this.loadLowStock()];
+                        if (this.userRole === 'admin' || this.userRole === 'supervisor') {
+                            secondary.push(this.loadAvailableBranches());
+                        }
+
+                        // Críticas (tarjetas + gráficos): en paralelo
+                        await Promise.all([
+                            this.loadExchangeRate(),
+                            this.loadSalesOverview(),
+                            this.loadCreditAccounts()
+                        ]);
+
+                        this.loading = false;
+                        await this.$nextTick();
+                        this.initCharts();
+
+                        await Promise.all(secondary);
+                    } catch (err) {
+                        console.error('Error inicializando dashboard:', err);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async loadAvailableBranches() {
+                    try {
+                        const { data, error } = await supabase
+                            .from('profiles')
+                            .select('branch')
+                            .not('branch', 'is', null);
+
+                        if (!error && data) {
+                            this.availableBranches = [...new Set(data.map(p => p.branch))];
+                        }
+                    } catch (err) {
+                        console.error('Error cargando sucursales:', err);
+                    }
+                },
+
+                async refreshDashboard() {
+                    await Promise.all([
+                        this.loadSalesOverview(),
+                        this.loadCreditAccounts(),
+                        this.loadRecentActivity(),
+                        this.loadTopProducts(),
+                        this.loadLowStock()
+                    ]);
+                    this.initCharts();
+                },
+
+                async loadExchangeRate() {
+                    try {
+                        const { data, error } = await supabase.rpc('get_active_exchange_rate');
+                        this.exchangeRate = (!error && data) ? ensureValidRate(data) : 700.22;
+                    } catch (err) {
+                        this.exchangeRate = 700.22;
+                    }
+                },
+
+                // ---------- Ventas: hoy, ayer, semana, semana anterior y mes en UNA sola consulta ----------
+                async loadSalesOverview() {
+                    try {
+                        const today = DateUtils.ymd();
+                        const yesterday = DateUtils.add(today, -1);
+                        const weekStart = DateUtils.monday(today);
+                        const prevWeekStart = DateUtils.add(weekStart, -7);
+                        const monthStart = today.slice(0, 8) + '01';
+                        const earliest = prevWeekStart < monthStart ? prevWeekStart : monthStart;
+
+                        const sales = await fetchAll(() => {
+                            let q = supabase.from('sales')
+                                .select('total, status, payment_method, created_at')
+                                .gte('created_at', DateUtils.startISO(earliest))
+                                .order('created_at');
+                            if (this.selectedBranch !== 'all') q = q.eq('branch', this.selectedBranch);
+                            return q;
+                        });
+
+                        const s = {
+                            todaySales: 0, yesterdaySales: 0, todayRevenue: 0, yesterdayRevenue: 0,
+                            monthRevenue: 0, monthSales: 0
+                        };
+                        const current = [0, 0, 0, 0, 0, 0, 0];
+                        const previous = [0, 0, 0, 0, 0, 0, 0];
+                        const payments = {};
+
+                        sales.forEach(sale => {
+                            if (EXCLUDED_STATUSES.includes(sale.status)) return;
+                            const day = DateUtils.ymd(new Date(sale.created_at));
+                            const total = Number(sale.total) || 0;
+                            const completed = sale.status === 'completed';
+
+                            if (day === today) { s.todaySales++; if (completed) s.todayRevenue += total; }
+                            if (day === yesterday) { s.yesterdaySales++; if (completed) s.yesterdayRevenue += total; }
+
+                            if (!completed) return;
+
+                            if (day >= weekStart) current[DateUtils.weekdayIndex(day)] += total;
+                            else if (day >= prevWeekStart) previous[DateUtils.weekdayIndex(day)] += total;
+
+                            if (day >= monthStart) {
+                                s.monthRevenue += total;
+                                s.monthSales++;
+                                const key = sale.payment_method || 'otro';
+                                payments[key] = (payments[key] || 0) + total;
+                            }
+                        });
+
+                        Object.assign(this.stats, s);
+                        this.stats.avgTicket = s.monthSales > 0 ? s.monthRevenue / s.monthSales : 0;
+                        this.weeklySales.current = current;
+                        this.weeklySales.previous = previous;
+                        this.paymentBreakdown = Object.entries(payments)
+                            .map(([key, value]) => ({ label: this.paymentLabel(key), value }))
+                            .sort((a, b) => b.value - a.value);
+                    } catch (err) {
+                        console.error('Error cargando ventas:', err);
+                    }
+                },
+
+                // ---------- Piezas vendidas hoy + ranking de productos del mes ----------
+                async loadTopProducts() {
+                    try {
+                        const today = DateUtils.ymd();
+                        const monthStart = today.slice(0, 8) + '01';
+
+                        const items = await fetchAll(() => {
+                            let q = supabase.from('sale_items')
+                                .select('quantity, products!inner(name), sales!inner(branch, created_at, status)')
+                                .gte('sales.created_at', DateUtils.startISO(monthStart))
+                                .order('id');
+                            if (this.selectedBranch !== 'all') q = q.eq('sales.branch', this.selectedBranch);
+                            return q;
+                        });
+
+                        let unitsToday = 0;
+                        const totals = {};
+                        items.forEach(item => {
+                            if (EXCLUDED_STATUSES.includes(item.sales.status)) return;
+                            const qty = Number(item.quantity) || 0;
+                            if (DateUtils.ymd(new Date(item.sales.created_at)) === today) unitsToday += qty;
+                            const name = item.products.name;
+                            totals[name] = (totals[name] || 0) + qty;
+                        });
+
+                        const ranking = Object.entries(totals)
+                            .map(([name, quantity]) => ({ name, quantity }))
+                            .sort((a, b) => b.quantity - a.quantity)
+                            .slice(0, 5);
+                        const max = ranking[0]?.quantity || 1;
+
+                        this.stats.unitsToday = unitsToday;
+                        this.topProducts = ranking.map(p => ({ ...p, percent: Math.max(4, Math.round(p.quantity / max * 100)) }));
+                    } catch (err) {
+                        console.error('Error cargando productos vendidos:', err);
+                    } finally {
+                        this.itemsLoaded = true;
+                    }
+                },
+
+                // ---------- Inventario con stock bajo ----------
+                async loadLowStock() {
+                    try {
+                        const products = await fetchAll(() => supabase.from('products').select('*').order('name'));
+                        const pick = (p, cols) => {
+                            for (const c of cols) if (p[c] !== undefined && p[c] !== null) return Number(p[c]);
+                            return NaN;
+                        };
+
+                        let readable = 0;
+                        const low = [];
+                        products.forEach(p => {
+                            if (p.is_active === false || p.active === false) return;
+                            // Si los productos tienen sucursal, respeta la seleccionada
+                            if (this.selectedBranch !== 'all' && p.branch && p.branch !== this.selectedBranch) return;
+
+                            const stock = pick(p, STOCK_COLUMNS);
+                            if (isNaN(stock)) return;
+                            readable++;
+                            const minRaw = pick(p, MIN_STOCK_COLUMNS);
+                            const min = isNaN(minRaw) ? DEFAULT_MIN_STOCK : minRaw;
+                            if (stock <= min) low.push({ id: p.id, name: p.name, stock, min });
+                        });
+
+                        low.sort((a, b) => a.stock - b.stock);
+                        this.stockUnavailable = products.length > 0 && readable === 0;
+                        this.lowStockCount = low.length;
+                        this.lowStockList = low.slice(0, 6);
+                    } catch (err) {
+                        console.error('Error cargando inventario:', err);
+                        this.stockUnavailable = true;
+                    } finally {
+                        this.stockLoaded = true;
+                    }
+                },
+
+                async loadCreditAccounts() {
+                    try {
+                        let query = supabase.from('sales').select('total, customer_id').eq('payment_method', 'credito').eq('status', 'pending');
+                        if (this.selectedBranch !== 'all') {
+                            query = query.eq('branch', this.selectedBranch);
+                        }
+
+                        const { data: creditSales } = await query;
+                        this.stats.creditAccounts = creditSales?.reduce((sum, s) => sum + (Number(s.total) || 0), 0) || 0;
+                        this.stats.creditCustomers = new Set(creditSales?.map(s => s.customer_id)).size;
+                    } catch (err) {
+                        console.error('Error cargando cuentas por cobrar:', err);
+                    }
+                },
+
+                async loadRecentActivity() {
+                    try {
+                        let query = supabase.from('sales')
+                            .select(`id, created_at, total, customer_name, sale_items!inner(quantity, products!inner(name))`)
+                            .order('created_at', { ascending: false })
+                            .limit(6);
+                        if (this.selectedBranch !== 'all') {
+                            query = query.eq('branch', this.selectedBranch);
+                        }
+
+                        const { data: sales } = await query;
+                        this.recentActivity = sales?.map(sale => {
+                            const first = sale.sale_items[0];
+                            const extra = sale.sale_items.length - 1;
+                            return {
+                                id: sale.id,
+                                customer: sale.customer_name || 'Cliente no registrado',
+                                description: `${first?.quantity} × ${first?.products.name}` + (extra > 0 ? ` y ${extra} más` : ''),
+                                amount: '+' + this.fmtUsd(sale.total),
+                                time: this.getTimeAgo(sale.created_at)
+                            };
+                        }) || [];
+                    } catch (err) {
+                        console.error('Error cargando actividad reciente:', err);
+                    } finally {
+                        this.activityLoaded = true;
+                    }
+                },
+
+                // ---------- Gráficos ----------
+                initCharts() {
+                    const salesCtx = document.getElementById('salesChart');
+                    if (salesCtx) {
+                        if (salesChartInstance) salesChartInstance.destroy();
+                        salesChartInstance = new Chart(salesCtx, {
+                            type: 'line',
+                            data: {
+                                labels: [...this.weeklySales.labels],
+                                datasets: [
+                                    {
+                                        label: 'Esta semana',
+                                        data: [...this.weeklySales.current],
+                                        borderColor: '#0ea5e9',
+                                        backgroundColor: 'rgba(14, 165, 233, 0.08)',
+                                        tension: 0.35, fill: true, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5
+                                    },
+                                    {
+                                        label: 'Semana anterior',
+                                        data: [...this.weeklySales.previous],
+                                        borderColor: '#94a3b8',
+                                        borderDash: [5, 5],
+                                        tension: 0.35, fill: false, borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 4
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true, maintainAspectRatio: false,
+                                interaction: { mode: 'index', intersect: false },
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 16, font: { size: 11 } } },
+                                    tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(2)}` } }
+                                },
+                                scales: {
+                                    y: { beginAtZero: true, ticks: { callback: v => '$' + v }, grid: { color: 'rgba(0, 0, 0, 0.05)' } },
+                                    x: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+
+                    const paymentCtx = document.getElementById('paymentChart');
+                    if (paymentChartInstance) { paymentChartInstance.destroy(); paymentChartInstance = null; }
+                    if (paymentCtx && this.paymentTotal > 0) {
+                        paymentChartInstance = new Chart(paymentCtx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: this.paymentBreakdown.map(p => p.label),
+                                datasets: [{
+                                    data: this.paymentBreakdown.map(p => p.value),
+                                    backgroundColor: this.paymentBreakdown.map((_, i) => this.chartColors[i % this.chartColors.length]),
+                                    borderWidth: 2, borderColor: '#ffffff'
+                                }]
+                            },
+                            options: {
+                                responsive: true, maintainAspectRatio: false, cutout: '68%',
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: { callbacks: { label: ctx => ` ${ctx.label}: $${ctx.parsed.toFixed(2)}` } }
+                                }
+                            }
+                        });
+                    }
+                },
+
+                // ---------- Utilidades de formato ----------
+                paymentLabel(key) {
+                    if (PAYMENT_LABELS[key]) return PAYMENT_LABELS[key];
+                    const text = String(key).replace(/_/g, ' ');
+                    return text.charAt(0).toUpperCase() + text.slice(1);
+                },
+
+                fmtUsd(n) {
+                    return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                },
+
+                fmtBs(n) {
+                    const rate = parseFloat(this.exchangeRate) || 700.22;
+                    return 'Bs. ' + ((Number(n) || 0) * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                },
+
+                trend(current, previous) {
+                    if (!previous) {
+                        return current > 0
+                            ? { text: 'Sin ventas ayer', icon: 'fa-minus', cls: 'text-gray-500' }
+                            : { text: 'Sin movimiento aún', icon: 'fa-minus', cls: 'text-gray-500' };
+                    }
+                    const pct = Math.round((current - previous) / previous * 100);
+                    if (pct > 0) return { text: `${pct}% más que ayer`, icon: 'fa-arrow-up', cls: 'text-emerald-600' };
+                    if (pct < 0) return { text: `${Math.abs(pct)}% menos que ayer`, icon: 'fa-arrow-down', cls: 'text-rose-600' };
+                    return { text: 'Igual que ayer', icon: 'fa-minus', cls: 'text-gray-500' };
+                },
+
+                getInitials(name) {
+                    if (!name) return '??';
+                    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                },
+
+                getTimeAgo(dateString) {
+                    const diffMins = Math.floor((new Date() - new Date(dateString)) / 60000);
+                    const diffHours = Math.floor(diffMins / 60);
+                    const diffDays = Math.floor(diffHours / 24);
+                    if (diffMins < 1) return 'Justo ahora';
+                    if (diffMins < 60) return `Hace ${diffMins} min`;
+                    if (diffHours < 24) return `Hace ${diffHours} hora${diffHours > 1 ? 's' : ''}`;
+                    return `Hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
+                },
+
+                formatDateLong(date) {
+                    return DateUtils.formatDateLong(date);
+                }
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

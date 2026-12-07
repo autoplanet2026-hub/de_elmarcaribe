@@ -1,0 +1,43 @@
+# ==========================================
+# Supabase
+# ==========================================
+# Ignoramos los archivos temporales y de estado local de Supabase
+supabase/.temp/
+supabase/.branches/
+# Nota: Si NO usas Supabase CLI y solo subes las Edge Functions, 
+# puedes dejar tu regla original: supabase/ y !supabase/functions/
+
+# ==========================================
+# Archivos temporales y del sistema
+# ==========================================
+*.tmp
+*.temp
+.DS_Store       # Mac
+Thumbs.db       # Windows
+
+# ==========================================
+# Variables de entorno
+# ==========================================
+.env
+.env.local
+.env.*.local    # Por si usas .env.production.local, etc.
+
+# ==========================================
+# Dependencias
+# ==========================================
+node_modules/   # ¡MUY IMPORTANTE! Ignorar toda la carpeta
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# Configuración del editor (Opcional)
+# ==========================================
+.vscode/
+*.swp
+*.swo
