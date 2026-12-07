@@ -79,12 +79,16 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .bar-fill, .sidebar-mobile {
+
+            .bar-fill,
+            .sidebar-mobile {
                 transition: none;
             }
         }
 
-        button:focus-visible, a:focus-visible, select:focus-visible {
+        button:focus-visible,
+        a:focus-visible,
+        select:focus-visible {
             outline: 2px solid #0284c7;
             outline-offset: 2px;
         }
@@ -104,7 +108,7 @@
                 <div class="flex items-center space-x-3 mb-3">
                     <i class="fas fa-fish text-4xl"></i>
                     <div>
-                        <h1 class="text-xl font-bold">Auto Servicio</h1>
+                        <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
                         <p class="text-xs text-blue-200">Sistema de Gestión</p>
                     </div>
                 </div>
@@ -203,7 +207,8 @@
                 </div>
                 <button class="relative p-2 text-gray-400 hover:text-gray-600" aria-label="Notificaciones">
                     <i class="fas fa-bell text-xl"></i>
-                    <span x-show="lowStockCount > 0" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    <span x-show="lowStockCount > 0"
+                        class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                 </button>
                 <button onclick="logout()"
                     class="flex items-center space-x-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition shadow-sm">
@@ -241,18 +246,21 @@
                     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                         <div class="flex items-center justify-between">
                             <p class="text-sm text-gray-500">Ingresos de hoy</p>
-                            <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <span
+                                class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                 <i class="fas fa-dollar-sign"></i>
                             </span>
                         </div>
-                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtUsd(stats.todayRevenue)"></p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtUsd(stats.todayRevenue)">
+                        </p>
                         <p class="text-xs text-gray-500 mt-2 tabular" x-text="fmtBs(stats.todayRevenue)"></p>
                     </div>
 
                     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                         <div class="flex items-center justify-between">
                             <p class="text-sm text-gray-500">Piezas vendidas hoy</p>
-                            <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <span
+                                class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                                 <i class="fas fa-cogs"></i>
                             </span>
                         </div>
@@ -269,7 +277,8 @@
                                 <i class="fas fa-file-invoice-dollar"></i>
                             </span>
                         </div>
-                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtUsd(stats.creditAccounts)"></p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtUsd(stats.creditAccounts)">
+                        </p>
                         <p class="text-xs mt-2" :class="stats.creditCustomers > 0 ? 'text-rose-600' : 'text-gray-500'">
                             <i class="fas fa-user-clock" x-show="stats.creditCustomers > 0"></i>
                             <span
@@ -280,25 +289,30 @@
 
                 <!-- Fila 2: indicadores del mes e inventario -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
+                    <div
+                        class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
                         <div>
                             <p class="text-sm text-gray-500">Ingresos del mes</p>
-                            <p class="text-xl font-semibold text-gray-900 tabular" x-text="fmtUsd(stats.monthRevenue)"></p>
+                            <p class="text-xl font-semibold text-gray-900 tabular" x-text="fmtUsd(stats.monthRevenue)">
+                            </p>
                         </div>
                         <p class="text-xs text-gray-500 text-right tabular" x-text="stats.monthSales + ' ventas'"></p>
                     </div>
-                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
+                    <div
+                        class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
                         <div>
                             <p class="text-sm text-gray-500">Ticket promedio del mes</p>
                             <p class="text-xl font-semibold text-gray-900 tabular" x-text="fmtUsd(stats.avgTicket)"></p>
                         </div>
                         <p class="text-xs text-gray-500 text-right">por venta</p>
                     </div>
-                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
+                    <div
+                        class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between">
                         <div>
                             <p class="text-sm text-gray-500">Productos con stock bajo</p>
                             <p class="text-xl font-semibold tabular"
-                                :class="lowStockCount > 0 ? 'text-amber-600' : 'text-gray-900'" x-text="lowStockCount"></p>
+                                :class="lowStockCount > 0 ? 'text-amber-600' : 'text-gray-900'" x-text="lowStockCount">
+                            </p>
                         </div>
                         <a href="inventario.html" class="text-xs text-sky-700 hover:underline">Ver inventario</a>
                     </div>
@@ -355,7 +369,8 @@
                     <!-- Actividad reciente -->
                     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                         <h3 class="text-base font-semibold text-gray-800 mb-4">Actividad reciente</h3>
-                        <div x-show="activityLoaded && recentActivity.length === 0" class="text-center py-8 text-gray-400">
+                        <div x-show="activityLoaded && recentActivity.length === 0"
+                            class="text-center py-8 text-gray-400">
                             <i class="fas fa-history text-3xl mb-2"></i>
                             <p class="text-sm">Las ventas que registres aparecerán aquí</p>
                         </div>
@@ -374,7 +389,8 @@
                                         </div>
                                     </div>
                                     <div class="text-right shrink-0">
-                                        <p class="text-sm font-semibold text-emerald-600 tabular" x-text="activity.amount"></p>
+                                        <p class="text-sm font-semibold text-emerald-600 tabular"
+                                            x-text="activity.amount"></p>
                                         <p class="text-xs text-gray-500" x-text="activity.time"></p>
                                     </div>
                                 </li>
@@ -430,8 +446,7 @@
                                 <li class="flex items-center justify-between py-3 gap-3">
                                     <div class="min-w-0">
                                         <p class="text-sm font-medium text-gray-900 truncate" x-text="p.name"></p>
-                                        <p class="text-xs text-gray-500 tabular"
-                                            x-text="'Mínimo: ' + p.min"></p>
+                                        <p class="text-xs text-gray-500 tabular" x-text="'Mínimo: ' + p.min"></p>
                                     </div>
                                     <div class="text-right shrink-0">
                                         <span class="px-2 py-0.5 rounded-full text-xs font-semibold tabular"
@@ -447,7 +462,7 @@
         </main>
 
         <footer class="bg-white border-t px-6 py-4 text-center text-sm text-gray-500">
-            <p>&copy; 2026 Auto Servicio. Todos los derechos reservados.</p>
+            <p>&copy; 2026 D' La Mar Caribe. Todos los derechos reservados.</p>
         </footer>
     </div>
 
