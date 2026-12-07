@@ -220,7 +220,7 @@
         }
 
         .low-stock::after {
-            content: 'Stock bajo: quedan ' attr(data-stock);
+            content: 'Stock bajo: quedan ' attr(data-stock) ' kg';
             position: absolute;
             top: 8px;
             right: 8px;
@@ -583,7 +583,7 @@
                     <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-4">
                         <template x-for="product in regularProducts" :key="product.id">
                             <button @click="addProduct(product)"
-                                class="product-card rounded-xl text-white p-3 lg:p-6 relative overflow-hidden" :data-stock="product.stock" :class="{
+                                class="product-card rounded-xl text-white p-3 lg:p-6 relative overflow-hidden" :data-stock="fmtQty(product.stock)" :class="{
 'bg-gradient-to-br from-blue-500 to-blue-700': availableStock(product) > 0,
 'bg-gradient-to-br from-gray-400 to-gray-500': availableStock(product) <= 0,
 'low-stock': product.track_stock && product.stock > 0 && product.stock <= (product.min_stock || 10),
@@ -591,27 +591,27 @@
 }">
                                 <div x-show="product.track_stock"
                                     class="stock-count-badge absolute top-2 right-2 bg-white/20 backdrop-blur px-1.5 py-0.5 rounded text-[10px] font-bold">
-                                    <span x-text="product.stock"></span>
+                                    <span x-text="fmtQty(product.stock) + ' kg'"></span>
                                 </div>
                                 <div class="flex flex-col items-center text-center space-y-1">
                                     <i class="fas fa-box text-2xl lg:text-4xl mb-1"></i>
                                     <p class="font-bold text-sm lg:text-lg leading-tight" x-text="product.name"></p>
                                     <p class="text-xs lg:text-sm opacity-90 font-semibold"
-                                        x-text="'$' + product.price.toFixed(2)"></p>
+                                        x-text="'$' + product.price.toFixed(2) + '/' + 'kg'"></p>
                                     <p x-show="product.barcode" class="text-[10px] opacity-75 font-mono"
                                         x-text="product.barcode"></p>
                                 </div>
                                 <div class="hidden lg:flex justify-center space-x-1 mt-4 pt-4 border-t border-white/20"
                                     @click.stop>
+                                    <button @click="quickAdd(product, 0.5)"
+                                        class="quick-add-btn bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded touch-btn"
+                                        :disabled="availableStock(product) < 0.5">+0,5</button>
                                     <button @click="quickAdd(product, 1)"
                                         class="quick-add-btn bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded touch-btn"
                                         :disabled="availableStock(product) < 1">+1</button>
-                                    <button @click="quickAdd(product, 5)"
+                                    <button @click="quickAdd(product, 2)"
                                         class="quick-add-btn bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded touch-btn"
-                                        :disabled="availableStock(product) < 5">+5</button>
-                                    <button @click="quickAdd(product, 10)"
-                                        class="quick-add-btn bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded touch-btn"
-                                        :disabled="availableStock(product) < 10">+10</button>
+                                        :disabled="availableStock(product) < 2">+2</button>
                                 </div>
                             </button>
                         </template>
@@ -700,7 +700,7 @@
                                     <p class="text-xs text-gray-600">
                                         <span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰
                                             Precio especial: </span>
-                                        $<span x-text="item.price.toFixed(2)"></span> c/u
+                                        $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span>
                                         <span x-show="item.hasCustomPrice" class="text-gray-400 line-through ml-1">
                                             $<span x-text="item.originalPrice.toFixed(2)"></span>
                                         </span>
@@ -717,8 +717,10 @@
                                         class="touch-btn w-7 h-7 bg-gray-300 rounded-full flex items-center justify-center hover:bg-gray-400">
                                         <i class="fas fa-minus text-xs"></i>
                                     </button>
-                                    <span class="font-bold text-base w-6 text-center text-gray-800"
-                                        x-text="item.quantity"></span>
+                                    <span class="font-bold text-sm text-center text-gray-800 rounded px-1"
+                                        :class="item.weighed ? 'min-w-[4.2rem] cursor-pointer underline decoration-dotted bg-white/60' : 'w-6 text-base'"
+                                        @click="item.weighed && openWeigh(null, index)"
+                                        x-text="item.weighed ? fmtQty(item.quantity) + ' kg' : item.quantity"></span>
                                     <button @click="updateQuantity(index, 1)"
                                         class="touch-btn w-7 h-7 bg-cyan-500 text-white rounded-full flex items-center justify-center hover:bg-cyan-600">
                                         <i class="fas fa-plus text-xs"></i>
@@ -729,7 +731,7 @@
                                 <div class="text-right">
                                     <p class="text-[10px] text-gray-600">Subtotal</p>
                                     <p class="font-bold text-cyan-600 text-sm"
-                                        x-text="'$' + (item.price * item.quantity).toFixed(2)"></p>
+                                        x-text="'$' + round2(item.price * item.quantity).toFixed(2)"></p>
                                 </div>
                             </div>
                         </div>
@@ -807,6 +809,15 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <div class="mt-3">
+                    <label class="text-xs font-semibold text-gray-700">Cédula / RIF (sale en la factura)</label>
+                    <input type="text" x-model="invoiceRif" maxlength="16" autocomplete="off"
+                        @input="invoiceRif = invoiceRif.toUpperCase().replace(/[^A-Z0-9-]/g, '')"
+                        placeholder="V13669180 · V136691801 · J-3021548741"
+                        :class="invoiceRif && !isValidRif(invoiceRif) ? 'border-red-400' : 'border-gray-300'"
+                        class="w-full mt-1 border rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                    <p x-show="invoiceRif && !isValidRif(invoiceRif)" x-cloak class="text-[10px] text-red-500 mt-1">Use V, E, J, G, P o C seguida de números. Ej: V13669180 o J-3021548741</p>
                 </div>
                 <!-- TOGGLE PAGO MÚLTIPLE -->
                 <div class="mt-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-200">
@@ -1078,7 +1089,7 @@
                             <p class="text-xs text-gray-600">
                                 <span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰 Precio
                                     especial: </span>
-                                $<span x-text="item.price.toFixed(2)"></span> c/u
+                                $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span>
                                 <span x-show="item.hasCustomPrice" class="text-gray-400 line-through ml-1">
                                     $<span x-text="item.originalPrice.toFixed(2)"></span>
                                 </span>
@@ -1094,8 +1105,10 @@
                                 class="touch-btn w-7 h-7 bg-gray-300 rounded-full flex items-center justify-center hover:bg-gray-400">
                                 <i class="fas fa-minus text-xs"></i>
                             </button>
-                            <span class="font-bold text-base w-6 text-center text-gray-800"
-                                x-text="item.quantity"></span>
+                            <span class="font-bold text-sm text-center text-gray-800 rounded px-1"
+                                        :class="item.weighed ? 'min-w-[4.2rem] cursor-pointer underline decoration-dotted bg-white/60' : 'w-6 text-base'"
+                                        @click="item.weighed && openWeigh(null, index)"
+                                        x-text="item.weighed ? fmtQty(item.quantity) + ' kg' : item.quantity"></span>
                             <button @click="updateQuantity(index, 1)"
                                 class="touch-btn w-7 h-7 bg-cyan-500 text-white rounded-full flex items-center justify-center hover:bg-cyan-600">
                                 <i class="fas fa-plus text-xs"></i>
@@ -1106,7 +1119,7 @@
                         <div class="text-right">
                             <p class="text-[10px] text-gray-600">Subtotal</p>
                             <p class="font-bold text-cyan-600 text-sm"
-                                x-text="'$' + (item.price * item.quantity).toFixed(2)"></p>
+                                x-text="'$' + round2(item.price * item.quantity).toFixed(2)"></p>
                         </div>
                     </div>
                 </div>
@@ -1238,7 +1251,16 @@
                     </div>
                 </div>
             </div>
-            <div class="mb-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-200">
+            <div class="mb-3">
+                    <label class="text-xs font-semibold text-gray-700">Cédula / RIF (sale en la factura)</label>
+                    <input type="text" x-model="invoiceRif" maxlength="16" autocomplete="off"
+                        @input="invoiceRif = invoiceRif.toUpperCase().replace(/[^A-Z0-9-]/g, '')"
+                        placeholder="V13669180 · V136691801 · J-3021548741"
+                        :class="invoiceRif && !isValidRif(invoiceRif) ? 'border-red-400' : 'border-gray-300'"
+                        class="w-full mt-1 border rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                    <p x-show="invoiceRif && !isValidRif(invoiceRif)" x-cloak class="text-[10px] text-red-500 mt-1">Use V, E, J, G, P o C seguida de números. Ej: V13669180 o J-3021548741</p>
+                </div>
+                <div class="mb-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-200">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2">
                         <i class="fas fa-wallet text-purple-600"></i>
@@ -1425,6 +1447,51 @@
             </button>
         </div>
     </div>
+    <!-- ⚖️ Modal: peso o monto -->
+    <div x-show="weigh.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
+        @click.self="weigh.open = false" @keydown.escape.window="weigh.open = false">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-4 shadow-xl">
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <h3 class="font-bold text-gray-800 text-lg leading-tight" x-text="weigh.name"></h3>
+                    <p class="text-xs text-gray-500">$<span x-text="Number(weigh.price).toFixed(2)"></span> por kilo</p>
+                </div>
+                <button type="button" @click="weigh.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="grid grid-cols-3 gap-1 bg-gray-100 rounded-lg p-1 mb-3 text-xs font-semibold">
+                <button type="button" @click="setWeighMode('kg')" :class="weigh.mode === 'kg' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md">⚖️ Kilos</button>
+                <button type="button" @click="setWeighMode('usd')" :class="weigh.mode === 'usd' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md">💵 Monto $</button>
+                <button type="button" @click="setWeighMode('bs')" :class="weigh.mode === 'bs' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md">Bs. Monto</button>
+            </div>
+            <div class="relative">
+                <input id="weighInput" type="text" inputmode="decimal" autocomplete="off" x-model="weigh.value"
+                    @input="weigh.value = weigh.value.replace(/[^0-9.,]/g, '')"
+                    @keydown.enter.prevent="confirmWeigh()"
+                    :placeholder="weigh.mode === 'kg' ? '0,000' : '0,00'"
+                    class="w-full text-3xl font-bold text-center border-2 border-blue-300 rounded-xl py-3 px-14 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold"
+                    x-text="weigh.mode === 'kg' ? 'kg' : (weigh.mode === 'usd' ? '$' : 'Bs.')"></span>
+            </div>
+            <div x-show="weigh.mode === 'kg'" class="grid grid-cols-5 gap-1 mt-2 text-xs font-bold">
+                <button type="button" @click="weighAdd(0.25)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+0,25</button>
+                <button type="button" @click="weighAdd(0.5)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+0,5</button>
+                <button type="button" @click="weighAdd(1)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+1</button>
+                <button type="button" @click="weighAdd(2)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+2</button>
+                <button type="button" @click="weigh.value = ''" class="py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200">Borrar</button>
+            </div>
+            <div class="mt-3 bg-gray-50 rounded-xl p-3 text-sm space-y-1">
+                <div class="flex justify-between"><span class="text-gray-600">Cantidad</span><b x-text="fmtQty(weighQty) + ' kg'"></b></div>
+                <div class="flex justify-between"><span class="text-gray-600">Total $</span><b class="text-cyan-600" x-text="'$' + fmtNum(weighTotalUsd)"></b></div>
+                <div class="flex justify-between"><span class="text-gray-600">Total Bs.</span><b class="text-green-600" x-text="'Bs. ' + fmtNum(weighTotalUsd * ensureValidRate(exchangeRate))"></b></div>
+            </div>
+            <p class="text-xs mt-2" :class="weighQty > weighMax ? 'text-red-500 font-semibold' : 'text-gray-400'"
+                x-text="'Disponible: ' + fmtQty(weighMax) + ' kg'"></p>
+            <button type="button" @click="confirmWeigh()" :disabled="!(weighQty > 0) || weighQty > weighMax"
+                class="w-full mt-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-bold py-3 rounded-xl touch-btn"
+                x-text="weigh.index !== null ? 'Actualizar' : 'Agregar al carrito'"></button>
+        </div>
+    </div>
+
     <!-- Modal Crear Cliente - CON DROPDOWNS ANIDADOS Y CÉDULA -->
     <div x-show="showCustomerModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
         @click.self="closeCustomerModal()">
@@ -1446,11 +1513,11 @@
                 </div>
                 <!-- ✅ NUEVO: Cédula de Identidad -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Cédula de Identidad</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Cédula / RIF</label>
                     <input type="text" x-model="newCustomer.cedula"
                         @input="newCustomer.cedula = newCustomer.cedula.toUpperCase()"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500"
-                        placeholder="Ej: V-12345678">
+                        placeholder="Ej: V13669180 o J-3021548741">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
@@ -1926,6 +1993,54 @@
             if (num === null || num === undefined || isNaN(num)) return 0;
             return Math.round((parseFloat(num) + Number.EPSILON) * 100) / 100;
         }
+        // =====================================================================
+        // ⚖️ VENTA POR PESO + FORMATO VENEZOLANO + RIF
+        // =====================================================================
+        const UNIT_LABEL = 'kg';        // Unidad de venta que se muestra
+        const RIF_REQUIRED = false;     // true = no deja procesar la venta sin Cédula/RIF
+
+        // Cantidades con hasta 3 decimales (gramos)
+        function round3(num) {
+            if (num === null || num === undefined || isNaN(num)) return 0;
+            return Math.round((parseFloat(num) + Number.EPSILON) * 1000) / 1000;
+        }
+        // Acepta "1,3" y "1.3" (y "1.250,5"). Devuelve 0 si está vacío o no es número.
+        function parseDecimal(s) {
+            if (typeof s === 'number') return isNaN(s) ? 0 : s;
+            let t = String(s || '').trim().replace(/\s/g, '');
+            if (!t) return 0;
+            if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+            const n = parseFloat(t);
+            return isNaN(n) ? 0 : n;
+        }
+        // 12150.54 -> "12.150,54"  (puntos para miles, coma para decimales)
+        function fmtNum(n, dec = 2) {
+            const v = Number(n) || 0;
+            const f = Math.pow(10, dec);
+            const r = Math.round((Math.abs(v) + Number.EPSILON) * f) / f;
+            const [int, decPart] = r.toFixed(dec).split('.');
+            const withDots = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return (v < 0 && r !== 0 ? '-' : '') + withDots + (dec > 0 ? ',' + decPart : '');
+        }
+        // 1.3 -> "1,30"   2.7 -> "2,70"   3.45 -> "3,45"   1.325 -> "1,325"
+        function fmtQty(q) {
+            return fmtNum(round3(q), 3).replace(/(,\d\d)0$/, '$1');
+        }
+        // ---- Cédula / RIF ----
+        function normalizeRif(s, assumeV = false) {
+            let t = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (assumeV && /^\d{5,10}$/.test(t)) t = 'V' + t;   // cédula guardada sin letra
+            return t;
+        }
+        function isValidRif(s) { return /^[VEJGPC]\d{5,10}$/.test(normalizeRif(s)); }
+        // V13669180 -> V-13669180 | V136691801 -> V-13669180-1 | J-3021548741 -> J-3021548741
+        function formatRif(s) {
+            const t = normalizeRif(s);
+            const m = t.match(/^([VEJGPC])(\d{5,10})$/);
+            if (!m) return t;
+            const [, l, d] = m;
+            return d.length === 9 ? `${l}-${d.slice(0, 8)}-${d.slice(8)}` : `${l}-${d}`;
+        }
         function ensureValidRate(rate) {
             const parsed = parseFloat(rate);
             if (isNaN(parsed) || parsed <= 0) {
@@ -2021,13 +2136,13 @@
             const b = cfg.business;
             const w = cfg.paperWidthMm;
             const base = w <= 58 ? 10 : 12;
-            const usd = n => '$' + round2(n).toFixed(2);
-            const bs = n => 'Bs. ' + round2(n).toFixed(2);
+            const usd = n => '$' + fmtNum(n, 2);          // $12.150,54
+            const bs = n => 'Bs. ' + fmtNum(n, 2);        // Bs. 12.150,54
             const e = escapeHtml;
 
             const itemsHtml = r.items.map(it => `
                 <div class="item-name">${e(it.name)}</div>
-                <div class="row"><span>${it.quantity} x ${usd(it.price)}</span><span>${usd(it.total)}</span></div>`).join('');
+                <div class="row"><span>${it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : it.quantity} x ${usd(it.price)}${it.weighed ? '/' + UNIT_LABEL : ''}</span><span>${usd(it.total)}</span></div>`).join('');
 
             let paymentHtml = '';
             if (r.type === 'credito') {
@@ -2078,6 +2193,7 @@
     <div class="sep"></div>
     <div>CLIENTE:</div>
     <div class="bold">${e((r.customerName || 'CLIENTE').toUpperCase())}</div>
+    ${r.customerRif ? `<div>CI/RIF: ${e(formatRif(r.customerRif))}</div>` : ''}
     <div>DIR: ${e(r.customerAddress || 'N/A')}</div>
     <div>TEL: ${e(r.customerPhone || 'N/A')}</div>
     <div>ATENDIDO POR: ${e((r.userName || '').toUpperCase())}</div>
@@ -2092,7 +2208,7 @@
     <div class="total-big">${usd(r.totalUSD)}</div>
     <div class="total-bs">${bs(r.totalBs)}</div>
     <div class="sep"></div>
-    <div>TASA BCV: Bs. ${round2(r.rate).toFixed(2)}</div>
+    <div>TASA BCV: Bs. ${fmtNum(r.rate, 2)}</div>
     ${paymentHtml || cashHtml ? `<div class="sep"></div>${paymentHtml}${cashHtml}` : ''}
     <div class="sep"></div>
     ${qrDataUrl ? `<div class="qr"><img src="${qrDataUrl}" alt="QR"></div>` : ''}
@@ -2151,6 +2267,8 @@
                 products: [],
                 customers: [],
                 customerPrices: {}, // ✅ NUEVO: Precios personalizados del cliente seleccionado
+                invoiceRif: '',     // Cédula / RIF que saldrá en la factura
+                weigh: { open: false, product: null, index: null, name: '', price: 0, stock: 0, inCart: 0, mode: 'kg', value: '' },
                 deliveryType: 'pickup',
                 deliveryAddress: '',
                 deliveryCoordinates: '',
@@ -2240,7 +2358,7 @@
                         .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
                 },
                 get subtotal() {
-                    return round2(this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0));
+                    return round2(this.cart.reduce((sum, item) => sum + round2(item.price * item.quantity), 0));
                 },
                 get totalUSD() {
                     return round2(this.subtotal);
@@ -2249,7 +2367,7 @@
                     return round2(this.totalUSD * ensureValidRate(this.exchangeRate));
                 },
                 get cartItemCount() {
-                    return this.cart.reduce((sum, item) => sum + item.quantity, 0);
+                    return this.cart.length; // con kilos no tiene sentido sumar cantidades: se cuentan líneas
                 },
                 get totalPaid() {
                     return round2(this.multiplePayments.reduce((sum, p) => sum + p.amount, 0));
@@ -2376,6 +2494,7 @@
                 async onCustomerChange() {
                     if (this.selectedCustomer) {
                         const customer = this.customers.find(c => c.id === this.selectedCustomer);
+                        this.invoiceRif = customer ? normalizeRif(customer.cedula, true) : '';
                         if (customer) {
                             // ✅ Construir dirección completa desde los nuevos campos
                             const fullAddress = this.buildFullAddress(customer);
@@ -2393,6 +2512,7 @@
                     } else {
                         // ✅ Si no hay cliente, limpiar precios personalizados
                         this.customerPrices = {};
+                        this.invoiceRif = '';
                     }
                     // ✅ FIX: Reaplicar precios personalizados a los productos que ya estén
                     // en el carrito (cubre el caso de agregar producto primero y cliente después)
@@ -2702,8 +2822,8 @@
                                 barcode: item.barcode || '',
                                 description: item.description || '',
                                 price: round2(parseFloat(item.price) || 0),
-                                stock: parseInt(item.stock) || 0,
-                                min_stock: parseInt(item.min_stock) || 0,
+                                stock: round3(parseFloat(item.stock)) || 0,
+                                min_stock: round3(parseFloat(item.min_stock)) || 0,
                                 category_id: item.category_id || null,
                                 category_name: item.category_name || '',
                                 track_stock: item.track_stock !== false,
@@ -2772,9 +2892,93 @@
                     if (!name) return '??';
                     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                 },
+                // ⚖️ Precio que aplica (especial del cliente o normal)
+                priceFor(product) {
+                    const special = this.selectedCustomer && this.customerPrices[product.product_id];
+                    return special ? { price: Number(special), custom: true } : { price: Number(product.price), custom: false };
+                },
+                // ⚖️ Abre el teclado de peso. index = editar una línea del carrito.
+                openWeigh(product, index = null) {
+                    if (index !== null) {
+                        const it = this.cart[index];
+                        if (!it || !it.weighed) return;
+                        this.weigh = { open: true, product: null, index, name: it.name, price: Number(it.price), stock: it.stock, inCart: 0, mode: 'kg', value: String(it.quantity).replace('.', ',') };
+                    } else {
+                        const inCart = this.cart.find(i => i.id === product.id);
+                        this.weigh = { open: true, product, index: null, name: product.name, price: this.priceFor(product).price, stock: this.availableStock(product), inCart: inCart ? inCart.quantity : 0, mode: 'kg', value: '' };
+                    }
+                    this.$nextTick(() => { const el = document.getElementById('weighInput'); if (el) { el.focus(); el.select(); } });
+                },
+                // Cantidad en kg según lo escrito: kilos directos, o monto en $ / Bs. dividido entre el precio por kilo
+                get weighQty() {
+                    const w = this.weigh, v = parseDecimal(w.value);
+                    if (!(v > 0) || !(w.price > 0)) return 0;
+                    if (w.mode === 'kg') return round3(v);
+                    if (w.mode === 'usd') return round3(v / w.price);
+                    return round3(v / (w.price * ensureValidRate(this.exchangeRate)));
+                },
+                get weighMax() {
+                    const w = this.weigh;
+                    return w.index !== null ? w.stock : Math.max(0, round3(w.stock - (w.inCart || 0)));
+                },
+                get weighTotalUsd() { return round2(this.weighQty * this.weigh.price); },
+                weighAdd(n) {
+                    this.weigh.mode = 'kg';
+                    this.weigh.value = String(round3((parseDecimal(this.weigh.value) || 0) + n)).replace('.', ',');
+                },
+                setWeighMode(m) {
+                    const q = this.weighQty, w = this.weigh;
+                    w.mode = m;
+                    if (q > 0) {
+                        const rate = ensureValidRate(this.exchangeRate);
+                        const v = m === 'kg' ? q : (m === 'usd' ? round2(q * w.price) : round2(q * w.price * rate));
+                        w.value = String(v).replace('.', ',');
+                    } else { w.value = ''; }
+                    this.$nextTick(() => { const el = document.getElementById('weighInput'); if (el) el.focus(); });
+                },
+                confirmWeigh() {
+                    const w = this.weigh, q = this.weighQty;
+                    if (!(q > 0)) { showToast('Indica un peso o un monto válido', 'error'); return; }
+                    if (q > this.weighMax + 1e-9) { showToast(`Stock insuficiente: disponible ${fmtQty(this.weighMax)} ${UNIT_LABEL}`, 'error'); return; }
+                    if (w.index !== null) {
+                        const it = this.cart[w.index];
+                        if (it) it.quantity = q;
+                    } else {
+                        const product = w.product;
+                        const existing = this.cart.find(i => i.id === product.id);
+                        if (existing) {
+                            existing.quantity = round3(existing.quantity + q);
+                        } else {
+                            const pr = this.priceFor(product);
+                            this.cart.push({
+                                id: product.id, product_id: product.product_id, name: product.name,
+                                barcode: product.barcode || '', price: pr.price, originalPrice: product.price,
+                                hasCustomPrice: pr.custom, stock: this.availableStock(product),
+                                quantity: q, weighed: true
+                            });
+                        }
+                        showToast(`+${fmtQty(q)} ${UNIT_LABEL} ${product.name}`, 'success');
+                    }
+                    this.weigh.open = false;
+                },
+                // ✅ Valida el campo Cédula/RIF antes de vender
+                checkRif() {
+                    const v = (this.invoiceRif || '').trim();
+                    if (!v) {
+                        if (RIF_REQUIRED) { showToast('Falta la Cédula o RIF del cliente', 'error'); return false; }
+                        return true;
+                    }
+                    if (!isValidRif(v)) { showToast('Cédula/RIF inválido. Ej: V13669180, V136691801 o J-3021548741', 'error'); return false; }
+                    return true;
+                },
                 async addProduct(product) {
                     if (this.availableStock(product) <= 0) {
                         showToast('Producto sin stock', 'error');
+                        return;
+                    }
+                    // ⚖️ Productos por peso: se pregunta el peso/monto. Los servicios siguen por unidad.
+                    if (!this.isFixedProduct(product)) {
+                        this.openWeigh(product);
                         return;
                     }
                     const existingItem = this.cart.find(item => item.id === product.id);
@@ -2813,14 +3017,14 @@
                 },
                 async quickAdd(product, quantity) {
                     if (this.availableStock(product) < quantity) {
-                        showToast(`Stock insuficiente para +${quantity}`, 'error');
+                        showToast(`Stock insuficiente para +${fmtQty(quantity)} ${UNIT_LABEL}`, 'error');
                         return;
                     }
                     const existingItem = this.cart.find(item => item.id === product.id);
                     if (existingItem) {
-                        if (existingItem.quantity + quantity <= this.availableStock(product)) {
-                            existingItem.quantity += quantity;
-                            showToast(`+${quantity} ${product.name}`, 'success');
+                        if (existingItem.quantity + quantity <= this.availableStock(product) + 1e-9) {
+                            existingItem.quantity = round3(existingItem.quantity + quantity);
+                            showToast(`+${fmtQty(quantity)} ${UNIT_LABEL} ${product.name}`, 'success');
                         } else {
                             showToast('Stock insuficiente', 'error');
                         }
@@ -2841,19 +3045,22 @@
                             originalPrice: product.price,
                             hasCustomPrice: hasCustomPrice,
                             stock: this.availableStock(product),
-                            quantity: quantity
+                            quantity: quantity,
+                            weighed: true
                         });
                         if (hasCustomPrice) {
-                            showToast(`💰 +${quantity} ${product.name} con precio especial`, 'success');
+                            showToast(`💰 +${fmtQty(quantity)} ${UNIT_LABEL} ${product.name} con precio especial`, 'success');
                         } else {
-                            showToast(`+${quantity} ${product.name}`, 'success');
+                            showToast(`+${fmtQty(quantity)} ${UNIT_LABEL} ${product.name}`, 'success');
                         }
                     }
                 },
                 updateQuantity(index, change) {
                     const item = this.cart[index];
-                    const newQuantity = item.quantity + change;
-                    if (newQuantity > 0 && newQuantity <= item.stock) {
+                    // Por peso: los botones -1/+1/+5 mueven 0,1 / 0,1 / 0,5 kg. Servicios: por unidad.
+                    const step = item.weighed ? round3(change / 10) : change;
+                    const newQuantity = round3(item.quantity + step);
+                    if (newQuantity > 0 && newQuantity <= item.stock + 1e-9) {
                         item.quantity = newQuantity;
                     } else if (newQuantity <= 0) {
                         this.removeFromCart(index);
@@ -2997,7 +3204,11 @@
                         customerName: o.customerName || 'Cliente no registrado',
                         customerPhone: customer?.phone || '',
                         customerAddress: address,
-                        items: this.cart.map(it => ({ name: it.name, quantity: it.quantity, price: it.price, total: round2(it.price * it.quantity) })),
+                        items: this.cart.map(it => ({ name: it.name, quantity: it.quantity, weighed: !!it.weighed, price: it.price, total: round2(it.price * it.quantity) })),
+                        // Contado: lo escrito en el campo Cédula/RIF; crédito: la cédula del cliente del crédito
+                        customerRif: o.type === 'credito'
+                            ? (normalizeRif(customer?.cedula, true) || this.invoiceRif)
+                            : (this.invoiceRif || normalizeRif(customer?.cedula, true)),
                         totalUSD: this.totalUSD,
                         totalBs: this.totalBs,
                         rate: this.exchangeRate,
@@ -3012,13 +3223,13 @@
                             receipt.payments = [{ label: this.getPaymentMethodName(this.paymentMethod), usd: this.totalUSD, bs: this.totalBs, ref: this.paymentReference || '' }];
                             if (this.paymentMethod === 'efectivo_bs' && this.amountReceivedBs > 0) {
                                 receipt.cash = [
-                                    { label: 'RECIBIDO', value: 'Bs. ' + round2(this.amountReceivedBs).toFixed(2) },
-                                    { label: 'CAMBIO', value: 'Bs. ' + round2(Math.max(0, this.amountReceivedBs - this.totalBs)).toFixed(2) }
+                                    { label: 'RECIBIDO', value: 'Bs. ' + fmtNum(this.amountReceivedBs, 2) },
+                                    { label: 'CAMBIO', value: 'Bs. ' + fmtNum(Math.max(0, this.amountReceivedBs - this.totalBs), 2) }
                                 ];
                             } else if (this.paymentMethod === 'efectivo_divisas' && this.amountReceivedUsd > 0) {
                                 receipt.cash = [
-                                    { label: 'RECIBIDO', value: '$' + round2(this.amountReceivedUsd).toFixed(2) },
-                                    { label: 'CAMBIO', value: '$' + round2(Math.max(0, this.amountReceivedUsd - this.totalUSD)).toFixed(2) }
+                                    { label: 'RECIBIDO', value: '$' + fmtNum(this.amountReceivedUsd, 2) },
+                                    { label: 'CAMBIO', value: '$' + fmtNum(Math.max(0, this.amountReceivedUsd - this.totalUSD), 2) }
                                 ];
                             }
                         }
@@ -3067,6 +3278,7 @@
                     }
                     const customer = this.customers.find(c => c.id === this.selectedCustomer);
                     const customerName = customer?.full_name || 'Cliente no registrado';
+                    if (!this.checkRif()) return;
                     let modalHtml = '';
                     let confirmText = 'Procesar Venta';
                     if (this.useMultiplePayments) {
@@ -3183,6 +3395,7 @@
                         const { data: { session } } = await supabase.auth.getSession();
                         let notes = [];
                         notes.push(`Tasa aplicada: Bs. ${this.exchangeRate.toFixed(2)}`);
+                        if (this.invoiceRif) notes.push(`CI/RIF: ${formatRif(this.invoiceRif)}`);
                         let payment_method = this.paymentMethod;
                         if (this.useMultiplePayments && this.multiplePayments.length > 0) {
                             payment_method = 'multiple';
@@ -3324,6 +3537,7 @@
                         this.deliverySector = '';
                         this.deliveryDireccionEspecifica = '';
                         this.selectedCustomer = '';
+                        this.invoiceRif = '';
                         this.paymentReference = '';
                         this.amountReceivedBs = 0;
                         this.amountReceivedUsd = 0;
@@ -3535,6 +3749,7 @@
     `,
                         });
                         this.cart = [];
+                        this.invoiceRif = '';
                         this.closeCreditModal();
                         this.closeCart();
                         await this.loadProducts();
