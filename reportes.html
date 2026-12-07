@@ -533,7 +533,7 @@
                                 <select x-model="selectedBranch" @change="generateReport()"
                                     class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
                                     <option value="">Todas las sucursales</option>
-                                    <option :value="branchValue">Sucursal Autoplanet</option>
+                                    <option :value="branchValue">D La Mar Caribe</option>
                                 </select>
                             </template>
                             <!-- ✅ Vendedor solo ve su sucursal asignada (solo lectura) -->
@@ -699,7 +699,7 @@
                                     <div class="grid grid-cols-2 gap-2">
                                         <button @click="setBranch(branchValue)"
                                             class="py-1.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center"><span
-                                                class="bg-blue-500 w-2 h-2 rounded-full mr-2"></span> Autoplanet</button>
+                                                class="bg-blue-500 w-2 h-2 rounded-full mr-2"></span> D La Mar Caribe</button>
                                     </div>
                                 </div>
                             </div>
@@ -2813,7 +2813,7 @@
 
                 // ✅ NUEVO: Etiqueta legible de la sucursal activa para encabezados de reportes
                 branchLabel() {
-                    if (!this.selectedBranch) return 'Autoplanet - Car (Todas las sucursales)';
+                    if (!this.selectedBranch) return 'D La Mar Caribe (Todas las sucursales)';
                     return 'Autoplanet';
                 },
 
