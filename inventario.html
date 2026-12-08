@@ -196,7 +196,7 @@
         <div class="p-6">
             <div class="mb-6">
                 <div class="flex items-center space-x-3 mb-3">
-                    <i class="fas fa-fish text-4xl"></i>
+                    <i class="fas fa-car-side text-4xl"></i>
                     <div>
                         <h1 class="text-xl font-bold">Auto Servicio</h1>
                         <p class="text-xs text-blue-200">Sistema de Gestión</p>
@@ -343,6 +343,10 @@
                         <button x-show="canManage && tab === 'productos'" @click="openCategoriesModal()"
                             class="px-3 py-1.5 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
                             <i class="fas fa-tags text-gray-400"></i><span class="hidden sm:inline">Categorías</span>
+                        </button>
+                        <button x-show="canManage && tab === 'productos'" @click="openCatalog()" title="Generar catálogo de precios" aria-label="Catálogo"
+                            class="px-3 py-1.5 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                            <i class="fas fa-file-image text-gray-400"></i><span class="hidden sm:inline">Catálogo</span>
                         </button>
                         <button x-show="tab === 'productos'" @click="exportCsv()"
                             class="px-3 py-1.5 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
@@ -840,6 +844,110 @@
         </div>
     </div>
 
+    <!-- ================= Modal: Catálogo de precios ================= -->
+    <div x-show="catalog.open" x-cloak
+        class="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4"
+        @click.self="closeCatalog()" @resize.window.debounce.150ms="fitCatalogPreview()"
+        @keydown.escape.window="catalog.open && closeCatalog()">
+        <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col" @click.stop>
+            <div class="px-5 py-4 border-b flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">Catálogo de precios</h3>
+                    <p class="text-xs text-gray-500">Se arma con los productos y precios actuales del inventario.</p>
+                </div>
+                <button type="button" @click="closeCatalog()" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Productos agotados</label>
+                        <div class="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-xl text-sm font-semibold">
+                            <button type="button" @click="catalog.showSoldOut = true"
+                                :class="catalog.showSoldOut ? 'bg-white text-sky-700 shadow-sm' : 'text-gray-600'"
+                                class="py-2 rounded-lg">Mostrar “agotado”</button>
+                            <button type="button" @click="catalog.showSoldOut = false"
+                                :class="!catalog.showSoldOut ? 'bg-white text-sky-700 shadow-sm' : 'text-gray-600'"
+                                class="py-2 rounded-lg">Ocultar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Orden</label>
+                        <select x-model="catalog.order"
+                            class="w-full px-3 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500">
+                            <option value="name">Alfabético</option>
+                            <option value="order">Orden definido en el inventario</option>
+                            <option value="available">Disponibles primero</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl cursor-pointer">
+                    <input type="checkbox" x-model="catalog.showBinance" class="w-5 h-5 rounded text-sky-600">
+                    <span class="text-sm text-gray-800">Mostrar la columna <strong x-text="catalog.settings.binanceHeader"></strong></span>
+                </label>
+
+                <details class="border rounded-xl">
+                    <summary class="px-4 py-3 cursor-pointer text-sm font-semibold text-gray-700 select-none">
+                        <i class="fas fa-pen-to-square text-gray-400 mr-2"></i>Datos del encabezado y textos
+                    </summary>
+                    <div class="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3" @input.debounce.400ms="saveCatalogSettings()">
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Nombre</label>
+                            <input type="text" x-model="catalog.settings.name" maxlength="40" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Subtítulo</label>
+                            <input type="text" x-model="catalog.settings.subtitle" maxlength="40" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Ubicación</label>
+                            <input type="text" x-model="catalog.settings.location" maxlength="60" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">RIF</label>
+                            <input type="text" x-model="catalog.settings.rif" maxlength="20" placeholder="J-12345678-9" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Teléfono / WhatsApp</label>
+                            <input type="text" x-model="catalog.settings.phone" maxlength="30" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Título de la columna de precio</label>
+                            <input type="text" x-model="catalog.settings.priceHeader" maxlength="24" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-medium text-gray-600 mb-1">Mensaje del banner rojo</label>
+                            <input type="text" x-model="catalog.settings.banner" maxlength="80" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-medium text-gray-600 mb-1">Nota al pie</label>
+                            <input type="text" x-model="catalog.settings.footer" maxlength="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                        <div class="sm:col-span-2 flex items-center gap-3">
+                            <template x-if="catalog.logo"><img :src="catalog.logo" alt="Logo" class="h-12 w-auto max-w-[110px] border rounded-lg p-1 bg-white"></template>
+                            <label class="px-3 py-2 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
+                                <i class="fas fa-upload text-gray-400 mr-1"></i><span x-text="catalog.logo ? 'Cambiar logo' : 'Subir logo'"></span>
+                                <input type="file" accept="image/*" class="hidden" @change="onCatalogLogo($event)">
+                            </label>
+                            <button type="button" x-show="catalog.logo" @click="removeCatalogLogo()" class="text-sm text-rose-600 hover:underline">Quitar</button>
+                        </div>
+                        <p class="sm:col-span-2 text-xs text-gray-400">Estos datos se guardan en este dispositivo y no hay que volver a escribirlos.</p>
+                    </div>
+                </details>
+
+                <p class="text-xs text-gray-500" x-text="catalogSummary"></p>
+
+                <div x-ref="catBox" class="bg-gray-100 rounded-xl p-2 max-h-[46vh] overflow-auto">
+                    <div class="flex justify-center">
+                        <div :style="`zoom:${catalog.scale}`" class="shadow-md" x-html="catalogHtml"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 sm:px-5 py-4 border-t bg-gray-50 sm:rounded-b-2xl grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+                <button type="button" @click="downloadCatalogPng()" :disabled="!catalogRows.length || !!catalog.busy"
+                    class="px-4 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2">
+                    <i class="fas fa-image"></i><span x-text="catalog.busy === 'png' ? 'Generando...' : 'Imagen (PNG)'"></span>
+                </button>
+                <button type="button" @click="downloadCatalogPdf()" :disabled="!catalogRows.length || !!catalog.busy"
+                    class="px-4 py-3 rounded-xl bg-rose-600 text-white font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2">
+                    <i class="fas fa-file-pdf"></i><span x-text="catalog.busy === 'pdf' ? 'Generando...' : 'PDF'"></span>
+                </button>
+                <button type="button" x-show="catalog.canShare" @click="shareCatalog()" :disabled="!catalogRows.length || !!catalog.busy"
+                    class="col-span-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2">
+                    <i class="fas fa-share-nodes"></i><span x-text="catalog.busy === 'share' ? 'Preparando...' : 'Compartir (WhatsApp)'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= Modal: Categorías ================= -->
     <div x-show="catModal.open" x-cloak
         class="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-[60] sm:p-4"
@@ -1028,6 +1136,256 @@
             return { id: null, name: '', barcode: '', category_id: '', description: '', price: '', min_stock: 5, initial_stock: 0, is_active: true, is_service: false, sort_order: '' };
         }
 
+        // ===== CATÁLOGO: INICIO =====
+        const CATALOG_DEFAULTS = {
+            name: 'Mundo Fish', subtitle: 'Sea Foods', location: 'Pampatar, Isla Margarita', rif: '', phone: '',
+            banner: 'Precios en divisas, pagos a tasa BINANCE',
+            priceHeader: 'PRECIO EN $ / KG', binanceHeader: 'BINANCE', binanceCell: 'CONSULTAR',
+            footer: 'Precios sujetos a cambio sin previo aviso.'
+        };
+        const CATALOG_COLORS = { product: '#5b3fa3', price: '#15803d', binance: '#1f2937', banner: '#dc2626', title: '#0f3d6e', zebra: '#f8fafc', line: '#e5e7eb' };
+        const CATALOG_STORAGE = 'inventario_catalogo_v1';
+        const CATALOG_LOGO_STORAGE = 'inventario_catalogo_logo_v1';
+        const CATALOG_CDN = {
+            html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+            jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            autotable: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'
+        };
+        let _catalogPngCache = null;   // { key, blob }
+        const _scriptPromises = {};
+
+        function loadScriptOnce(src, isReady) {
+            if (isReady()) return Promise.resolve();
+            if (_scriptPromises[src]) return _scriptPromises[src];
+            _scriptPromises[src] = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => resolve();
+                s.onerror = () => { delete _scriptPromises[src]; reject(new Error('No se pudo cargar una librería necesaria. Revisa tu conexión e inténtalo de nuevo.')); };
+                document.head.appendChild(s);
+            });
+            return _scriptPromises[src];
+        }
+
+        // 12150.5 -> "12.150,50"
+        function fmtMoney(n) {
+            const v = Number(n) || 0;
+            const r = Math.round((Math.abs(v) + Number.EPSILON) * 100) / 100;
+            const [i, d] = r.toFixed(2).split('.');
+            return (v < 0 && r !== 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d;
+        }
+        function catalogLoadSettings() {
+            try { const raw = localStorage.getItem(CATALOG_STORAGE); return Object.assign({}, CATALOG_DEFAULTS, raw ? JSON.parse(raw) : {}); }
+            catch (e) { return Object.assign({}, CATALOG_DEFAULTS); }
+        }
+        function catalogSaveSettings(s) { try { localStorage.setItem(CATALOG_STORAGE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento: se sigue sin guardar */ } }
+        function catalogLoadLogo() { try { return localStorage.getItem(CATALOG_LOGO_STORAGE) || ''; } catch (e) { return ''; } }
+        function catalogSaveLogo(url) { try { if (url) localStorage.setItem(CATALOG_LOGO_STORAGE, url); else localStorage.removeItem(CATALOG_LOGO_STORAGE); } catch (e) { /* ídem */ } }
+
+        function catalogStamp() {
+            return new Date().toLocaleString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                .replace(/[\u202f\u00a0]/g, ' ');
+        }
+        // El PDF usa la tipografía estándar (Latin-1): se normalizan comillas/guiones y se quita lo que no entra
+        function pdfSafe(t) {
+            return String(t == null ? '' : t)
+                .replace(/[\u202f\u00a0]/g, ' ').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+                .replace(/[\u2013\u2014]/g, '-').replace(/[^\u0000-\u00ff]/g, '');
+        }
+
+        // Hoja del catálogo (480 px de ancho, pensada para verse bien en el celular). Solo estilos en línea.
+        function buildCatalogHtml(rows, s, opts, logo) {
+            const C = CATALOG_COLORS, e = escapeHtml, bin = !!opts.showBinance;
+            const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', s.phone ? 'Tel: ' + s.phone : ''].filter(Boolean);
+            const th = (bg, txt, w, left) => `<th style="width:${w};background:${bg};color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:10px ${left ? '6px 10px 12px' : '6px'};text-align:${left ? 'left' : 'center'};">${e(txt)}</th>`;
+            const tdBase = `padding:9px 6px;border-bottom:1px solid ${C.line};vertical-align:middle;`;
+            const body = rows.length ? rows.map((r, i) => {
+                const bg = i % 2 ? C.zebra : '#ffffff';
+                const price = r.soldOut
+                    ? `<span style="display:inline-block;background:#fee2e2;color:#b91c1c;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:999px;">AGOTADO</span>`
+                    : `<span style="font-size:15px;font-weight:800;color:${C.price};">$${fmtMoney(r.price)}</span>`;
+                const binCell = r.soldOut ? `<span style="color:#cbd5e1;font-weight:700;">—</span>` : `<span style="font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#374151;">${e(s.binanceCell)}</span>`;
+                return `<tr style="background:${bg};">
+                    <td style="${tdBase}padding-left:12px;font-size:13px;font-weight:700;text-transform:uppercase;line-height:1.25;color:${r.soldOut ? '#6b7280' : '#111827'};">${e(r.name)}</td>
+                    <td style="${tdBase}text-align:center;">${price}</td>
+                    ${bin ? `<td style="${tdBase}text-align:center;">${binCell}</td>` : ''}
+                </tr>`;
+            }).join('') : `<tr><td colspan="${bin ? 3 : 2}" style="padding:28px 12px;text-align:center;color:#94a3b8;font-size:13px;">No hay productos para mostrar</td></tr>`;
+
+            return `<div class="cat-sheet" style="width:480px;background:#ffffff;font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 14px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        ${logo ? `<img src="${logo}" alt="" style="height:54px;width:auto;max-width:110px;">` : ''}
+                        <div>
+                            <div style="font-size:23px;font-weight:800;line-height:1.05;color:${C.title};">${e(s.name)}</div>
+                            ${s.subtitle ? `<div style="margin-top:3px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#64748b;">${e(s.subtitle)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div style="text-align:right;font-size:11px;line-height:1.55;color:#475569;max-width:46%;">${info.map(x => `<div>${e(x)}</div>`).join('')}</div>
+                </div>
+                ${s.banner ? `<div style="background:${C.banner};color:#fff;text-align:center;font-size:15px;font-weight:800;padding:11px 14px;">${e(s.banner)}</div>` : ''}
+                <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+                    <thead><tr>
+                        ${th(C.product, 'PRODUCTO', bin ? '46%' : '62%', true)}
+                        ${th(C.price, s.priceHeader, bin ? '29%' : '38%')}
+                        ${bin ? th(C.binance, s.binanceHeader, '25%') : ''}
+                    </tr></thead>
+                    <tbody>${body}</tbody>
+                </table>
+                <div style="padding:12px 16px 14px;border-top:2px solid ${C.line};font-size:10.5px;color:#64748b;text-align:center;line-height:1.55;">
+                    ${s.footer ? `<div>${e(s.footer)}</div>` : ''}
+                    <div>Actualizado: ${e(catalogStamp())}</div>
+                </div>
+            </div>`;
+        }
+
+        // Imagen PNG: se dibuja la hoja fuera de pantalla y se captura con html2canvas
+        async function catalogRenderPng(html) {
+            await loadScriptOnce(CATALOG_CDN.html2canvas, () => !!window.html2canvas);
+            const host = document.createElement('div');
+            host.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;pointer-events:none;';
+            host.innerHTML = html;
+            document.body.appendChild(host);
+            try {
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { /* sin fuentes web */ } }
+                const imgs = Array.from(host.querySelectorAll('img'));
+                await Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+                const el = host.firstElementChild;
+                const scale = Math.max(1, Math.min(3, 14000 / el.offsetHeight));
+                const canvas = await window.html2canvas(el, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false });
+                return await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('No se pudo crear la imagen')), 'image/png'));
+            } finally {
+                host.remove();
+            }
+        }
+
+        function catalogImageSize(src) {
+            return new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve({ w: im.naturalWidth || im.width, h: im.naturalHeight || im.height });
+                im.onerror = () => reject(new Error('logo'));
+                im.src = src;
+            });
+        }
+
+        // PDF en A4 con texto real (nítido, con encabezado de tabla repetido en cada página)
+        async function catalogBuildPdf(rows, s, opts, logo) {
+            await loadScriptOnce(CATALOG_CDN.jspdf, () => !!(window.jspdf && window.jspdf.jsPDF));
+            await loadScriptOnce(CATALOG_CDN.autotable, () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable));
+            const { jsPDF } = window.jspdf;
+            const C = CATALOG_COLORS, bin = !!opts.showBinance;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+            doc.setProperties({ title: pdfSafe(`Catálogo ${s.name}`), author: pdfSafe(s.name) });
+            const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 14;
+            let y = M, textX = M;
+
+            if (logo) {
+                try {
+                    const dim = await catalogImageSize(logo);
+                    let h = 15, w = h * dim.w / dim.h;
+                    if (w > 34) { w = 34; h = w * dim.h / dim.w; }
+                    doc.addImage(logo, 'PNG', M, y, w, h);
+                    textX = M + w + 4;
+                } catch (e) { /* sin logo */ }
+            }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(C.title);
+            doc.text(pdfSafe(s.name), textX, y + 7);
+            if (s.subtitle) {
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor('#64748b');
+                doc.text(pdfSafe(s.subtitle).toUpperCase(), textX, y + 12.5, { charSpace: 0.8 });
+            }
+            const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', s.phone ? 'Tel: ' + s.phone : ''].filter(Boolean);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor('#475569');
+            info.forEach((line, i) => doc.text(pdfSafe(line), PW - M, y + 3.5 + i * 4.2, { align: 'right' }));
+            y += 19;
+
+            if (s.banner) {
+                doc.setFillColor(C.banner); doc.rect(M, y, PW - 2 * M, 9, 'F');
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor('#ffffff');
+                doc.text(pdfSafe(s.banner), PW / 2, y + 6.1, { align: 'center' });
+                y += 9;
+            }
+
+            const head = [['PRODUCTO', pdfSafe(s.priceHeader), ...(bin ? [pdfSafe(s.binanceHeader)] : [])]];
+            const body = rows.length
+                ? rows.map(r => [pdfSafe(r.name).toUpperCase(), r.soldOut ? 'AGOTADO' : '$' + fmtMoney(r.price), ...(bin ? [r.soldOut ? '-' : pdfSafe(s.binanceCell)] : [])])
+                : [['No hay productos para mostrar', '', ...(bin ? [''] : [])]];
+
+            doc.autoTable({
+                head, body, startY: y,
+                margin: { top: 16, left: M, right: M, bottom: 20 },
+                theme: 'plain',
+                styles: { font: 'helvetica', fontSize: 9.5, cellPadding: { top: 2.6, bottom: 2.6, left: 3, right: 3 }, textColor: '#111827', valign: 'middle' },
+                headStyles: { textColor: '#ffffff', fontStyle: 'bold', fontSize: 8.5, halign: 'center', cellPadding: 3.2 },
+                columnStyles: bin
+                    ? { 0: { halign: 'left' }, 1: { cellWidth: 40, halign: 'center' }, 2: { cellWidth: 34, halign: 'center' } }
+                    : { 0: { halign: 'left' }, 1: { cellWidth: 52, halign: 'center' } },
+                alternateRowStyles: { fillColor: C.zebra },
+                didParseCell: d => {
+                    const col = d.column.index;
+                    if (d.section === 'head') {
+                        d.cell.styles.fillColor = col === 0 ? C.product : (col === 1 ? C.price : C.binance);
+                        if (col === 0) d.cell.styles.halign = 'left';
+                    } else if (d.section === 'body' && rows[d.row.index]) {
+                        const r = rows[d.row.index];
+                        if (col === 0) { d.cell.styles.fontStyle = 'bold'; if (r.soldOut) d.cell.styles.textColor = '#6b7280'; }
+                        if (col === 1) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fontSize = r.soldOut ? 8 : 10.5; d.cell.styles.textColor = r.soldOut ? '#b91c1c' : C.price; }
+                        if (col === 2) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fontSize = 8; d.cell.styles.textColor = r.soldOut ? '#cbd5e1' : '#374151'; }
+                    }
+                },
+                didDrawCell: d => {
+                    if (d.section === 'body') {
+                        doc.setDrawColor(C.line); doc.setLineWidth(0.15);
+                        doc.line(d.cell.x, d.cell.y + d.cell.height, d.cell.x + d.cell.width, d.cell.y + d.cell.height);
+                    }
+                }
+            });
+
+            const n = doc.getNumberOfPages();
+            const left = pdfSafe([s.footer, 'Actualizado: ' + catalogStamp()].filter(Boolean).join('  -  '));
+            for (let i = 1; i <= n; i++) {
+                doc.setPage(i);
+                doc.setDrawColor(C.line); doc.setLineWidth(0.3); doc.line(M, PH - 15, PW - M, PH - 15);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor('#64748b');
+                doc.text(doc.splitTextToSize(left, PW - 2 * M - 28), M, PH - 10.5);
+                doc.text(`Página ${i} de ${n}`, PW - M, PH - 10.5, { align: 'right' });
+            }
+            return doc;
+        }
+
+        function catalogDownload(blob, filename) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+
+        // Reduce el logo subido a 400 px máx. y lo guarda como PNG
+        function catalogResizeLogo(file) {
+            return new Promise((resolve, reject) => {
+                const fr = new FileReader();
+                fr.onerror = () => reject(new Error('No se pudo leer el archivo'));
+                fr.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Imagen no válida'));
+                    img.onload = () => {
+                        const k = Math.min(1, 400 / Math.max(img.width, img.height));
+                        const c = document.createElement('canvas');
+                        c.width = Math.max(1, Math.round(img.width * k));
+                        c.height = Math.max(1, Math.round(img.height * k));
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        resolve(c.toDataURL('image/png'));
+                    };
+                    img.src = fr.result;
+                };
+                fr.readAsDataURL(file);
+            });
+        }
+        // ===== CATÁLOGO: FIN =====
+
         function inventarioApp() {
             return {
                 // ----- sesión / layout -----
@@ -1066,6 +1424,11 @@
                 catModal: { open: false, newName: '', editingId: null, editName: '' },
                 unknownModal: { open: false, code: '' },
                 assignModal: { open: false, code: '', search: '' },
+                catalog: {
+                    open: false, settings: catalogLoadSettings(), logo: catalogLoadLogo(),
+                    showSoldOut: true, order: 'name', showBinance: true,
+                    busy: '', scale: 1, canShare: !!(navigator.share && navigator.canShare)
+                },
 
                 // =====================================================
                 // Arranque
@@ -1342,7 +1705,7 @@
 
                 get anyModalOpen() {
                     return this.productModal.open || this.mv.open || this.history.open || this.catModal.open ||
-                        this.unknownModal.open || this.assignModal.open;
+                        this.unknownModal.open || this.assignModal.open || this.catalog.open;
                 },
 
                 // =====================================================
@@ -1775,6 +2138,112 @@
                     } finally {
                         this.processing = false;
                     }
+                },
+
+                // =====================================================
+                // =====================================================
+                // Catálogo de precios (imagen PNG y PDF)
+                // =====================================================
+                get catalogRows() {
+                    const byName = (a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+                    let rows = this.products
+                        .filter(p => p.is_active && p.track_stock !== false && p.price > 0)
+                        .map(p => ({ name: p.product_name, price: p.price, soldOut: !(p.stock > 0), sort_order: p.sort_order }));
+                    if (!this.catalog.showSoldOut) rows = rows.filter(r => !r.soldOut);
+                    if (this.catalog.order === 'order') {
+                        rows.sort((a, b) => ((a.sort_order === null) - (b.sort_order === null)) || ((a.sort_order || 0) - (b.sort_order || 0)) || byName(a, b));
+                    } else if (this.catalog.order === 'available') {
+                        rows.sort((a, b) => (a.soldOut - b.soldOut) || byName(a, b));
+                    } else {
+                        rows.sort(byName);
+                    }
+                    return rows;
+                },
+                get catalogSummary() {
+                    const rows = this.catalogRows;
+                    const sold = rows.filter(r => r.soldOut).length;
+                    const noPrice = this.activeProducts.filter(p => p.track_stock !== false && !(p.price > 0)).length;
+                    const parts = [`${rows.length} producto(s) en el catálogo`];
+                    if (sold) parts.push(`${sold} agotado(s)`);
+                    if (noPrice) parts.push(`${noPrice} sin precio (no se incluyen)`);
+                    return parts.join(' · ') + '. Los servicios no se incluyen.';
+                },
+                get catalogHtml() {
+                    return buildCatalogHtml(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance }, this.catalog.logo);
+                },
+                openCatalog() {
+                    if (!this.canManage) return;
+                    this.catalog.settings = catalogLoadSettings();
+                    this.catalog.logo = catalogLoadLogo();
+                    this.catalog.open = true;
+                    this.$nextTick(() => this.fitCatalogPreview());
+                    setTimeout(() => this.fitCatalogPreview(), 120);
+                },
+                closeCatalog() { if (!this.catalog.busy) this.catalog.open = false; },
+                fitCatalogPreview() {
+                    const box = this.$refs.catBox;
+                    if (!box || !box.clientWidth) return;
+                    this.catalog.scale = Math.max(0.3, Math.min(1.1, (box.clientWidth - 16) / 480));
+                },
+                saveCatalogSettings() { catalogSaveSettings(this.catalog.settings); },
+                async onCatalogLogo(ev) {
+                    const file = ev.target.files && ev.target.files[0];
+                    ev.target.value = '';
+                    if (!file) return;
+                    try {
+                        const url = await catalogResizeLogo(file);
+                        this.catalog.logo = url;
+                        catalogSaveLogo(url);
+                    } catch (e) { showToast('No se pudo leer esa imagen', 'error'); }
+                },
+                removeCatalogLogo() { this.catalog.logo = ''; catalogSaveLogo(''); },
+                catalogFileName(ext) { return `catalogo-${new Date().toISOString().slice(0, 10)}.${ext}`; },
+                async catalogPngBlob() {
+                    const html = this.catalogHtml;
+                    if (_catalogPngCache && _catalogPngCache.key === html) return _catalogPngCache.blob;
+                    const blob = await catalogRenderPng(html);
+                    _catalogPngCache = { key: html, blob };
+                    return blob;
+                },
+                async downloadCatalogPng() {
+                    if (this.catalog.busy || !this.catalogRows.length) return;
+                    this.catalog.busy = 'png';
+                    try {
+                        catalogDownload(await this.catalogPngBlob(), this.catalogFileName('png'));
+                        showToast('Imagen del catálogo lista', 'success');
+                    } catch (e) { this.handleError(e, 'No se pudo generar la imagen'); }
+                    finally { this.catalog.busy = ''; }
+                },
+                async downloadCatalogPdf() {
+                    if (this.catalog.busy || !this.catalogRows.length) return;
+                    this.catalog.busy = 'pdf';
+                    try {
+                        const doc = await catalogBuildPdf(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance }, this.catalog.logo);
+                        catalogDownload(doc.output('blob'), this.catalogFileName('pdf'));
+                        showToast('PDF del catálogo listo', 'success');
+                    } catch (e) { this.handleError(e, 'No se pudo generar el PDF'); }
+                    finally { this.catalog.busy = ''; }
+                },
+                async shareCatalog() {
+                    if (this.catalog.busy || !this.catalogRows.length) return;
+                    this.catalog.busy = 'share';
+                    try {
+                        const blob = await this.catalogPngBlob();
+                        const file = new File([blob], this.catalogFileName('png'), { type: 'image/png' });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            try {
+                                await navigator.share({ files: [file], title: `Catálogo ${this.catalog.settings.name}` });
+                            } catch (e) {
+                                if (e && e.name === 'AbortError') return;
+                                if (e && e.name === 'NotAllowedError') { showToast('Imagen lista: toca “Compartir” otra vez', 'info'); return; }
+                                throw e;
+                            }
+                        } else {
+                            catalogDownload(blob, this.catalogFileName('png'));
+                            showToast('Este navegador no permite compartir archivos: se descargó la imagen', 'info');
+                        }
+                    } catch (e) { this.handleError(e, 'No se pudo compartir el catálogo'); }
+                    finally { this.catalog.busy = ''; }
                 },
 
                 // =====================================================
