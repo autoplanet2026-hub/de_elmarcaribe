@@ -439,7 +439,7 @@
                                     <th class="text-left px-4 py-3 font-semibold">Producto</th>
                                     <th class="text-left px-4 py-3 font-semibold">Categoría</th>
                                     <th class="text-left px-4 py-3 font-semibold">Código de barras</th>
-                                    <th class="text-right px-4 py-3 font-semibold">Precio</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Mayor / Detal</th>
                                     <th class="text-center px-4 py-3 font-semibold">Stock</th>
                                     <th class="text-right px-4 py-3 font-semibold">Acciones</th>
                                 </tr>
@@ -463,7 +463,7 @@
                                             </button>
                                             <span x-show="!p.barcode && !canManage" class="text-xs text-gray-400">—</span>
                                         </td>
-                                        <td class="px-4 py-3 text-right tabular-nums" :class="p.price === null ? 'text-amber-600 font-medium' : 'text-gray-800'" x-text="priceLabel(p)"></td>
+                                        <td class="px-4 py-3 text-right tabular-nums" :class="p.price === null ? 'text-amber-600 font-medium' : 'text-gray-800'"><div x-text="priceLabel(p)"></div><div class="text-xs text-orange-600" x-text="retailLabel(p)"></div></td>
                                         <td class="px-4 py-3 text-center">
                                             <span x-show="p.track_stock" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums" :class="stockBadge(p)" x-text="fmtQty(p.stock) + ' kg'"></span>
                                             <span x-show="!p.track_stock" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold" :class="stockBadge(p)">Servicio</span>
@@ -504,7 +504,7 @@
                                         <p class="font-semibold text-gray-900" x-text="p.product_name"></p>
                                         <p class="text-xs text-gray-500 mt-0.5">
                                             <span x-text="p.category_name || 'Sin categoría'"></span> ·
-                                            <span :class="p.price === null ? 'text-amber-600 font-medium' : ''" x-text="priceLabel(p)"></span>
+                                            <span :class="p.price === null ? 'text-amber-600 font-medium' : ''" x-text="priceLabel(p)"></span> <span class="text-orange-600" x-text="'· ' + retailLabel(p)"></span>
                                             <span x-show="!p.is_active"> · Inactivo</span>
                                         </p>
                                         <p x-show="p.barcode" class="text-xs font-mono text-gray-500 mt-1" x-text="p.barcode"></p>
@@ -640,10 +640,17 @@
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio de venta (USD) *</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio al mayor (USD) *</label>
                         <input x-ref="priceInput" type="number" step="0.01" min="0" inputmode="decimal" x-model="productModal.form.price"
                             placeholder="0.00"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio al detal (USD)</label>
+                        <input type="number" step="0.01" min="0" inputmode="decimal" x-model="productModal.form.retail_price"
+                            placeholder="Opcional"
+                            class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                        <p x-show="productModal.form.retail_price !== '' && Number(productModal.form.retail_price) > 0 && Number(productModal.form.retail_price) < Number(productModal.form.price)" class="mt-1 text-xs text-amber-600">El detal es menor que el mayor.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
@@ -862,6 +869,13 @@
             </div>
 
             <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de catálogo</label>
+                    <div class="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-xl text-sm font-semibold">
+                        <button type="button" @click="catalog.type = 'mayor'" :class="catalog.type === 'mayor' ? 'bg-white text-sky-700 shadow-sm' : 'text-gray-600'" class="py-2 rounded-lg">Al mayor</button>
+                        <button type="button" @click="catalog.type = 'detal'" :class="catalog.type === 'detal' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-600'" class="py-2 rounded-lg">Al detal</button>
+                    </div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Productos agotados</label>
@@ -918,6 +932,7 @@
                                 <input type="file" accept="image/*" class="hidden" @change="onCatalogLogo($event)">
                             </label>
                             <button type="button" x-show="catalog.logo" @click="removeCatalogLogo()" class="text-sm text-rose-600 hover:underline">Quitar</button>
+                            <button type="button" x-show="!catalog.logo" @click="restoreCatalogLogo()" class="text-sm text-sky-600 hover:underline">Usar logo de la empresa</button>
                         </div>
                         <p class="sm:col-span-2 text-xs text-gray-400">Estos datos se guardan en este dispositivo y no hay que volver a escribirlos.</p>
                     </div>
@@ -1134,7 +1149,7 @@
         }
 
         function emptyProductForm() {
-            return { id: null, name: '', barcode: '', category_id: '', description: '', price: '', min_stock: 5, initial_stock: 0, is_active: true, is_service: false, sort_order: '' };
+            return { id: null, name: '', barcode: '', category_id: '', description: '', price: '', retail_price: '', min_stock: 5, initial_stock: 0, is_active: true, is_service: false, sort_order: '' };
         }
 
         // ===== CATÁLOGO: INICIO =====
@@ -1147,6 +1162,7 @@
         const CATALOG_COLORS = { product: '#5b3fa3', price: '#15803d', binance: '#1f2937', banner: '#dc2626', title: '#0f3d6e', zebra: '#f8fafc', line: '#e5e7eb' };
         const CATALOG_STORAGE = 'inventario_catalogo_v1';
         const CATALOG_LOGO_STORAGE = 'inventario_catalogo_logo_v1';
+        const CATALOG_DEFAULT_LOGO = 'https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logomar.png';
         const CATALOG_CDN = {
             html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
             jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
@@ -1180,7 +1196,13 @@
             catch (e) { return Object.assign({}, CATALOG_DEFAULTS); }
         }
         function catalogSaveSettings(s) { try { localStorage.setItem(CATALOG_STORAGE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento: se sigue sin guardar */ } }
-        function catalogLoadLogo() { try { return localStorage.getItem(CATALOG_LOGO_STORAGE) || ''; } catch (e) { return ''; } }
+        function catalogLoadLogo() { try { const v = localStorage.getItem(CATALOG_LOGO_STORAGE) || ''; return v === '__none__' ? '' : v; } catch (e) { return ''; } }
+        // Logo de la empresa: se descarga y se convierte a imagen incrustada para que funcione en PNG y PDF
+        async function catalogDefaultLogo() {
+            const r = await fetch(CATALOG_DEFAULT_LOGO, { mode: 'cors', cache: 'force-cache' });
+            if (!r.ok) throw new Error('logo');
+            return catalogResizeLogo(await r.blob());
+        }
         function catalogSaveLogo(url) { try { if (url) localStorage.setItem(CATALOG_LOGO_STORAGE, url); else localStorage.removeItem(CATALOG_LOGO_STORAGE); } catch (e) { /* ídem */ } }
 
         function catalogStamp() {
@@ -1199,6 +1221,8 @@
             const C = CATALOG_COLORS, e = escapeHtml, bin = !!opts.showBinance;
             const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', s.phone ? 'Tel: ' + s.phone : ''].filter(Boolean);
             const th = (bg, txt, w, left) => `<th style="width:${w};background:${bg};color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:10px ${left ? '6px 10px 12px' : '6px'};text-align:${left ? 'left' : 'center'};">${e(txt)}</th>`;
+            const typeLabel = opts.type === 'detal' ? 'CATÁLOGO AL DETAL' : 'CATÁLOGO AL MAYOR';
+            const typeBand = `<div style="background:#f1f5f9;color:${C.title};text-align:center;font-size:12px;font-weight:800;letter-spacing:.16em;padding:7px 14px;">${typeLabel}</div>`;
             const tdBase = `padding:9px 6px;border-bottom:1px solid ${C.line};vertical-align:middle;`;
             const body = rows.length ? rows.map((r, i) => {
                 const bg = i % 2 ? C.zebra : '#ffffff';
@@ -1225,6 +1249,7 @@
                     <div style="text-align:right;font-size:11px;line-height:1.55;color:#475569;max-width:46%;">${info.map(x => `<div>${e(x)}</div>`).join('')}</div>
                 </div>
                 ${s.banner ? `<div style="background:${C.banner};color:#fff;text-align:center;font-size:15px;font-weight:800;padding:11px 14px;">${e(s.banner)}</div>` : ''}
+                ${typeBand}
                 <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
                     <thead><tr>
                         ${th(C.product, 'PRODUCTO', bin ? '46%' : '62%', true)}
@@ -1306,6 +1331,10 @@
                 doc.text(pdfSafe(s.banner), PW / 2, y + 6.1, { align: 'center' });
                 y += 9;
             }
+            doc.setFillColor('#f1f5f9'); doc.rect(M, y, PW - 2 * M, 7, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(C.title);
+            doc.text(opts.type === 'detal' ? 'CATALOGO AL DETAL' : 'CATALOGO AL MAYOR', PW / 2, y + 4.7, { align: 'center', charSpace: 1 });
+            y += 7;
 
             const head = [['PRODUCTO', pdfSafe(s.priceHeader), ...(bin ? [pdfSafe(s.binanceHeader)] : [])]];
             const body = rows.length
@@ -1427,7 +1456,7 @@
                 assignModal: { open: false, code: '', search: '' },
                 catalog: {
                     open: false, settings: catalogLoadSettings(), logo: catalogLoadLogo(),
-                    showSoldOut: true, order: 'name', showBinance: true,
+                    showSoldOut: true, order: 'name', showBinance: true, type: 'mayor',
                     busy: '', scale: 1, canShare: !!(navigator.share && navigator.canShare)
                 },
 
@@ -1508,6 +1537,7 @@
                         category_id: r.category_id || null,
                         category_name: r.category_name || '',
                         price: (r.price === null || r.price === undefined) ? null : Number(r.price),
+                        retail_price: (r.retail_price === null || r.retail_price === undefined) ? null : Number(r.retail_price),
                         stock: round3(parseFloat(r.stock)) || 0,
                         min_stock: round3(parseFloat(r.min_stock)) || 0,
                         is_active: r.is_active !== false,
@@ -1619,6 +1649,7 @@
                 },
 
                 priceLabel(p) { return (p.price === null || p.price === undefined) ? 'Sin precio' : '$' + p.price.toFixed(2); },
+                retailLabel(p) { return p.retail_price > 0 ? 'Detal $' + p.retail_price.toFixed(2) : 'Sin detal'; },
 
                 // Los servicios no cuentan como producto con stock: ni como unidades, ni como bajo, ni como agotado
                 get kpis() {
@@ -1815,6 +1846,7 @@
                         form.category_id = product.category_id || '';
                         form.description = product.description || '';
                         form.price = product.price === null ? '' : product.price;
+                        form.retail_price = (product.retail_price === null || product.retail_price === undefined) ? '' : product.retail_price;
                         form.min_stock = product.min_stock;
                         form.is_active = product.is_active;
                         form.is_service = product.track_stock === false;
@@ -1865,6 +1897,12 @@
                     const price = (f.price === '' || f.price === null) ? NaN : Number(f.price);
                     if (isNaN(price) || price < 0) { showToast('Ingresa un precio válido', 'warning'); return; }
 
+                    let retail = null;
+                    if (f.retail_price !== '' && f.retail_price !== null) {
+                        retail = Number(f.retail_price);
+                        if (isNaN(retail) || retail <= 0) { showToast('El precio al detal debe ser mayor a 0 (o déjalo vacío)', 'warning'); return; }
+                    }
+
                     // Un servicio no maneja stock: se ignoran stock inicial y mínimo
                     const minStock = f.is_service ? 0 : round3(parseFloat(f.min_stock === '' || f.min_stock === null ? 0 : f.min_stock));
                     if (isNaN(minStock) || minStock < 0) { showToast('El stock mínimo no es válido', 'warning'); return; }
@@ -1902,6 +1940,7 @@
                             p_category_id: f.category_id || null,
                             p_description: String(f.description || '').trim() || null,
                             p_price: Math.round(price * 100) / 100,
+                            p_retail_price: retail === null ? null : Math.round(retail * 100) / 100,
                             p_branch: this.branch,
                             p_min_stock: minStock,
                             p_initial_stock: initial,
@@ -2148,8 +2187,8 @@
                 get catalogRows() {
                     const byName = (a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
                     let rows = this.products
-                        .filter(p => p.is_active && p.track_stock !== false && p.price > 0)
-                        .map(p => ({ name: p.product_name, price: p.price, soldOut: !(p.stock > 0), sort_order: p.sort_order }));
+                        .filter(p => p.is_active && p.track_stock !== false && (this.catalog.type === 'detal' ? p.retail_price : p.price) > 0)
+                        .map(p => ({ name: p.product_name, price: this.catalog.type === 'detal' ? p.retail_price : p.price, soldOut: !(p.stock > 0), sort_order: p.sort_order }));
                     if (!this.catalog.showSoldOut) rows = rows.filter(r => !r.soldOut);
                     if (this.catalog.order === 'order') {
                         rows.sort((a, b) => ((a.sort_order === null) - (b.sort_order === null)) || ((a.sort_order || 0) - (b.sort_order || 0)) || byName(a, b));
@@ -2163,19 +2202,20 @@
                 get catalogSummary() {
                     const rows = this.catalogRows;
                     const sold = rows.filter(r => r.soldOut).length;
-                    const noPrice = this.activeProducts.filter(p => p.track_stock !== false && !(p.price > 0)).length;
+                    const noPrice = this.activeProducts.filter(p => p.track_stock !== false && !((this.catalog.type === 'detal' ? p.retail_price : p.price) > 0)).length;
                     const parts = [`${rows.length} producto(s) en el catálogo`];
                     if (sold) parts.push(`${sold} agotado(s)`);
-                    if (noPrice) parts.push(`${noPrice} sin precio (no se incluyen)`);
+                    if (noPrice) parts.push(`${noPrice} sin precio ${this.catalog.type === 'detal' ? 'al detal ' : ''}(no se incluyen)`);
                     return parts.join(' · ') + '. Los servicios no se incluyen.';
                 },
                 get catalogHtml() {
-                    return buildCatalogHtml(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance }, this.catalog.logo);
+                    return buildCatalogHtml(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance, type: this.catalog.type }, this.catalog.logo);
                 },
                 openCatalog() {
                     if (!this.canManage) return;
                     this.catalog.settings = catalogLoadSettings();
                     this.catalog.logo = catalogLoadLogo();
+                    this.ensureCatalogLogo();
                     this.catalog.open = true;
                     this.$nextTick(() => this.fitCatalogPreview());
                     setTimeout(() => this.fitCatalogPreview(), 120);
@@ -2197,8 +2237,16 @@
                         catalogSaveLogo(url);
                     } catch (e) { showToast('No se pudo leer esa imagen', 'error'); }
                 },
-                removeCatalogLogo() { this.catalog.logo = ''; catalogSaveLogo(''); },
-                catalogFileName(ext) { return `catalogo-${new Date().toISOString().slice(0, 10)}.${ext}`; },
+                removeCatalogLogo() { this.catalog.logo = ''; catalogSaveLogo('__none__'); },
+                restoreCatalogLogo() { catalogSaveLogo(''); this.ensureCatalogLogo(); },
+                async ensureCatalogLogo() {
+                    let raw = '';
+                    try { raw = localStorage.getItem(CATALOG_LOGO_STORAGE) || ''; } catch (e) { /* sin almacenamiento */ }
+                    if (raw === '__none__') { this.catalog.logo = ''; return; }
+                    if (raw) { this.catalog.logo = raw; return; }
+                    try { this.catalog.logo = await catalogDefaultLogo(); } catch (e) { this.catalog.logo = ''; }
+                },
+                catalogFileName(ext) { return `catalogo-${this.catalog.type}-${new Date().toISOString().slice(0, 10)}.${ext}`; },
                 async catalogPngBlob() {
                     const html = this.catalogHtml;
                     if (_catalogPngCache && _catalogPngCache.key === html) return _catalogPngCache.blob;
@@ -2219,7 +2267,7 @@
                     if (this.catalog.busy || !this.catalogRows.length) return;
                     this.catalog.busy = 'pdf';
                     try {
-                        const doc = await catalogBuildPdf(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance }, this.catalog.logo);
+                        const doc = await catalogBuildPdf(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance, type: this.catalog.type }, this.catalog.logo);
                         catalogDownload(doc.output('blob'), this.catalogFileName('pdf'));
                         showToast('PDF del catálogo listo', 'success');
                     } catch (e) { this.handleError(e, 'No se pudo generar el PDF'); }
@@ -2254,10 +2302,10 @@
                     const rows = this.filteredProducts;
                     if (!rows.length) { showToast('No hay productos para exportar', 'warning'); return; }
                     const esc = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
-                    const lines = [['Producto', 'Tipo', 'Categoría', 'Código de barras', 'Precio (USD)', 'Stock', 'Stock mínimo', 'Estado'].map(esc).join(';')];
+                    const lines = [['Producto', 'Tipo', 'Categoría', 'Código de barras', 'Precio mayor (USD)', 'Precio detal (USD)', 'Stock', 'Stock mínimo', 'Estado'].map(esc).join(';')];
                     rows.forEach(p => lines.push([
                         p.product_name, p.track_stock === false ? 'Servicio' : 'Producto', p.category_name, p.barcode,
-                        p.price === null ? '' : p.price.toFixed(2),
+                        p.price === null ? '' : p.price.toFixed(2), p.retail_price > 0 ? p.retail_price.toFixed(2) : '',
                         p.track_stock === false ? '' : String(p.stock).replace('.', ','), p.track_stock === false ? '' : String(p.min_stock).replace('.', ','), p.is_active ? 'Activo' : 'Inactivo'
                     ].map(esc).join(';')));
                     const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
