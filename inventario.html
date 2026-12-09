@@ -194,19 +194,20 @@
     <aside class="sidebar-mobile fixed left-0 top-0 h-full w-64 gradient-bg text-white z-40 lg:block"
         :class="{ 'open': mobileMenuOpen }">
         <div class="p-6">
-            <div class="mb-6">
                 <div class="flex items-center space-x-3 mb-3">
-                    <i class="fas fa-car-side text-4xl"></i>
+                    <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logo.png"
+					 alt="D' La Mar Caribe"
+					 class="mx-auto mb-4 h-20 w-auto">
                     <div>
-                        <h1 class="text-xl font-bold">Auto Servicio</h1>
+                        <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
                         <p class="text-xs text-blue-200">Sistema de Gestión</p>
                     </div>
                 </div>
                 <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
-                    <p class="text-xs text-blue-200 mb-0.5">Sucursal</p>
-                    <p class="font-semibold capitalize text-sm" x-text="userBranch || 'Cargando...'"></p>
+                    <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
+                    <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
                 </div>
-            </div>
+            </div> 
 
             <nav class="space-y-2">
                 <a href="index.html"
@@ -1138,7 +1139,7 @@
 
         // ===== CATÁLOGO: INICIO =====
         const CATALOG_DEFAULTS = {
-            name: 'Mundo Fish', subtitle: 'Sea Foods', location: 'Pampatar, Isla Margarita', rif: '', phone: '',
+            name: 'D\' La Mar Caribe', subtitle: 'Lo Mejor en Pescaderia', location: 'Pampatar, Isla Margarita', rif: 'J-50253613-2', phone: '0424-897.69.18',
             banner: 'Precios en divisas, pagos a tasa BINANCE',
             priceHeader: 'PRECIO EN $ / KG', binanceHeader: 'BINANCE', binanceCell: 'CONSULTAR',
             footer: 'Precios sujetos a cambio sin previo aviso.'
