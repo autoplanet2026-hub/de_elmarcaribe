@@ -555,7 +555,7 @@
                             <button type="button" @click="addProduct(product)"
                                 class="product-card rounded-xl text-white px-2 py-3 lg:px-3 lg:py-4 bg-gradient-to-br from-emerald-500 to-teal-600 flex flex-col items-center justify-center text-center min-h-[84px]">
                                 <p class="font-bold text-sm leading-tight" x-text="product.name"></p>
-                                <p class="text-base lg:text-lg font-extrabold mt-1" x-text="'$' + product.price.toFixed(2)"></p>
+                                <p class="text-base lg:text-lg font-extrabold mt-1" x-text="'$' + Number(modePrice(product)).toFixed(2)"></p>
                             </button>
                         </template>
                     </div>
@@ -599,7 +599,7 @@
                                     <i class="fas fa-box text-2xl lg:text-4xl mb-1"></i>
                                     <p class="font-bold text-sm lg:text-lg leading-tight" x-text="product.name"></p>
                                     <p class="text-xs lg:text-sm opacity-90 font-semibold"
-                                        x-text="'$' + product.price.toFixed(2) + '/' + 'kg'"></p>
+                                        x-text="'$' + Number(modePrice(product)).toFixed(2) + '/' + 'kg'"></p>
                                     <p x-show="product.barcode" class="text-[10px] opacity-75 font-mono"
                                         x-text="product.barcode"></p>
                                 </div>
@@ -693,17 +693,21 @@
                         class="ml-2 bg-cyan-500 text-white rounded-full px-2 py-0.5 text-xs font-bold"
                         x-text="cartItemCount"></span>
                 </h3>
+                <div class="mb-3 grid grid-cols-2 gap-1 bg-gray-100 rounded-lg p-1 text-xs font-semibold">
+                    <button type="button" @click="setSaleMode('mayor')" :class="saleMode === 'mayor' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al mayor</button>
+                    <button type="button" @click="setSaleMode('detal')" :class="saleMode === 'detal' ? 'bg-white shadow text-orange-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al detal</button>
+                </div>
                 <div class="space-y-2 mb-4">
                     <template x-for="(item, index) in cart" :key="index">
                         <div class="animate-bounce-in cart-item-compact rounded-xl">
                             <div class="flex items-center justify-between mb-1">
                                 <div class="flex-1">
                                     <h4 class="font-semibold text-gray-800" x-text="item.name"></h4>
-                                    <p class="text-xs text-gray-600">
-                                        <span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰
+                                    <p class="text-xs text-gray-600 cursor-pointer" @click="openPriceEdit(index)" title="Cambiar precio">
+                                        <span x-show="item.priceMode === \'manual\'" class="text-orange-600 font-semibold">✏️ </span><span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰
                                             Precio especial: </span>
-                                        $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span>
-                                        <span x-show="item.hasCustomPrice" class="text-gray-400 line-through ml-1">
+                                        $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span><i class="fas fa-pen text-[10px] text-gray-400 ml-1"></i>
+                                        <span x-show="item.hasCustomPrice || item.priceMode === 'manual'" class="text-gray-400 line-through ml-1">
                                             $<span x-text="item.originalPrice.toFixed(2)"></span>
                                         </span>
                                     </p>
@@ -1077,7 +1081,11 @@
                 </button>
             </div>
         </div>
-        <div class="p-4 space-y-2 max-h-[50vh] overflow-y-auto">
+        <div class="mx-4 mt-3 grid grid-cols-2 gap-1 bg-gray-100 rounded-lg p-1 text-xs font-semibold">
+                    <button type="button" @click="setSaleMode('mayor')" :class="saleMode === 'mayor' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al mayor</button>
+                    <button type="button" @click="setSaleMode('detal')" :class="saleMode === 'detal' ? 'bg-white shadow text-orange-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al detal</button>
+                </div>
+                <div class="p-4 space-y-2 max-h-[50vh] overflow-y-auto">
             <div x-show="cart.length === 0" class="text-center py-8 text-gray-400">
                 <i class="fas fa-shopping-cart text-4xl mb-2"></i>
                 <p class="text-sm">Carrito vacío</p>
@@ -1088,11 +1096,11 @@
                     <div class="flex items-center justify-between mb-1">
                         <div class="flex-1">
                             <h4 class="font-semibold text-gray-800" x-text="item.name"></h4>
-                            <p class="text-xs text-gray-600">
-                                <span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰 Precio
+                            <p class="text-xs text-gray-600 cursor-pointer" @click="openPriceEdit(index)" title="Cambiar precio">
+                                <span x-show="item.priceMode === \'manual\'" class="text-orange-600 font-semibold">✏️ </span><span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰 Precio
                                     especial: </span>
-                                $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span>
-                                <span x-show="item.hasCustomPrice" class="text-gray-400 line-through ml-1">
+                                $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span><i class="fas fa-pen text-[10px] text-gray-400 ml-1"></i>
+                                <span x-show="item.hasCustomPrice || item.priceMode === 'manual'" class="text-gray-400 line-through ml-1">
                                     $<span x-text="item.originalPrice.toFixed(2)"></span>
                                 </span>
                             </p>
@@ -1449,6 +1457,35 @@
             </button>
         </div>
     </div>
+    <!-- ✏️ Modal: editar precio de una línea -->
+    <div x-show="priceEdit.open" x-cloak class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
+        @click.self="priceEdit.open = false" @keydown.escape.window="priceEdit.open = false">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-4 shadow-xl">
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <h3 class="font-bold text-gray-800 text-lg leading-tight" x-text="priceEdit.name"></h3>
+                    <p class="text-xs text-gray-500">Cambiar el precio de esta venta</p>
+                </div>
+                <button type="button" @click="priceEdit.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3 text-sm font-semibold">
+                <button type="button" @click="setPriceEditValue(priceEdit.mayor)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Mayor $<span x-text="Number(priceEdit.mayor).toFixed(2)"></span></button>
+                <button type="button" @click="priceEdit.detal && setPriceEditValue(priceEdit.detal)" :disabled="!priceEdit.detal" class="py-2 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 disabled:opacity-40">
+                    <span x-text="priceEdit.detal ? 'Detal $' + Number(priceEdit.detal).toFixed(2) : 'Detal sin precio'"></span></button>
+            </div>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                <input id="priceEditInput" type="text" inputmode="decimal" autocomplete="off" x-model="priceEdit.value"
+                    @input="priceEdit.value = priceEdit.value.replace(/[^0-9.,]/g, '')"
+                    @keydown.enter.prevent="confirmPriceEdit()"
+                    class="w-full text-3xl font-bold text-center border-2 border-orange-300 rounded-xl py-3 px-10 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+                <button type="button" @click="resetPriceEdit()" class="py-3 rounded-xl bg-gray-100 text-gray-600 font-semibold touch-btn">Restablecer</button>
+                <button type="button" @click="confirmPriceEdit()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold touch-btn">Aplicar</button>
+            </div>
+        </div>
+    </div>
     <!-- ⚖️ Modal: peso o monto -->
     <div x-show="weigh.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
         @click.self="weigh.open = false" @keydown.escape.window="weigh.open = false">
@@ -1456,7 +1493,11 @@
             <div class="flex items-start justify-between mb-3">
                 <div>
                     <h3 class="font-bold text-gray-800 text-lg leading-tight" x-text="weigh.name"></h3>
-                    <p class="text-xs text-gray-500">$<span x-text="Number(weigh.price).toFixed(2)"></span> por kilo</p>
+                    <div class="flex items-center gap-1 text-xs text-gray-500">$<input type="text" inputmode="decimal" autocomplete="off" x-model="weigh.priceText"
+                            @input="weigh.priceText = weigh.priceText.replace(/[^0-9.,]/g, ''); weigh.price = parseDecimal(weigh.priceText); weigh.manual = true"
+                            @focus="$event.target.select()"
+                            class="w-20 border border-gray-300 rounded px-1 py-0.5 text-sm font-semibold text-gray-700 text-right"> por kilo
+                        <span x-show="weigh.manual" class="text-orange-600 font-semibold">✏️ editado</span></div>
                 </div>
                 <button type="button" @click="weigh.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i class="fas fa-times text-xl"></i></button>
             </div>
@@ -2269,6 +2310,8 @@
                 products: [],
                 customers: [],
                 customerPrices: {}, // ✅ NUEVO: Precios personalizados del cliente seleccionado
+                saleMode: 'mayor', // 'mayor' (por defecto) o 'detal'
+                priceEdit: { open: false, index: null, name: '', value: '', mayor: 0, detal: null },
                 invoiceRif: '',     // Cédula / RIF que saldrá en la factura
                 weigh: { open: false, product: null, index: null, name: '', price: 0, stock: 0, inCart: 0, mode: 'kg', value: '' },
                 deliveryType: 'pickup',
@@ -2525,11 +2568,13 @@
                 // para ese producto lo aplica; si no, restaura el precio original.
                 applyCustomerPricesToCart() {
                     this.cart.forEach(item => {
+                        if (item.priceMode === 'manual') return; // el precio editado a mano no se pisa
+                        const product = this.products.find(p => p.product_id === item.product_id);
                         if (this.selectedCustomer && this.customerPrices[item.product_id]) {
-                            item.price = this.customerPrices[item.product_id];
+                            item.price = Number(this.customerPrices[item.product_id]);
                             item.hasCustomPrice = true;
-                        } else if (item.hasCustomPrice) {
-                            item.price = item.originalPrice;
+                        } else {
+                            item.price = product ? Number(this.modePrice(product)) : item.originalPrice;
                             item.hasCustomPrice = false;
                         }
                     });
@@ -2824,6 +2869,7 @@
                                 barcode: item.barcode || '',
                                 description: item.description || '',
                                 price: round2(parseFloat(item.price) || 0),
+                                retail_price: (item.retail_price === null || item.retail_price === undefined) ? null : round2(parseFloat(item.retail_price) || 0),
                                 stock: round3(parseFloat(item.stock)) || 0,
                                 min_stock: round3(parseFloat(item.min_stock)) || 0,
                                 category_id: item.category_id || null,
@@ -2895,20 +2941,57 @@
                     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                 },
                 // ⚖️ Precio que aplica (especial del cliente o normal)
+                // Precio de lista según el modo de venta: mayor (por defecto) o detal (si tiene precio detal)
+                modePrice(product) {
+                    return (this.saleMode === 'detal' && product.retail_price > 0) ? product.retail_price : product.price;
+                },
                 priceFor(product) {
                     const special = this.selectedCustomer && this.customerPrices[product.product_id];
-                    return special ? { price: Number(special), custom: true } : { price: Number(product.price), custom: false };
+                    return special ? { price: Number(special), custom: true } : { price: Number(this.modePrice(product)), custom: false };
+                },
+                setSaleMode(mode) {
+                    this.saleMode = mode;
+                    this.applyCustomerPricesToCart();
+                    showToast(mode === 'detal' ? 'Venta al detal' : 'Venta al mayor', 'info');
+                },
+                // ✏️ Editar el precio de una línea del carrito
+                openPriceEdit(index) {
+                    const it = this.cart[index];
+                    if (!it) return;
+                    const p = this.products.find(x => x.product_id === it.product_id);
+                    this.priceEdit = {
+                        open: true, index, name: it.name,
+                        value: Number(it.price).toFixed(2).replace('.', ','),
+                        mayor: p ? p.price : it.originalPrice,
+                        detal: (p && p.retail_price > 0) ? p.retail_price : null
+                    };
+                    this.$nextTick(() => { const el = document.getElementById('priceEditInput'); if (el) { el.focus(); el.select(); } });
+                },
+                setPriceEditValue(v) { this.priceEdit.value = Number(v).toFixed(2).replace('.', ','); },
+                confirmPriceEdit() {
+                    const e = this.priceEdit, v = round2(parseDecimal(e.value));
+                    if (!(v > 0)) { showToast('Escribe un precio mayor a 0', 'error'); return; }
+                    const it = this.cart[e.index];
+                    if (it) { it.price = v; it.priceMode = 'manual'; it.hasCustomPrice = false; }
+                    this.priceEdit.open = false;
+                    showToast('Precio actualizado', 'success');
+                },
+                resetPriceEdit() {
+                    const it = this.cart[this.priceEdit.index];
+                    if (it) { it.priceMode = null; this.applyCustomerPricesToCart(); }
+                    this.priceEdit.open = false;
                 },
                 // ⚖️ Abre el teclado de peso. index = editar una línea del carrito.
                 openWeigh(product, index = null) {
                     if (index !== null) {
                         const it = this.cart[index];
                         if (!it || !it.weighed) return;
-                        this.weigh = { open: true, product: null, index, name: it.name, price: Number(it.price), stock: it.stock, inCart: 0, mode: 'kg', value: String(it.quantity).replace('.', ',') };
+                        this.weigh = { open: true, product: null, index, name: it.name, price: Number(it.price), stock: it.stock, inCart: 0, manual: false, mode: 'kg', value: String(it.quantity).replace('.', ',') };
                     } else {
                         const inCart = this.cart.find(i => i.id === product.id);
-                        this.weigh = { open: true, product, index: null, name: product.name, price: this.priceFor(product).price, stock: this.availableStock(product), inCart: inCart ? inCart.quantity : 0, mode: 'kg', value: '' };
+                        this.weigh = { open: true, product, index: null, name: product.name, price: this.priceFor(product).price, stock: this.availableStock(product), inCart: inCart ? inCart.quantity : 0, manual: false, mode: 'kg', value: '' };
                     }
+                    this.weigh.priceText = Number(this.weigh.price).toFixed(2).replace('.', ',');
                     this.$nextTick(() => { const el = document.getElementById('weighInput'); if (el) { el.focus(); el.select(); } });
                 },
                 // Cantidad en kg según lo escrito: kilos directos, o monto en $ / Bs. dividido entre el precio por kilo
@@ -2944,18 +3027,22 @@
                     if (q > this.weighMax + 1e-9) { showToast(`Stock insuficiente: disponible ${fmtQty(this.weighMax)} ${UNIT_LABEL}`, 'error'); return; }
                     if (w.index !== null) {
                         const it = this.cart[w.index];
-                        if (it) it.quantity = q;
+                        if (it) {
+                            it.quantity = q;
+                            if (w.manual && w.price > 0) { it.price = round2(w.price); it.priceMode = 'manual'; it.hasCustomPrice = false; }
+                        }
                     } else {
                         const product = w.product;
                         const existing = this.cart.find(i => i.id === product.id);
                         if (existing) {
                             existing.quantity = round3(existing.quantity + q);
+                            if (w.manual && w.price > 0) { existing.price = round2(w.price); existing.priceMode = 'manual'; existing.hasCustomPrice = false; }
                         } else {
                             const pr = this.priceFor(product);
                             this.cart.push({
                                 id: product.id, product_id: product.product_id, name: product.name,
-                                barcode: product.barcode || '', price: pr.price, originalPrice: product.price,
-                                hasCustomPrice: pr.custom, stock: this.availableStock(product),
+                                barcode: product.barcode || '', price: w.manual ? round2(w.price) : pr.price, originalPrice: product.price,
+                                hasCustomPrice: w.manual ? false : pr.custom, priceMode: w.manual ? 'manual' : null, stock: this.availableStock(product),
                                 quantity: q, weighed: true
                             });
                         }
@@ -2993,12 +3080,9 @@
                         }
                     } else {
                         // ✅ NUEVO: Verificar si hay precio personalizado
-                        let finalPrice = product.price;
-                        let hasCustomPrice = false;
-                        if (this.selectedCustomer && this.customerPrices[product.product_id]) {
-                            finalPrice = this.customerPrices[product.product_id];
-                            hasCustomPrice = true;
-                        }
+                        const _pr = this.priceFor(product);
+                        let finalPrice = _pr.price;
+                        let hasCustomPrice = _pr.custom;
                         this.cart.push({
                             id: product.id,
                             product_id: product.product_id,
@@ -3032,12 +3116,9 @@
                         }
                     } else {
                         // ✅ NUEVO: Verificar si hay precio personalizado
-                        let finalPrice = product.price;
-                        let hasCustomPrice = false;
-                        if (this.selectedCustomer && this.customerPrices[product.product_id]) {
-                            finalPrice = this.customerPrices[product.product_id];
-                            hasCustomPrice = true;
-                        }
+                        const _pr = this.priceFor(product);
+                        let finalPrice = _pr.price;
+                        let hasCustomPrice = _pr.custom;
                         this.cart.push({
                             id: product.id,
                             product_id: product.product_id,
@@ -3546,6 +3627,7 @@
                         this.multiplePayments = [];
                         this.useMultiplePayments = false;
                         this.customerPrices = {}; // Limpiar precios personalizados
+                        this.saleMode = 'mayor';
                         this.closeCart();
                         await this.loadProducts();
                     } catch (err) {
