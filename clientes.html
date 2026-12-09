@@ -173,25 +173,23 @@
         :class="{ 'open': mobileMenuOpen }" aria-label="Navegación principal">
         <div class="p-6 flex flex-col h-full justify-between">
             <div>
-                <div class="mb-6">
-                    <div class="flex items-center space-x-3 mb-3">
-                        <div
-                            class="w-10 h-10 rounded-xl bg-white bg-opacity-20 flex items-center justify-center text-white shadow-inner">
-                            <i class="fas fa-fish text-4xl"></i>
-                        </div>
-                        <div>
-                            <h1 class="text-lg font-bold leading-tight">D' La Mar Caribe</h1>
-                            <p class="text-xs text-cyan-100">Sistema de Gestión</p>
-                        </div>
-                    </div>
-                    <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-3 border border-white/10">
-                        <p class="text-[11px] text-cyan-100 uppercase tracking-wider font-semibold mb-0.5">Mi Sucursal
-                        </p>
-                        <p class="font-bold capitalize text-sm tracking-wide" x-text="userBranch || 'Cargando...'"></p>
+            <div class="mb-6">
+                <div class="flex items-center space-x-3 mb-3">
+                    <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logo.png"
+					 alt="D' La Mar Caribe"
+					 class="mx-auto mb-4 h-20 w-auto">
+                    <div>
+                        <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
+                        <p class="text-xs text-blue-200">Sistema de Gestión</p>
                     </div>
                 </div>
+                <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
+                    <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
+                    <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
+                </div>
+            </div> 
 
-                <nav class="space-y-1.5" aria-label="Menú de secciones">
+                <nav class="space-y-2" aria-label="Menú de secciones">
                     <a href="index.html"
                         class="flex items-center space-x-3 px-3.5 py-2.5 hover:bg-white/10 rounded-xl transition text-sm font-medium"><i
                             class="fas fa-home w-5 text-center"></i><span>Dashboard</span></a>
