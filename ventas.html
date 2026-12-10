@@ -2521,6 +2521,51 @@
             return (y && m && d) ? `${d}/${m}/${y}` : isoDate;
         }
 
+        // =====================================================================
+        // 📁 NOMBRES DE ARCHIVO: [CÓDIGO]_[YYYY-MM-DD]_[CLIENTE]_[TIPO].[EXT]
+        // Ej.: NE-000003_2026-12-11_AcmeCorp_Original.pdf
+        // Al "Guardar como PDF" el navegador propone este nombre (sale del título del documento).
+        // =====================================================================
+        function caracasISODate(date = new Date()) {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+        }
+        // Sin acentos, espacios ni caracteres especiales; cada palabra con mayúscula inicial; máx. 30 caracteres
+        function fileSafeName(text, max = 30) {
+            const clean = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .split(/[^A-Za-z0-9]+/).filter(Boolean)
+                .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+            return clean.slice(0, max) || 'SinCliente';
+        }
+        function buildFileName({ code, date, client, type, ext }) {
+            const base = [code, date, fileSafeName(client), type].filter(Boolean).join('_');
+            return ext ? `${base}.${ext}` : base;
+        }
+        function formatInvoiceCode(n) {
+            const t = String(n == null ? '' : n);
+            return /^\d+$/.test(t) ? 'FA-' + t.padStart(6, '0') : t.replace(/[^A-Za-z0-9-]/g, '');
+        }
+        // d = datos de la nota o del recibo. d.fileType: 'Original' (por defecto), 'Copy' (reimpresión), 'Signed', 'Draft' o '' (sin tipo)
+        function documentFileBase(kind, d) {
+            return buildFileName({
+                code: kind === 'note' ? formatNoteNumber(d.noteNumber) : formatInvoiceCode(d.saleNumber),
+                date: d.fileDate || caracasISODate(),
+                client: d.customerName,
+                type: d.fileType === undefined ? 'Original' : d.fileType
+            });
+        }
+        // Imprime con el nombre de archivo propuesto (Chrome usa el título de la página; Firefox, el del iframe)
+        function printWithTitle(iframe, title) {
+            const topTitle = document.title;
+            const restore = () => { document.title = topTitle; };
+            try { iframe.contentDocument.title = title; } catch (_) { }
+            document.title = title;
+            window.addEventListener('afterprint', restore, { once: true });
+            try { iframe.contentWindow.addEventListener('afterprint', restore, { once: true }); } catch (_) { }
+            setTimeout(restore, 60000);
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+        }
+
         function generateQrDataUrl(text) {
             try {
                 if (typeof QRCode === 'undefined') return '';
@@ -2568,7 +2613,7 @@
                 ? ''
                 : `<div class="center">MÉTODO DE PAGO: ${r.payments.length > 1 ? 'MÚLTIPLE' : e((r.payments[0]?.label || '').toUpperCase())}</div>`;
 
-            return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Recibo ${e(r.saleNumber)}</title>
+            return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${e(documentFileBase('invoice', r))}</title>
 <style>
     @page { size: ${w}mm auto; margin: 0; }
     * { box-sizing: border-box; }
@@ -2642,8 +2687,7 @@
                 doc.close();
                 setTimeout(() => {
                     try {
-                        iframe.contentWindow.focus();
-                        iframe.contentWindow.print();
+                        printWithTitle(iframe, documentFileBase('invoice', receipt));
                     } catch (err) {
                         console.error('Error al imprimir:', err);
                         showToast('No se pudo abrir la impresión', 'error');
@@ -2730,7 +2774,7 @@
                 ? '.copy { height: 139.4mm; overflow: hidden; } .copy + .copy { border-top: 1px dashed #666; }'
                 : '.copy { page-break-after: always; } .copy:last-child { page-break-after: auto; }';
 
-            return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Nota de entrega ${e(formatNoteNumber(n.noteNumber))}</title>
+            return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${e(documentFileBase('note', n))}</title>
 <style>
     @page { size: ${pageSize}; margin: 0; }
     * { box-sizing: border-box; }
@@ -2790,8 +2834,7 @@
                 doc.close();
                 const doPrint = () => {
                     try {
-                        iframe.contentWindow.focus();
-                        iframe.contentWindow.print();
+                        printWithTitle(iframe, documentFileBase('note', note));
                     } catch (err) {
                         console.error('Error al imprimir:', err);
                         showToast('No se pudo abrir la impresión', 'error');
@@ -3896,6 +3939,8 @@
                     return {
                         noteNumber: n.note_number,
                         dateTime: formatInvoiceDateTime(new Date(n.created_at)),
+                        fileDate: caracasISODate(new Date(n.created_at)),
+                        fileType: 'Copy',
                         deliveryDate: n.delivery_date,
                         branch: n.branch,
                         userName: n.created_by_name || '',
