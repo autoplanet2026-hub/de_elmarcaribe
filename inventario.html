@@ -2268,7 +2268,12 @@
                     if (raw) { this.catalog.logo = raw; return; }
                     try { this.catalog.logo = await catalogDefaultLogo(); } catch (e) { this.catalog.logo = ''; }
                 },
-                catalogFileName(ext) { return `catalogo-${this.catalog.type}-${new Date().toISOString().slice(0, 10)}.${ext}`; },
+                // CAT_YYYY-MM-DD_DLaMarCaribe_Mayor.png  (fecha de Caracas; tipo = Mayor o Detal)
+                catalogFileName(ext) {
+                    const fecha = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+                    const tipo = this.catalog.type === 'mayor' ? 'Mayor' : 'Detal';
+                    return `CAT_${fecha}_DLaMarCaribe_${tipo}.${ext}`;
+                },
                 async catalogPngBlob() {
                     const html = this.catalogHtml;
                     if (_catalogPngCache && _catalogPngCache.key === html) return _catalogPngCache.blob;
