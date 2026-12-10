@@ -112,7 +112,7 @@
                 </div>
                 <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
                     <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
-                    <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
+                    <p class="font-semibold text-sm">D' La Mar Caribe</p>
                 </div>
             </div> 
 
@@ -208,10 +208,11 @@
                 <div x-show="userRole === 'admin' || userRole === 'supervisor'" class="hidden md:block">
                     <select x-model="selectedBranch" @change="refreshDashboard()" aria-label="Sucursal"
                         class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-sm">
-                        <option value="all">🌐 Todas las Sucursales (Consolidado)</option>
+                        <option value="all">D' La Mar Caribe</option>
+                        <!-- Por ahora hay una sola sucursal. Si se abre otra, descomentar para listarlas:
                         <template x-for="branch in availableBranches" :key="branch">
                             <option :value="branch" x-text="branch.charAt(0).toUpperCase() + branch.slice(1)"></option>
-                        </template>
+                        </template> -->
                     </select>
                 </div>
 
@@ -271,14 +272,14 @@
 
                     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                         <div class="flex items-center justify-between">
-                            <p class="text-sm text-gray-500">Vendidos hoy</p>
+                            <p class="text-sm text-gray-500">Kilos vendidos hoy</p>
                             <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                                <i class="fas fa-cogs"></i>
+                                <i class="fas fa-weight-hanging"></i>
                             </span>
                         </div>
-                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="stats.unitsToday"></p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2 tabular" x-text="fmtQty(stats.unitsToday)"></p>
                         <p class="text-xs text-gray-500 mt-2 tabular"
-                            x-text="stats.todaySales > 0 ? (stats.unitsToday / stats.todaySales).toFixed(1) + ' piezas por venta' : 'Aún sin ventas hoy'">
+                            x-text="stats.todaySales > 0 ? fmtQty(stats.unitsToday / stats.todaySales) + ' kg por venta' : 'Aún sin ventas hoy'">
                         </p>
                     </div>
 
@@ -405,7 +406,7 @@
                     <!-- Más vendidos -->
                     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                         <h3 class="text-base font-semibold text-gray-800">Productos más vendidos</h3>
-                        <p class="text-xs text-gray-500 mb-4">Piezas vendidas en el mes</p>
+                        <p class="text-xs text-gray-500 mb-4">Kilos vendidos en el mes</p>
                         <div x-show="itemsLoaded && topProducts.length === 0" class="text-center py-8 text-gray-400">
                             <i class="fas fa-chart-bar text-3xl mb-2"></i>
                             <p class="text-sm">Sin ventas este mes</p>
@@ -416,7 +417,7 @@
                                     <div class="flex items-center justify-between text-sm mb-1.5 gap-3">
                                         <span class="text-gray-800 truncate" x-text="product.name"></span>
                                         <span class="font-semibold text-gray-900 tabular shrink-0"
-                                            x-text="product.quantity"></span>
+                                            x-text="fmtQty(product.quantity)"></span>
                                     </div>
                                     <div class="w-full bg-gray-100 rounded-full h-2">
                                         <div class="bar-fill h-2 rounded-full bg-sky-500"
@@ -488,6 +489,17 @@
 
         // Ventas con estos estados no cuentan en el dashboard
         const EXCLUDED_STATUSES = ['cancelled', 'canceled', 'anulada', 'anulado'];
+
+        // Cantidades (kilos): máximo 3 decimales. 1.3000000000000003 -> "1,30" | 44 -> "44,00" | 1.125 -> "1,125"
+        function round3(n) {
+            const v = parseFloat(n);
+            return isNaN(v) ? 0 : Math.round((v + Number.EPSILON) * 1000) / 1000;
+        }
+        function fmtQty(q) {
+            const v = round3(q), neg = v < 0;
+            const [i, d] = Math.abs(v).toFixed(3).split('.');
+            return (neg ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d.replace(/^(\d\d)0$/, '$1');
+        }
 
         // Nombres legibles para las formas de pago
         const PAYMENT_LABELS = {
@@ -780,7 +792,7 @@
                     }
                 },
 
-                // ---------- Piezas vendidas hoy + ranking de productos del mes ----------
+                // ---------- Kilos vendidos hoy + ranking de productos del mes ----------
                 async loadTopProducts() {
                     try {
                         const today = DateUtils.ymd();
@@ -802,7 +814,7 @@
                             const qty = Number(item.quantity) || 0;
                             if (DateUtils.ymd(new Date(item.sales.created_at)) === today) unitsToday += qty;
                             const name = item.products.name;
-                            totals[name] = (totals[name] || 0) + qty;
+                            totals[name] = round3((totals[name] || 0) + qty);
                         });
 
                         const ranking = Object.entries(totals)
@@ -811,7 +823,7 @@
                             .slice(0, 5);
                         const max = ranking[0]?.quantity || 1;
 
-                        this.stats.unitsToday = unitsToday;
+                        this.stats.unitsToday = round3(unitsToday);
                         this.topProducts = ranking.map(p => ({ ...p, percent: Math.max(4, Math.round(p.quantity / max * 100)) }));
                     } catch (err) {
                         console.error('Error cargando productos vendidos:', err);
@@ -888,7 +900,7 @@
                             return {
                                 id: sale.id,
                                 customer: sale.customer_name || 'Cliente no registrado',
-                                description: `${first?.quantity} × ${first?.products.name}` + (extra > 0 ? ` y ${extra} más` : ''),
+                                description: `${fmtQty(first?.quantity)} × ${first?.products.name}` + (extra > 0 ? ` y ${extra} más` : ''),
                                 amount: '+' + this.fmtUsd(sale.total),
                                 time: this.getTimeAgo(sale.created_at)
                             };
@@ -971,6 +983,8 @@
                     const text = String(key).replace(/_/g, ' ');
                     return text.charAt(0).toUpperCase() + text.slice(1);
                 },
+
+                fmtQty(q) { return fmtQty(q); },
 
                 fmtUsd(n) {
                     return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
