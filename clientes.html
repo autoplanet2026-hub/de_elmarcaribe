@@ -185,7 +185,7 @@
                 </div>
                 <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
                     <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
-                    <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
+                    <p class="font-semibold text-sm">D' La Mar Caribe</p>
                 </div>
             </div> 
 
@@ -294,12 +294,13 @@
                     <div class="flex items-center">
                         <select x-model="selectedBranch" @change="filterCustomers()" aria-label="Filtrar por sucursal"
                             class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 shadow-xs">
-                            <option value="all">🏢 Todas las sucursales</option>
-                            <option :value="userBranch" x-text="'📍 Mi sucursal (' + userBranch + ')'"></option>
+                            <option value="all">D' La Mar Caribe</option>
+                            <!-- Por ahora hay una sola sucursal. Si se abre otra, descomentar:
+                            <option :value="userBranch" x-text="'📍 Mi sucursal (' + branchLabel(userBranch) + ')'"></option>
                             <template x-for="branch in availableBranches" :key="branch">
                                 <option :value="branch" x-show="branch !== userBranch"
-                                    x-text="'🏢 ' + branch.charAt(0).toUpperCase() + branch.slice(1)"></option>
-                            </template>
+                                    x-text="'🏢 ' + branchLabel(branch)"></option>
+                            </template> -->
                         </select>
                     </div>
 
@@ -402,7 +403,7 @@
                             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mis Clientes</p>
                             <h2 class="text-2xl font-extrabold text-emerald-600 mt-0.5"
                                 x-text="filteredCustomers.filter(c => c.branch === userBranch).length"></h2>
-                            <p class="text-[11px] text-slate-400 mt-1 capitalize" x-text="'Sucursal ' + userBranch"></p>
+                            <p class="text-[11px] text-slate-400 mt-1">D' La Mar Caribe</p>
                         </div>
                         <div
                             class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shadow-xs">
@@ -414,15 +415,15 @@
                     <div
                         class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Otras Sucursales
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Clientes Inactivos
                             </p>
                             <h2 class="text-2xl font-extrabold text-purple-600 mt-0.5"
-                                x-text="filteredCustomers.filter(c => c.branch !== userBranch).length"></h2>
-                            <p class="text-[11px] text-slate-400 mt-1">Inter-sucursales</p>
+                                x-text="filteredCustomers.filter(c => !c.is_active).length"></h2>
+                            <p class="text-[11px] text-slate-400 mt-1">Sin actividad reciente</p>
                         </div>
                         <div
                             class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg shadow-xs">
-                            <i class="fas fa-network-wired"></i>
+                            <i class="fas fa-user-slash"></i>
                         </div>
                     </div>
 
@@ -475,7 +476,7 @@
                                                 'branch-badge-omega': customer.branch === 'omega',
                                                 'branch-badge-other': customer.branch !== 'geminis' && customer.branch !== 'omega'
                                             }"
-                                            x-text="customer.branch === 'geminis' ? 'Géminis' : customer.branch === 'omega' ? 'Omega' : customer.branch">
+                                            x-text="branchLabel(customer.branch)">
                                         </span>
                                         <!-- Status Badge -->
                                         <span
@@ -565,7 +566,7 @@
                                                     'branch-badge-omega': customer.branch === 'omega',
                                                     'branch-badge-other': customer.branch !== 'geminis' && customer.branch !== 'omega'
                                                 }"
-                                                x-text="customer.branch === 'geminis' ? 'Géminis' : customer.branch === 'omega' ? 'Omega' : customer.branch">
+                                                x-text="branchLabel(customer.branch)">
                                             </span>
                                         </td>
                                         <td class="py-2.5 px-4">
@@ -695,7 +696,7 @@
                                     'branch-badge-geminis': selectedCustomer.branch === 'geminis',
                                     'branch-badge-omega': selectedCustomer.branch === 'omega',
                                     'branch-badge-other': selectedCustomer.branch !== 'geminis' && selectedCustomer.branch !== 'omega'
-                                }" x-text="'Sucursal: ' + selectedCustomer.branch">
+                                }" x-text="branchLabel(selectedCustomer.branch)">
                             </span>
                         </div>
                     </div>
@@ -789,7 +790,7 @@
                         class="p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <i class="fas fa-lock text-slate-400 text-sm"></i>
                         <span>Cliente perteneciendo a sucursal <strong><span
-                                    x-text="selectedCustomer.branch"></span></strong>. Solo editable por administrador o
+                                    x-text="branchLabel(selectedCustomer.branch)"></span></strong>. Solo editable por administrador o
                             personal local.</span>
                     </div>
                 </div>
@@ -852,12 +853,12 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Sucursal Asignada *</label>
                             <select x-model="formData.branch"
                                 class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-sky-500">
-                                <option :value="userBranch"
-                                    x-text="userBranch.charAt(0).toUpperCase() + userBranch.slice(1)"></option>
+                                <option :value="userBranch" x-text="branchLabel(userBranch)"></option>
+                                <!-- Por ahora hay una sola sucursal. Si se abre otra, descomentar:
                                 <template x-for="branch in availableBranches" :key="branch">
                                     <option :value="branch" x-show="branch !== userBranch"
-                                        x-text="branch.charAt(0).toUpperCase() + branch.slice(1)"></option>
-                                </template>
+                                        x-text="branchLabel(branch)"></option>
+                                </template> -->
                             </select>
                         </div>
 
@@ -1064,6 +1065,11 @@
                     }
 
                     await this.loadCustomers();
+                },
+
+                // Etiqueta visible de la sucursal. Solo es visual: el valor guardado en la base de datos no cambia.
+                branchLabel(branch) {
+                    return "D' La Mar Caribe";
                 },
 
                 async loadAvailableBranches() {
@@ -1339,7 +1345,7 @@
                             'Teléfono': customer.phone || '',
                             'Correo': customer.email || '',
                             'Dirección': customer.address || '',
-                            'Sucursal': customer.branch,
+                            'Sucursal': this.branchLabel(customer.branch),
                             'Estado': customer.is_active ? 'Activo' : 'Inactivo',
                             'Recomendado por': customer.recommended_by || ''
                         }));
