@@ -1026,6 +1026,11 @@
                         <span>Crédito</span>
                     </button>
                 </div>
+                <button @click="openDeliveryNoteModal()" :disabled="cart.length === 0 || processing"
+                    class="w-full mt-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-2 rounded-xl font-semibold touch-btn disabled:opacity-50 flex items-center justify-center space-x-2 text-sm">
+                    <i class="fas fa-truck"></i>
+                    <span>Nota de Entrega</span>
+                </button>
                 <button @click="quickSale()" :disabled="cart.length === 0 || processing"
                     class="w-full mt-2 bg-gradient-to-r from-orange-500 to-red-500 text-white py-2 rounded-xl font-semibold touch-btn disabled:opacity-50 flex items-center justify-center space-x-2 text-sm">
                     <i class="fas fa-bolt"></i>
@@ -1450,6 +1455,11 @@
                     <span>Crédito</span>
                 </button>
             </div>
+            <button @click="openDeliveryNoteModal()" :disabled="cart.length === 0 || processing"
+                class="w-full mt-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-2 rounded-xl font-semibold touch-btn disabled:opacity-50 flex items-center justify-center space-x-2 text-sm">
+                <i class="fas fa-truck"></i>
+                <span>Nota de Entrega</span>
+            </button>
             <button @click="quickSale()" :disabled="cart.length === 0 || processing"
                 class="w-full mt-2 bg-gradient-to-r from-orange-500 to-red-500 text-white py-2 rounded-xl font-semibold touch-btn disabled:opacity-50 flex items-center justify-center space-x-2 text-sm">
                 <i class="fas fa-bolt"></i>
@@ -1536,7 +1546,7 @@
     </div>
 
     <!-- Modal Crear Cliente - CON DROPDOWNS ANIDADOS Y CÉDULA -->
-    <div x-show="showCustomerModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+    <div x-show="showCustomerModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4"
         @click.self="closeCustomerModal()">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-bounce-in"
             @click.stop>
@@ -1789,6 +1799,147 @@
                     <i class="fas fa-save mr-2" x-show="!processing"></i>
                     <i class="fas fa-circle-notch fa-spin mr-2" x-show="processing"></i>
                     <span x-text="processing ? 'Procesando...' : 'Crear Venta a Crédito'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nota de Entrega -->
+    <div x-show="showDeliveryNoteModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        @click.self="closeDeliveryNoteModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-bounce-in"
+            @click.stop>
+            <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-truck text-indigo-600 mr-2"></i>Nota de Entrega
+                </h3>
+                <button @click="closeDeliveryNoteModal()" class="text-gray-400 hover:text-gray-600 touch-btn p-2">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-gray-800 mb-3">
+                        <i class="fas fa-user mr-2 text-blue-600"></i>Información del Cliente
+                    </h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Cliente *</label>
+                            <div class="flex space-x-2">
+                                <div class="relative flex-1"
+                                    x-data="{ custQuery: '', custOpen: false, custResults: [], custHighlight: -1 }"
+                                    x-init="$watch('deliveryNoteForm.customer_id', v => { const c = customers.find(x => x.id === v); custQuery = c ? c.full_name : ''; }); custQuery = (customers.find(c => c.id === deliveryNoteForm.customer_id) || {}).full_name || ''"
+                                    x-effect="custResults = customers.filter(c => { const q = custQuery.trim().toLowerCase(); if (!q) return true; return (c.full_name||'').toLowerCase().includes(q) || (c.cedula||'').toLowerCase().includes(q) || (c.phone||'').includes(q); }).slice(0, 30); custHighlight = -1"
+                                    @click.outside="custOpen = false; custHighlight = -1">
+                                    <div class="relative">
+                                        <input type="text" x-model="custQuery" @focus="custOpen = true"
+                                            @keydown.escape.stop="custOpen = false; custHighlight = -1; $el.blur()"
+                                            @keydown.down.prevent="custOpen = true; custHighlight = Math.min(custHighlight + 1, custResults.length - 1); $nextTick(() => { const r = $refs.custList; const it = r && r.querySelector('[data-idx=\'' + custHighlight + '\']'); if (it) it.scrollIntoView({ block: 'nearest' }); })"
+                                            @keydown.up.prevent="custHighlight = Math.max(custHighlight - 1, 0); $nextTick(() => { const r = $refs.custList; const it = r && r.querySelector('[data-idx=\'' + custHighlight + '\']'); if (it) it.scrollIntoView({ block: 'nearest' }); })"
+                                            @keydown.enter.prevent.stop="if (custHighlight >= 0 && custResults[custHighlight]) { const c = custResults[custHighlight]; deliveryNoteForm.customer_id = c.id; custQuery = c.full_name; custOpen = false; custHighlight = -1; loadDeliveryNoteCustomer(); $el.blur(); }"
+                                            placeholder="Buscar cliente (nombre, cédula o teléfono)" autocomplete="off"
+                                            class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-8 bg-white">
+                                        <button type="button" x-show="deliveryNoteForm.customer_id" x-cloak
+                                            @click="deliveryNoteForm.customer_id=''; custQuery=''; custOpen=false; loadDeliveryNoteCustomer()"
+                                            class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                            <i class="fas fa-times-circle"></i>
+                                        </button>
+                                    </div>
+                                    <div x-show="custOpen" x-cloak x-ref="custList"
+                                        class="absolute z-30 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg">
+                                        <template x-for="(customer, idx) in custResults" :key="customer.id">
+                                            <div :data-idx="idx"
+                                                @click="deliveryNoteForm.customer_id = customer.id; custQuery = customer.full_name; custOpen = false; custHighlight = -1; loadDeliveryNoteCustomer()"
+                                                @mouseenter="custHighlight = idx"
+                                                class="px-3 py-2 text-sm cursor-pointer"
+                                                :class="idx === custHighlight ? 'bg-blue-50 text-blue-700 font-medium' : (customer.id === deliveryNoteForm.customer_id ? 'text-blue-700 font-medium hover:bg-blue-50' : 'text-gray-700 hover:bg-blue-50')">
+                                                <div x-text="customer.full_name"></div>
+                                                <div class="text-[10px] text-gray-400"
+                                                    x-text="[customer.cedula, customer.phone].filter(Boolean).join(' · ')">
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <div x-show="custQuery.trim() && custResults.length === 0" x-cloak
+                                            class="px-3 py-2 text-sm text-gray-400">
+                                            Sin resultados
+                                        </div>
+                                    </div>
+                                </div>
+                                <button @click="openCustomerModal()"
+                                    class="bg-green-500 text-white px-4 py-2 rounded-lg touch-btn">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                            <input type="text" x-model="deliveryNoteForm.customer_phone" readonly
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Cédula/RIF</label>
+                            <input type="text" x-model="deliveryNoteForm.customer_id_card"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                                placeholder="V-12345678">
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-gray-800 mb-3">
+                        <i class="fas fa-truck mr-2 text-indigo-600"></i>Datos de la Entrega
+                    </h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de entrega</label>
+                            <input type="date" x-model="deliveryNoteForm.delivery_date"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Chofer / Despachador</label>
+                            <input type="text" x-model="deliveryNoteForm.driver_name"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                                placeholder="Nombre">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Dirección de entrega</label>
+                            <textarea x-model="deliveryNoteForm.delivery_address" rows="2"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                                placeholder="Dirección donde se entrega la mercancía"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-gray-800 mb-3">
+                        <i class="fas fa-shopping-cart mr-2 text-green-600"></i>Resumen
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Productos:</span>
+                            <span class="font-semibold" x-text="cart.length"></span>
+                        </div>
+                        <div class="border-t border-green-200 pt-2 flex justify-between">
+                            <span class="text-gray-800 font-semibold">Total (USD):</span>
+                            <span class="font-bold text-xl text-indigo-600" x-text="'$' + totalUSD.toFixed(2)"></span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-3">
+                        Al emitir la nota se descuenta el inventario y el monto queda pendiente de facturar.
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones</label>
+                    <textarea x-model="deliveryNoteForm.notes" rows="2"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                        placeholder="Observaciones"></textarea>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 rounded-b-2xl flex justify-end space-x-3 sticky bottom-0">
+                <button @click="closeDeliveryNoteModal()" class="px-4 py-2 text-gray-600 touch-btn">Cancelar</button>
+                <button @click="processDeliveryNote()" :disabled="processing || !canProcessDeliveryNote()"
+                    class="px-6 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 disabled:opacity-50 touch-btn">
+                    <i class="fas fa-save mr-2" x-show="!processing"></i>
+                    <i class="fas fa-circle-notch fa-spin mr-2" x-show="processing"></i>
+                    <span x-text="processing ? 'Procesando...' : 'Emitir Nota de Entrega'"></span>
                 </button>
             </div>
         </div>
@@ -2293,6 +2444,143 @@
             }
         }
 
+        // =====================================================================
+        // 🚚 NOTA DE ENTREGA (media carta, 2 copias)
+        // =====================================================================
+        const DELIVERY_NOTE_CONFIG = {
+            // 'two-per-letter'    : una hoja carta con las 2 copias (original arriba, copia abajo, línea de corte).
+            // 'half-letter-pages' : cada copia en su propia hoja media carta (8.5 x 5.5 pulgadas).
+            layout: 'two-per-letter',
+            maxRowsStacked: 10, // con más ítems, cada copia pasa a hoja completa para que nada se corte
+            copies: ['ORIGINAL - CLIENTE', 'COPIA - EMPRESA'],
+            receivedText: 'Recibí conforme la mercancía descrita en esta nota de entrega.'
+        };
+
+        function formatNoteNumber(n) { return 'NE-' + String(n).padStart(6, '0'); }
+
+        function buildDeliveryNoteHtml(n) {
+            const cfg = DELIVERY_NOTE_CONFIG;
+            const b = INVOICE_CONFIG.business;
+            const e = escapeHtml;
+            const usd = v => '$' + fmtNum(v, 2);
+            const qty = it => (it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : (Number.isInteger(Number(it.quantity)) ? String(it.quantity) : fmtQty(it.quantity)));
+            const mode = cfg.layout === 'half-letter-pages' ? 'half' : (n.items.length <= cfg.maxRowsStacked ? 'stacked' : 'letter');
+            const pageSize = mode === 'half' ? '8.5in 5.5in' : 'letter';
+
+            const itemsHtml = n.items.map((it, i) => `<tr>
+        <td class="c">${i + 1}</td><td>${e(it.name)}</td><td class="r">${qty(it)}</td><td class="r">${usd(it.price)}</td><td class="r">${usd(it.total)}</td></tr>`).join('');
+
+            const copyHtml = label => `
+<div class="copy">
+  <table class="hdr"><tr>
+    <td class="biz">
+      <div class="biz-name">${e(b.name)}</div>
+      ${n.branch ? `<div>${e(n.branch)}</div>` : ''}
+      ${b.address ? `<div>${e(b.address)}</div>` : ''}
+      ${b.phone ? `<div>TEL: ${e(b.phone)}</div>` : ''}
+      ${b.rif ? `<div>RIF: ${e(b.rif)}</div>` : ''}
+    </td>
+    <td class="doc">
+      <div class="doc-title">NOTA DE ENTREGA</div>
+      <div class="doc-num">N° ${e(formatNoteNumber(n.noteNumber))}</div>
+      <div>Emisión: ${e(n.dateTime)}</div>
+      <div>Entrega: ${e(formatInvoiceDate(n.deliveryDate))}</div>
+      <div class="tag">${e(label)}</div>
+    </td>
+  </tr></table>
+  <table class="info">
+    <tr><td><b>Cliente:</b> ${e((n.customerName || '').toUpperCase())}</td><td><b>CI/RIF:</b> ${e(n.customerRif ? formatRif(n.customerRif) : 'N/A')}</td></tr>
+    <tr><td><b>Dirección de entrega:</b> ${e(n.customerAddress || 'N/A')}</td><td><b>Teléfono:</b> ${e(n.customerPhone || 'N/A')}</td></tr>
+    <tr><td><b>Chofer / Despachador:</b> ${e(n.driverName || 'N/A')}</td><td><b>Atendido por:</b> ${e((n.userName || '').toUpperCase())}</td></tr>
+  </table>
+  <table class="items">
+    <thead><tr><th class="c">#</th><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th></tr></thead>
+    <tbody>${itemsHtml}</tbody>
+  </table>
+  <table class="tots"><tr>
+    <td class="obs">${n.notes ? `<b>Observaciones:</b> ${e(n.notes)}` : ''}</td>
+    <td class="sum"><div class="tot-usd">TOTAL: ${usd(n.totalUSD)}</div><div class="small">Ref. Bs. ${fmtNum(n.totalBs, 2)} (tasa BCV ${fmtNum(n.rate, 2)})</div></td>
+  </tr></table>
+  <table class="sign"><tr>
+    <td class="s1"><div class="line"></div>Entregado por</td>
+    <td class="s2"><div class="rcv">${e(cfg.receivedText)}</div><div class="line"></div>Nombre, C.I. y firma de quien recibe &nbsp;&nbsp; Fecha: ____/____/________</td>
+  </tr></table>
+</div>`;
+
+            const copyCss = mode === 'stacked'
+                ? '.copy { height: 139.4mm; overflow: hidden; } .copy + .copy { border-top: 1px dashed #666; }'
+                : '.copy { page-break-after: always; } .copy:last-child { page-break-after: auto; }';
+
+            return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Nota de entrega ${e(formatNoteNumber(n.noteNumber))}</title>
+<style>
+    @page { size: ${pageSize}; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #fff; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; line-height: 1.25; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .copy { padding: 7mm 10mm; }
+    ${copyCss}
+    table { width: 100%; border-collapse: collapse; }
+    td, th { vertical-align: top; }
+    .hdr td.biz { width: 58%; }
+    .hdr td.doc { width: 42%; text-align: right; }
+    .biz-name { font-size: 13pt; font-weight: 800; }
+    .doc-title { font-size: 13pt; font-weight: 800; }
+    .doc-num { font-size: 12pt; font-weight: 800; }
+    .tag { display: inline-block; margin-top: 2px; padding: 1px 6px; border: 1px solid #000; font-weight: 700; font-size: 8pt; }
+    .info { margin-top: 5px; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+    .info td { padding: 2px 3px; width: 50%; }
+    .items { margin-top: 5px; }
+    .items thead { display: table-header-group; }
+    .items th { border-bottom: 1px solid #000; padding: 2px 4px; text-align: left; font-size: 8.5pt; }
+    .items td { border-bottom: 1px solid #ccc; padding: 2px 4px; }
+    .items tr { page-break-inside: avoid; }
+    .c { text-align: center; width: 6%; }
+    .r { text-align: right; white-space: nowrap; }
+    .items th.r, .items td.r { width: 14%; }
+    .tots { margin-top: 4px; }
+    .tots .obs { width: 55%; padding-right: 8px; font-size: 8.5pt; }
+    .tots .sum { text-align: right; }
+    .tot-usd { font-size: 12pt; font-weight: 800; }
+    .small { font-size: 8pt; }
+    .sign { margin-top: 6px; page-break-inside: avoid; }
+    .sign td { font-size: 8pt; }
+    .sign .s1 { width: 30%; padding-right: 14px; }
+    .sign .s2 { width: 70%; }
+    .sign .line { border-top: 1px solid #000; margin-top: 18px; margin-bottom: 2px; }
+    .sign .rcv { font-size: 8pt; font-style: italic; }
+</style></head><body>${cfg.copies.map(copyHtml).join('')}</body></html>`;
+        }
+
+        // Imprime en un iframe oculto (no abre pestañas ni saca al usuario de ventas)
+        function printDeliveryNote(note) {
+            try {
+                const html = buildDeliveryNoteHtml(note);
+                const old = document.getElementById('deliveryNotePrintFrame');
+                if (old) old.remove();
+                const iframe = document.createElement('iframe');
+                iframe.id = 'deliveryNotePrintFrame';
+                iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+                document.body.appendChild(iframe);
+                const doc = iframe.contentWindow.document;
+                doc.open();
+                doc.write(html);
+                doc.close();
+                setTimeout(() => {
+                    try {
+                        iframe.contentWindow.focus();
+                        iframe.contentWindow.print();
+                    } catch (err) {
+                        console.error('Error al imprimir:', err);
+                        showToast('No se pudo abrir la impresión', 'error');
+                    }
+                }, 400);
+                setTimeout(() => iframe.remove(), 120000);
+            } catch (err) {
+                console.error('Error preparando la nota de entrega:', err);
+                showToast('No se pudo generar la nota de entrega', 'error');
+            }
+        }
+
         function ventasApp() {
             return {
                 loading: true,
@@ -2302,6 +2590,7 @@
                 cartOpen: false,
                 showCustomerModal: false,
                 showCreditModal: false,
+                showDeliveryNoteModal: false,
                 savingCustomer: false,
                 compactMode: false,
                 productSearch: '',
@@ -2345,6 +2634,7 @@
                     recommended_by: ''
                 },
                 creditForm: { customer_id: '', customer_phone: '', customer_id_card: '', payment_date: '', payment_terms: '', initial_payment: 0, initial_payment_method: 'efectivo', notes: '', selectedDays: null },
+                deliveryNoteForm: { customer_id: '', customer_phone: '', customer_id_card: '', delivery_address: '', delivery_date: '', driver_name: '', notes: '' },
                 useMultiplePayments: false,
                 multiplePayments: [],
                 newPayment: { method: 'efectivo_divisas', amountUsd: 0, amountBs: 0, reference: '' },
@@ -2647,6 +2937,7 @@
                             this.closeCart();
                             this.closeCustomerModal();
                             this.closeCreditModal();
+                            this.closeDeliveryNoteModal();
                         }
                         if (e.key === 'F4' && !e.ctrlKey) {
                             e.preventDefault();
@@ -2732,7 +3023,7 @@
                         const tag = el ? el.tagName : '';
                         const typingInField = el && (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable);
                         // Si hay un campo con foco (incluido el buscador), ese campo maneja su propio Enter
-                        if (typingInField || this.showCustomerModal || this.showCreditModal || document.body.classList.contains('swal2-shown')) {
+                        if (typingInField || this.showCustomerModal || this.showCreditModal || this.showDeliveryNoteModal || document.body.classList.contains('swal2-shown')) {
                             buffer = '';
                             return;
                         }
@@ -3229,6 +3520,8 @@
                         showToast('Cliente creado', 'success');
                         this.customers.push(data);
                         this.selectedCustomer = data.id;
+                        if (this.showCreditModal) { this.creditForm.customer_id = data.id; this.loadCustomerData(); }
+                        if (this.showDeliveryNoteModal) { this.deliveryNoteForm.customer_id = data.id; this.loadDeliveryNoteCustomer(); }
                         this.closeCustomerModal();
                     } catch (err) {
                         console.error('Error creando cliente:', err);
@@ -3246,6 +3539,9 @@
                     defaultDate.setDate(defaultDate.getDate() + 30);
                     this.creditForm.payment_date = defaultDate.toISOString().split('T')[0];
                     this.creditForm.selectedDays = 30;
+                    // Usa el cliente ya seleccionado en la venta (no hay que buscarlo de nuevo)
+                    this.creditForm.customer_id = this.selectedCustomer || '';
+                    this.loadCustomerData();
                     this.showCreditModal = true;
                 },
                 setCreditDays(days) {
@@ -3271,6 +3567,168 @@
                     if (!this.creditForm.payment_date) return false;
                     if (this.creditForm.initial_payment > this.totalUSD) return false;
                     return true;
+                },
+                // 🚚 NOTA DE ENTREGA ---------------------------------------------------
+                openDeliveryNoteModal() {
+                    if (this.cart.length === 0) {
+                        showToast('El carrito está vacío', 'error');
+                        return;
+                    }
+                    this.deliveryNoteForm = {
+                        customer_id: this.selectedCustomer || '', // cliente ya seleccionado en la venta
+                        customer_phone: '', customer_id_card: '', delivery_address: '',
+                        delivery_date: getCaracasDate().toISOString().split('T')[0],
+                        driver_name: '', notes: ''
+                    };
+                    this.loadDeliveryNoteCustomer();
+                    this.showDeliveryNoteModal = true;
+                },
+                closeDeliveryNoteModal() {
+                    this.showDeliveryNoteModal = false;
+                    this.deliveryNoteForm = { customer_id: '', customer_phone: '', customer_id_card: '', delivery_address: '', delivery_date: '', driver_name: '', notes: '' };
+                },
+                loadDeliveryNoteCustomer() {
+                    const f = this.deliveryNoteForm;
+                    const customer = this.customers.find(c => c.id === f.customer_id);
+                    if (!customer) {
+                        f.customer_phone = '';
+                        f.customer_id_card = '';
+                        f.delivery_address = '';
+                        return;
+                    }
+                    f.customer_phone = customer.phone || '';
+                    f.customer_id_card = customer.cedula || '';
+                    f.delivery_address = (this.deliveryType === 'delivery' && this.deliveryAddress && customer.id === this.selectedCustomer)
+                        ? this.deliveryAddress
+                        : (this.buildFullAddress(customer) || customer.address || '');
+                },
+                canProcessDeliveryNote() {
+                    return !!this.deliveryNoteForm.customer_id && this.cart.length > 0 && !!this.deliveryNoteForm.delivery_date;
+                },
+                // Datos para imprimir la nota (llamar ANTES de limpiar el carrito)
+                buildDeliveryNoteData(noteNumber, customer) {
+                    const f = this.deliveryNoteForm;
+                    return {
+                        noteNumber: noteNumber,
+                        dateTime: formatInvoiceDateTime(),
+                        deliveryDate: f.delivery_date,
+                        branch: this.userBranch || '',
+                        userName: this.userName || '',
+                        driverName: (f.driver_name || '').trim(),
+                        customerName: customer?.full_name || '',
+                        customerRif: normalizeRif(f.customer_id_card, true),
+                        customerPhone: customer?.phone || '',
+                        customerAddress: (f.delivery_address || '').trim(),
+                        notes: (f.notes || '').trim(),
+                        items: this.cart.map(it => ({ name: it.name, quantity: it.quantity, weighed: !!it.weighed, price: it.price, total: round2(it.price * it.quantity) })),
+                        totalUSD: this.totalUSD,
+                        totalBs: this.totalBs,
+                        rate: this.exchangeRate
+                    };
+                },
+                async askPrintDeliveryNote(note, { title, html }) {
+                    const result = await Swal.fire({
+                        icon: 'success',
+                        title: title,
+                        html: `${html}
+    <div class="mt-4 pt-3 border-t border-gray-200">
+    <p class="text-sm font-semibold text-gray-700"><i class="fas fa-print mr-1 text-indigo-500"></i>¿Desea imprimir la nota de entrega?</p>
+    <p class="text-xs text-gray-500 mt-1">Se imprimen 2 copias: cliente y empresa</p>
+    </div>`,
+                        showConfirmButton: true,
+                        showDenyButton: true,
+                        confirmButtonText: '<i class="fas fa-print mr-1"></i>Imprimir',
+                        denyButtonText: 'No imprimir',
+                        denyButtonColor: '#6b7280',
+                        reverseButtons: true,
+                        focusConfirm: true,
+                        allowOutsideClick: false
+                    });
+                    if (result.isConfirmed) printDeliveryNote(note);
+                },
+                async processDeliveryNote() {
+                    this.exchangeRate = ensureValidRate(this.exchangeRate);
+                    if (!this.canProcessDeliveryNote()) {
+                        showToast('Selecciona el cliente y la fecha de entrega', 'error');
+                        return;
+                    }
+                    const f = this.deliveryNoteForm;
+                    const customer = this.customers.find(c => c.id === f.customer_id);
+                    const confirmed = await showConfirm('Nota de Entrega', `
+    <div class="text-left space-y-3">
+    <div class="flex items-center space-x-2 text-gray-700">
+    <i class="fas fa-user text-indigo-500"></i>
+    <span><strong>Cliente:</strong> ${escapeHtml(customer?.full_name || 'N/A')}</span>
+    </div>
+    <div class="flex items-center space-x-2 text-gray-700">
+    <i class="fas fa-calendar text-indigo-500"></i>
+    <span><strong>Entrega:</strong> ${escapeHtml(formatInvoiceDate(f.delivery_date))}</span>
+    </div>
+    <div class="flex justify-between text-sm border-t pt-2">
+    <span class="text-gray-700 font-semibold">Total:</span>
+    <span class="text-xl font-bold text-indigo-600">$${this.totalUSD.toFixed(2)}</span>
+    </div>
+    <p class="text-xs text-gray-500">Se descontará el inventario y quedará pendiente de facturar.</p>
+    </div>
+    `, 'Emitir Nota', 'Cancelar');
+                    if (!confirmed) return;
+                    this.processing = true;
+                    try {
+                        const rateDateStr = getCaracasDate().toISOString().split('T')[0];
+                        const { data: res, error } = await supabase.rpc('create_delivery_note', {
+                            p_note: {
+                                branch: this.userBranch,
+                                customer_id: f.customer_id,
+                                customer_rif: normalizeRif(f.customer_id_card, true) || null,
+                                delivery_address: (f.delivery_address || '').trim() || null,
+                                driver_name: (f.driver_name || '').trim() || null,
+                                delivery_date: f.delivery_date,
+                                notes: (f.notes || '').trim() || null,
+                                exchange_rate_used: this.exchangeRate,
+                                rate_date: rateDateStr
+                            },
+                            p_items: this.cart.map(item => ({
+                                product_id: item.product_id,
+                                quantity: item.quantity,
+                                unit_price: item.price,
+                                total: round2(item.price * item.quantity)
+                            }))
+                        });
+                        if (error) throw error;
+                        if (!res || !res.success) throw new Error('No se pudo registrar la nota de entrega');
+                        const note = this.buildDeliveryNoteData(res.note_number, customer);
+                        const totalUsdText = this.totalUSD.toFixed(2);
+                        this.askPrintDeliveryNote(note, {
+                            title: '¡Nota de Entrega Emitida!',
+                            html: `
+    <div class="text-center space-y-2">
+    <p class="text-gray-600">Nota <strong>${escapeHtml(formatNoteNumber(res.note_number))}</strong> registrada. Inventario actualizado.</p>
+    <div class="mt-3 p-3 bg-indigo-50 rounded-lg border border-indigo-200">
+    <p class="text-xs text-gray-500">Total USD (pendiente de facturar)</p>
+    <p class="text-2xl font-bold text-indigo-600">$${totalUsdText}</p>
+    </div>
+    </div>
+    `,
+                        });
+                        this.cart = [];
+                        this.deliveryAddress = '';
+                        this.deliveryCoordinates = '';
+                        this.deliveryMunicipio = '';
+                        this.deliverySector = '';
+                        this.deliveryDireccionEspecifica = '';
+                        this.selectedCustomer = '';
+                        this.invoiceRif = '';
+                        this.customerPrices = {};
+                        this.saleMode = 'mayor';
+                        this.closeDeliveryNoteModal();
+                        this.closeCart();
+                        await this.loadProducts();
+                    } catch (err) {
+                        console.error('Error:', err);
+                        Swal.fire({ icon: 'error', title: 'Error al emitir la nota de entrega', text: err.message, confirmButtonText: 'Entendido' });
+                    } finally {
+                        this.processing = false;
+                    }
                 },
                 // 🧾 Arma los datos de la factura con el estado actual (llamar ANTES de limpiar el carrito)
                 buildReceiptData(sale, o) {
@@ -3834,6 +4292,9 @@
                         });
                         this.cart = [];
                         this.invoiceRif = '';
+                        this.selectedCustomer = '';
+                        this.customerPrices = {};
+                        this.saleMode = 'mayor';
                         this.closeCreditModal();
                         this.closeCart();
                         await this.loadProducts();
