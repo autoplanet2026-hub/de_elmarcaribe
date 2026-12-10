@@ -480,6 +480,10 @@
                             <i class="fas fa-landmark mr-1"></i>BCV
                         </button>
                     </div>
+                    <button @click="openNotesModal()" class="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 flex items-center">
+                        <i class="fas fa-truck mr-2"></i>Notas de Entrega
+                        <span x-show="pendingNotesCount > 0" x-cloak class="ml-2 bg-white text-indigo-600 text-xs font-bold px-2 py-0.5 rounded-full" x-text="pendingNotesCount"></span>
+                    </button>
                     <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
                         <i class="fas fa-sign-out-alt mr-2"></i>Salir
                     </button>
@@ -518,6 +522,10 @@
                             <i class="fas fa-landmark"></i>
                         </button>
                     </div>
+                    <button @click="openNotesModal()" class="touch-btn text-indigo-600 hover:text-indigo-800 p-1 relative" title="Notas de entrega">
+                        <i class="fas fa-truck text-lg"></i>
+                        <span x-show="pendingNotesCount > 0" x-cloak class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center" x-text="pendingNotesCount"></span>
+                    </button>
                     <button @click="compactMode = !compactMode" class="touch-btn text-gray-600 hover:text-gray-800 p-1"
                         title="Vista compacta">
                         <i class="fas" :class="compactMode ? 'fa-expand' : 'fa-compress'"></i>
@@ -1944,6 +1952,208 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Notas de Entrega (listado) -->
+    <div x-show="showNotesModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4"
+        @click.self="closeNotesModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col animate-bounce-in" @click.stop>
+            <div class="px-4 sm:px-6 py-4 border-b flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-truck text-indigo-600 mr-2"></i>Notas de Entrega
+                </h3>
+                <button @click="closeNotesModal()" class="text-gray-400 hover:text-gray-600 touch-btn p-2">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="px-4 sm:px-6 py-3 border-b bg-gray-50 flex flex-col sm:flex-row gap-2">
+                <select x-model="notesFilter.status" @change="selectedNoteIds = []; loadNotes()"
+                    class="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm">
+                    <option value="pendiente">Pendientes por facturar</option>
+                    <option value="facturada">Facturadas</option>
+                    <option value="anulada">Anuladas</option>
+                    <option value="todas">Todas</option>
+                </select>
+                <input type="text" x-model="notesFilter.q" placeholder="Buscar por N° o cliente"
+                    class="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm">
+                <button @click="loadNotes()" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 touch-btn" title="Actualizar">
+                    <i class="fas fa-sync-alt" :class="notesLoading ? 'fa-spin' : ''"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto px-2 sm:px-4 py-2">
+                <div x-show="notesLoading" class="py-10 text-center text-gray-400">
+                    <i class="fas fa-circle-notch fa-spin mr-2"></i>Cargando...
+                </div>
+                <div x-show="!notesLoading && filteredNotes.length === 0" class="py-10 text-center text-gray-400">
+                    <i class="fas fa-inbox text-3xl mb-2 block"></i>No hay notas de entrega
+                </div>
+                <template x-for="n in filteredNotes" :key="n.id">
+                    <div class="flex items-start gap-3 p-3 border-b hover:bg-gray-50">
+                        <div class="pt-1 w-5">
+                            <input type="checkbox" x-show="n.status === 'pendiente'"
+                                :checked="selectedNoteIds.includes(n.id)"
+                                :disabled="selectedNotesCustomerId && selectedNotesCustomerId !== n.customer_id && !selectedNoteIds.includes(n.id)"
+                                @change="toggleNote(n, $event)"
+                                class="w-4 h-4 accent-indigo-600">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-gray-800" x-text="formatNoteNumber(n.note_number)"></span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" :class="noteStatusClass(n.status)" x-text="noteStatusLabel(n.status)"></span>
+                                <span class="text-xs text-gray-500" x-text="'Entrega: ' + formatInvoiceDate(n.delivery_date)"></span>
+                            </div>
+                            <div class="text-sm text-gray-700 truncate" x-text="n.customer_name"></div>
+                            <div class="text-xs text-gray-400" x-text="(n.delivery_note_items || []).length + ' producto(s)'"></div>
+                            <div x-show="n.status === 'anulada' && n.cancel_reason" class="text-xs text-gray-500 italic" x-text="'Motivo: ' + n.cancel_reason"></div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-indigo-600" x-text="'$' + Number(n.total).toFixed(2)"></div>
+                            <div class="mt-1 flex gap-1 justify-end">
+                                <button @click="reprintNote(n)" x-show="n.status !== 'anulada'" title="Imprimir"
+                                    class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 touch-btn">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                                <button @click="cancelNote(n)" x-show="n.status === 'pendiente' && ['admin', 'supervisor'].includes(userRole)" title="Anular"
+                                    class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100 touch-btn">
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="px-4 sm:px-6 py-3 border-t bg-gray-50 rounded-b-2xl flex items-center justify-between gap-3">
+                <div class="text-sm text-gray-600">
+                    <span x-text="selectedNotes.length"></span> seleccionada(s) ·
+                    <strong class="text-indigo-600" x-text="'$' + selectedNotesTotal.toFixed(2)"></strong>
+                </div>
+                <button @click="openInvoiceNotesModal()" :disabled="selectedNotes.length === 0"
+                    class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 touch-btn">
+                    <i class="fas fa-file-invoice-dollar mr-2"></i>Facturar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Facturar Notas de Entrega -->
+    <div x-show="showInvoiceNotesModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+        @click.self="closeInvoiceNotesModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-bounce-in" @click.stop>
+            <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-file-invoice-dollar text-green-600 mr-2"></i>Facturar Notas de Entrega
+                </h3>
+                <button @click="closeInvoiceNotesModal()" class="text-gray-400 hover:text-gray-600 touch-btn p-2">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-blue-50 p-4 rounded-lg text-sm space-y-1">
+                    <p><span class="text-gray-600">Cliente:</span> <strong x-text="selectedNotes[0]?.customer_name"></strong></p>
+                    <p><span class="text-gray-600">Notas:</span> <strong x-text="selectedNotes.map(n => formatNoteNumber(n.note_number)).join(', ')"></strong></p>
+                    <div class="border-t border-blue-200 pt-2 mt-2 flex justify-between items-end">
+                        <span class="text-gray-800 font-semibold">Total:</span>
+                        <span class="text-right">
+                            <span class="block font-bold text-xl text-green-600" x-text="'$' + selectedNotesTotal.toFixed(2)"></span>
+                            <span class="block text-xs text-gray-500" x-text="'Bs. ' + (selectedNotesTotal * exchangeRate).toFixed(2) + ' (tasa ' + Number(exchangeRate).toFixed(2) + ')'"></span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 pt-1">Se factura con los precios de las notas. El inventario no se vuelve a descontar.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" @click="invoiceNotesForm.payment_type = 'contado'"
+                        :class="invoiceNotesForm.payment_type === 'contado' ? 'bg-green-600 text-white' : 'bg-white text-gray-700 border border-gray-300'"
+                        class="py-2 rounded-lg text-sm font-semibold touch-btn">
+                        <i class="fas fa-money-bill-wave mr-1"></i>Al contado
+                    </button>
+                    <button type="button" @click="invoiceNotesForm.payment_type = 'credito'"
+                        :class="invoiceNotesForm.payment_type === 'credito' ? 'bg-yellow-500 text-white' : 'bg-white text-gray-700 border border-gray-300'"
+                        class="py-2 rounded-lg text-sm font-semibold touch-btn">
+                        <i class="fas fa-hand-holding-usd mr-1"></i>A crédito
+                    </button>
+                </div>
+                <div x-show="invoiceNotesForm.payment_type === 'contado'" class="bg-green-50 p-4 rounded-lg space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Método de pago</label>
+                        <select x-model="invoiceNotesForm.method" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                            <option value="efectivo_bs">Efectivo Bs</option>
+                            <option value="efectivo_divisas">Efectivo Divisas</option>
+                            <option value="pago_movil">Pago Móvil</option>
+                            <option value="transferencia">Transferencia</option>
+                            <option value="punto_venta">Punto de Venta</option>
+                        </select>
+                    </div>
+                    <div x-show="['pago_movil', 'transferencia'].includes(invoiceNotesForm.method)">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Referencia *</label>
+                        <input type="text" x-model="invoiceNotesForm.reference"
+                            @input="invoiceNotesForm.reference = invoiceNotesForm.reference.toUpperCase()"
+                            placeholder="Últimos 4 dígitos"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Cédula/RIF para la factura</label>
+                        <input type="text" x-model="invoiceNotesForm.customer_id_card" placeholder="V-12345678"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                    </div>
+                </div>
+                <div x-show="invoiceNotesForm.payment_type === 'credito'" class="bg-yellow-50 p-4 rounded-lg space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Cédula/RIF *</label>
+                        <input type="text" x-model="invoiceNotesForm.customer_id_card" placeholder="V-12345678"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fecha límite *</label>
+                        <div class="flex gap-2 mb-2">
+                            <template x-for="d in [7, 15, 30]" :key="d">
+                                <button type="button" @click="setInvoiceNotesDays(d)"
+                                    :class="invoiceNotesForm.selectedDays === d ? 'bg-yellow-500 text-white' : 'bg-white text-gray-700 border border-gray-300'"
+                                    class="flex-1 py-2 rounded-lg text-xs font-semibold touch-btn transition-colors" x-text="d + ' días'"></button>
+                            </template>
+                        </div>
+                        <input type="date" x-model="invoiceNotesForm.payment_date" @change="invoiceNotesForm.selectedDays = null"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Condiciones</label>
+                        <textarea x-model="invoiceNotesForm.payment_terms" rows="2"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white" placeholder="Ej: Pago a 30 días"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Pago inicial ($)</label>
+                            <input type="number" x-model.number="invoiceNotesForm.initial_payment" step="0.01" min="0"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Método</label>
+                            <select x-model="invoiceNotesForm.initial_payment_method" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                                <option value="efectivo">Efectivo</option>
+                                <option value="transferencia">Transferencia</option>
+                                <option value="pago_movil">Pago Móvil</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-700">A financiar:
+                        <strong class="text-red-600" x-text="'$' + (selectedNotesTotal - (invoiceNotesForm.initial_payment || 0)).toFixed(2)"></strong>
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones</label>
+                    <textarea x-model="invoiceNotesForm.notes" rows="2"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white" placeholder="Observaciones"></textarea>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 rounded-b-2xl flex justify-end space-x-3 sticky bottom-0">
+                <button @click="closeInvoiceNotesModal()" class="px-4 py-2 text-gray-600 touch-btn">Cancelar</button>
+                <button @click="processInvoiceNotes()" :disabled="processing || !canProcessInvoiceNotes()"
+                    class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 touch-btn">
+                    <i class="fas fa-file-invoice-dollar mr-2" x-show="!processing"></i>
+                    <i class="fas fa-circle-notch fa-spin mr-2" x-show="processing"></i>
+                    <span x-text="processing ? 'Procesando...' : 'Generar Factura'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
     <script>
         const SUPABASE_URL = 'https://zyxrxzptqcqwlzujxspa.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5eHJ4enB0cWNxd2x6dWp4c3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODcxMjcsImV4cCI6MjExMjE2MzEyN30.e7DgVvxSeMoK9LrQnSvvMywHNlSdupOB9wNBZ5cfPa8';
@@ -2288,6 +2498,7 @@
                 rif: ''        // Ej: 'J-50253613-2'
             },
             paperWidthMm: 80,  // 80 (estándar) o 58 (rollo angosto)
+            showBranch: false, // true = imprime el nombre de la sucursal debajo del nombre del negocio
             showQr: true,
             footerLines: ['¡GRACIAS POR SU COMPRA!']
         };
@@ -2380,7 +2591,7 @@
     .receipt { text-align: center; font-weight: 800; font-size: ${base + 3}px; margin-top: 6px; }
 </style></head><body>
     <div class="biz-name">${e(b.name)}</div>
-    ${r.branch ? `<div class="center">${e(r.branch)}</div>` : ''}
+    ${cfg.showBranch && r.branch ? `<div class="center">${e(r.branch)}</div>` : ''}
     ${b.address ? `<div class="center">${e(b.address)}</div>` : ''}
     ${b.phone ? `<div class="center">TEL: ${e(b.phone)}</div>` : ''}
     ${b.rif ? `<div class="center">RIF: ${e(b.rif)}</div>` : ''}
@@ -2393,6 +2604,7 @@
     <div>ATENDIDO POR: ${e((r.userName || '').toUpperCase())}</div>
     <div class="sep"></div>
     <div class="title">FACTURA - ${r.type === 'credito' ? 'A CRÉDITO' : 'AL CONTADO'}</div>
+    ${r.noteRefs ? `<div class="center">NOTAS DE ENTREGA: ${e(r.noteRefs)}</div>` : ''}
     ${methodLine}
     <div class="row bold" style="margin-top:4px"><span>DESCRIPCIÓN</span><span>TOTAL</span></div>
     <div class="sep"></div>
@@ -2450,6 +2662,8 @@
         const DELIVERY_NOTE_CONFIG = {
             // 'two-per-letter'    : una hoja carta con las 2 copias (original arriba, copia abajo, línea de corte).
             // 'half-letter-pages' : cada copia en su propia hoja media carta (8.5 x 5.5 pulgadas).
+            logoUrl: 'https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logomar.png', // '' = sin logo
+            showBranch: false, // true = imprime el nombre de la sucursal debajo del nombre del negocio
             layout: 'two-per-letter',
             maxRowsStacked: 10, // con más ítems, cada copia pasa a hoja completa para que nada se corte
             copies: ['ORIGINAL - CLIENTE', 'COPIA - EMPRESA'],
@@ -2474,11 +2688,16 @@
 <div class="copy">
   <table class="hdr"><tr>
     <td class="biz">
-      <div class="biz-name">${e(b.name)}</div>
-      ${n.branch ? `<div>${e(n.branch)}</div>` : ''}
-      ${b.address ? `<div>${e(b.address)}</div>` : ''}
-      ${b.phone ? `<div>TEL: ${e(b.phone)}</div>` : ''}
-      ${b.rif ? `<div>RIF: ${e(b.rif)}</div>` : ''}
+      <table class="biz-tbl"><tr>
+        ${cfg.logoUrl ? `<td class="logo-cell"><img class="logo" src="${e(cfg.logoUrl)}" alt="" onerror="this.parentNode.style.display='none'"></td>` : ''}
+        <td>
+          <div class="biz-name">${e(b.name)}</div>
+          ${cfg.showBranch && n.branch ? `<div>${e(n.branch)}</div>` : ''}
+          ${b.address ? `<div>${e(b.address)}</div>` : ''}
+          ${b.phone ? `<div>TEL: ${e(b.phone)}</div>` : ''}
+          ${b.rif ? `<div>RIF: ${e(b.rif)}</div>` : ''}
+        </td>
+      </tr></table>
     </td>
     <td class="doc">
       <div class="doc-title">NOTA DE ENTREGA</div>
@@ -2524,6 +2743,10 @@
     .hdr td.biz { width: 58%; }
     .hdr td.doc { width: 42%; text-align: right; }
     .biz-name { font-size: 13pt; font-weight: 800; }
+    .biz-tbl { width: auto; }
+    .biz-tbl td { padding: 0; }
+    .logo-cell { padding-right: 8px !important; vertical-align: middle !important; }
+    .logo { display: block; height: 15mm; width: auto; max-width: 26mm; }
     .doc-title { font-size: 13pt; font-weight: 800; }
     .doc-num { font-size: 12pt; font-weight: 800; }
     .tag { display: inline-block; margin-top: 2px; padding: 1px 6px; border: 1px solid #000; font-weight: 700; font-size: 8pt; }
@@ -2565,7 +2788,7 @@
                 doc.open();
                 doc.write(html);
                 doc.close();
-                setTimeout(() => {
+                const doPrint = () => {
                     try {
                         iframe.contentWindow.focus();
                         iframe.contentWindow.print();
@@ -2573,7 +2796,11 @@
                         console.error('Error al imprimir:', err);
                         showToast('No se pudo abrir la impresión', 'error');
                     }
-                }, 400);
+                };
+                // Espera a que cargue el logo (máx. 3 s) para que salga en la impresión
+                const pendingImgs = Array.from(doc.images).filter(im => !im.complete);
+                const imgsReady = Promise.all(pendingImgs.map(im => new Promise(res => { im.onload = im.onerror = res; })));
+                Promise.race([imgsReady, new Promise(res => setTimeout(res, 3000))]).then(() => setTimeout(doPrint, 250));
                 setTimeout(() => iframe.remove(), 120000);
             } catch (err) {
                 console.error('Error preparando la nota de entrega:', err);
@@ -2591,6 +2818,14 @@
                 showCustomerModal: false,
                 showCreditModal: false,
                 showDeliveryNoteModal: false,
+                showNotesModal: false,
+                showInvoiceNotesModal: false,
+                notesList: [],
+                notesLoading: false,
+                notesFilter: { status: 'pendiente', q: '' },
+                selectedNoteIds: [],
+                pendingNotesCount: 0,
+                invoiceNotesForm: { payment_type: 'contado', method: 'efectivo_bs', reference: '', customer_id_card: '', selectedDays: 30, payment_date: '', payment_terms: '', initial_payment: 0, initial_payment_method: 'efectivo', notes: '' },
                 savingCustomer: false,
                 compactMode: false,
                 productSearch: '',
@@ -2927,6 +3162,7 @@
                         this.loadProducts(),
                         this.loadCustomers()
                     ]);
+                    this.refreshPendingNotesCount();
                     this.$watch('selectedCustomer', () => this.onCustomerChange());
                     this.$watch('deliveryType', () => this.watchDeliveryType());
                     // ✅ NUEVO: Mantener deliveryAddress sincronizado con los dropdowns de Delivery
@@ -2938,6 +3174,7 @@
                             this.closeCustomerModal();
                             this.closeCreditModal();
                             this.closeDeliveryNoteModal();
+                            if (this.showInvoiceNotesModal) this.closeInvoiceNotesModal(); else this.closeNotesModal();
                         }
                         if (e.key === 'F4' && !e.ctrlKey) {
                             e.preventDefault();
@@ -3023,7 +3260,7 @@
                         const tag = el ? el.tagName : '';
                         const typingInField = el && (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable);
                         // Si hay un campo con foco (incluido el buscador), ese campo maneja su propio Enter
-                        if (typingInField || this.showCustomerModal || this.showCreditModal || this.showDeliveryNoteModal || document.body.classList.contains('swal2-shown')) {
+                        if (typingInField || this.showCustomerModal || this.showCreditModal || this.showDeliveryNoteModal || this.showNotesModal || this.showInvoiceNotesModal || document.body.classList.contains('swal2-shown')) {
                             buffer = '';
                             return;
                         }
@@ -3568,6 +3805,322 @@
                     if (this.creditForm.initial_payment > this.totalUSD) return false;
                     return true;
                 },
+                // 📋 LISTADO DE NOTAS DE ENTREGA Y FACTURACIÓN ------------------------
+                async refreshPendingNotesCount() {
+                    try {
+                        if (!this.userBranch) return;
+                        const { count, error } = await supabase.from('delivery_notes')
+                            .select('id', { count: 'exact', head: true })
+                            .eq('branch', this.userBranch).eq('status', 'pendiente');
+                        if (!error) this.pendingNotesCount = count || 0;
+                    } catch (e) {
+                        console.warn('No se pudo contar las notas pendientes:', e);
+                    }
+                },
+                async openNotesModal() {
+                    this.selectedNoteIds = [];
+                    this.notesFilter = { status: 'pendiente', q: '' };
+                    this.showNotesModal = true;
+                    await this.loadNotes();
+                },
+                closeNotesModal() {
+                    this.showNotesModal = false;
+                    this.selectedNoteIds = [];
+                },
+                async loadNotes() {
+                    this.notesLoading = true;
+                    try {
+                        let query = supabase.from('delivery_notes')
+                            .select('*, delivery_note_items(*)')
+                            .eq('branch', this.userBranch)
+                            .order('created_at', { ascending: false })
+                            .limit(300);
+                        if (this.notesFilter.status !== 'todas') query = query.eq('status', this.notesFilter.status);
+                        const { data, error } = await query;
+                        if (error) throw error;
+                        this.notesList = (data || []).map(n => ({
+                            ...n,
+                            delivery_note_items: (n.delivery_note_items || []).slice().sort((a, b) => (a.line_no || 0) - (b.line_no || 0))
+                        }));
+                        this.selectedNoteIds = this.selectedNoteIds.filter(id => this.notesList.some(n => n.id === id && n.status === 'pendiente'));
+                    } catch (err) {
+                        console.error('Error cargando notas:', err);
+                        showToast('No se pudieron cargar las notas de entrega', 'error');
+                    } finally {
+                        this.notesLoading = false;
+                    }
+                },
+                get filteredNotes() {
+                    const q = (this.notesFilter.q || '').trim().toLowerCase();
+                    if (!q) return this.notesList;
+                    const num = q.replace(/^ne-?/i, '');
+                    return this.notesList.filter(n =>
+                        (n.customer_name || '').toLowerCase().includes(q) ||
+                        String(n.note_number).padStart(6, '0').includes(num));
+                },
+                get selectedNotes() {
+                    return this.notesList
+                        .filter(n => this.selectedNoteIds.includes(n.id) && n.status === 'pendiente')
+                        .sort((a, b) => a.note_number - b.note_number);
+                },
+                get selectedNotesTotal() {
+                    return round2(this.selectedNotes.reduce((sum, n) => sum + Number(n.total || 0), 0));
+                },
+                get selectedNotesCustomerId() {
+                    return this.selectedNotes[0]?.customer_id || null;
+                },
+                noteStatusLabel(st) {
+                    return { pendiente: 'Pendiente', facturada: 'Facturada', anulada: 'Anulada' }[st] || st;
+                },
+                noteStatusClass(st) {
+                    return { pendiente: 'bg-amber-100 text-amber-700', facturada: 'bg-green-100 text-green-700', anulada: 'bg-gray-200 text-gray-600' }[st] || 'bg-gray-100 text-gray-600';
+                },
+                toggleNote(n, ev) {
+                    if (n.status !== 'pendiente') return;
+                    const idx = this.selectedNoteIds.indexOf(n.id);
+                    if (idx >= 0) {
+                        this.selectedNoteIds.splice(idx, 1);
+                        return;
+                    }
+                    const firstCustomer = this.selectedNotesCustomerId;
+                    if (firstCustomer && firstCustomer !== n.customer_id) {
+                        if (ev && ev.target) ev.target.checked = false;
+                        showToast('Solo puedes facturar juntas notas del mismo cliente', 'error');
+                        return;
+                    }
+                    this.selectedNoteIds.push(n.id);
+                },
+                // Reconstruye desde la base de datos los datos que usa la plantilla de impresión
+                noteToPrintData(n) {
+                    const rate = Number(n.exchange_rate_used) || this.exchangeRate;
+                    return {
+                        noteNumber: n.note_number,
+                        dateTime: formatInvoiceDateTime(new Date(n.created_at)),
+                        deliveryDate: n.delivery_date,
+                        branch: n.branch,
+                        userName: n.created_by_name || '',
+                        driverName: n.driver_name || '',
+                        customerName: n.customer_name || '',
+                        customerRif: normalizeRif(n.customer_rif, true),
+                        customerPhone: n.customer_phone || '',
+                        customerAddress: n.delivery_address || '',
+                        notes: n.notes || '',
+                        items: (n.delivery_note_items || []).map(it => ({
+                            name: it.product_name || '', quantity: Number(it.quantity), weighed: !!it.weighed,
+                            price: Number(it.unit_price), total: Number(it.total)
+                        })),
+                        totalUSD: Number(n.total),
+                        totalBs: round2(Number(n.total) * rate),
+                        rate: rate
+                    };
+                },
+                reprintNote(n) {
+                    printDeliveryNote(this.noteToPrintData(n));
+                },
+                async cancelNote(n) {
+                    const r = await Swal.fire({
+                        icon: 'warning',
+                        title: 'Anular ' + formatNoteNumber(n.note_number),
+                        html: '<p class="text-sm text-gray-600">Se devolverá el inventario de esta nota. Esta acción no se puede deshacer.</p>',
+                        input: 'text',
+                        inputPlaceholder: 'Motivo (opcional)',
+                        showCancelButton: true,
+                        confirmButtonText: 'Anular nota',
+                        cancelButtonText: 'Volver',
+                        confirmButtonColor: '#dc2626'
+                    });
+                    if (!r.isConfirmed) return;
+                    this.processing = true;
+                    try {
+                        const { error } = await supabase.rpc('cancel_delivery_note', { p_note_id: n.id, p_reason: (r.value || '').trim() || null });
+                        if (error) throw error;
+                        showToast('Nota anulada e inventario devuelto', 'success');
+                        await Promise.all([this.loadNotes(), this.refreshPendingNotesCount(), this.loadProducts()]);
+                    } catch (err) {
+                        console.error('Error:', err);
+                        Swal.fire({ icon: 'error', title: 'No se pudo anular la nota', text: err.message, confirmButtonText: 'Entendido' });
+                    } finally {
+                        this.processing = false;
+                    }
+                },
+                openInvoiceNotesModal() {
+                    const notes = this.selectedNotes;
+                    if (notes.length === 0) {
+                        showToast('Selecciona al menos una nota pendiente', 'error');
+                        return;
+                    }
+                    const customer = this.customers.find(c => c.id === notes[0].customer_id);
+                    const due = new Date();
+                    due.setDate(due.getDate() + 30);
+                    this.invoiceNotesForm = {
+                        payment_type: 'contado', method: 'efectivo_bs', reference: '',
+                        customer_id_card: customer?.cedula || notes[0].customer_rif || '',
+                        selectedDays: 30, payment_date: due.toISOString().split('T')[0], payment_terms: '',
+                        initial_payment: 0, initial_payment_method: 'efectivo', notes: ''
+                    };
+                    this.showInvoiceNotesModal = true;
+                },
+                closeInvoiceNotesModal() {
+                    this.showInvoiceNotesModal = false;
+                },
+                setInvoiceNotesDays(days) {
+                    const target = new Date();
+                    target.setDate(target.getDate() + days);
+                    this.invoiceNotesForm.payment_date = target.toISOString().split('T')[0];
+                    this.invoiceNotesForm.selectedDays = days;
+                },
+                canProcessInvoiceNotes() {
+                    const f = this.invoiceNotesForm;
+                    if (this.selectedNotes.length === 0) return false;
+                    if (f.payment_type === 'credito') {
+                        if (!f.customer_id_card || !f.customer_id_card.trim()) return false;
+                        if (!f.payment_date) return false;
+                        if ((f.initial_payment || 0) < 0 || (f.initial_payment || 0) > this.selectedNotesTotal) return false;
+                    } else if (['pago_movil', 'transferencia'].includes(f.method) && !(f.reference || '').trim()) {
+                        return false;
+                    }
+                    return true;
+                },
+                async processInvoiceNotes() {
+                    this.exchangeRate = ensureValidRate(this.exchangeRate);
+                    if (!this.canProcessInvoiceNotes()) {
+                        showToast('Complete los campos obligatorios', 'error');
+                        return;
+                    }
+                    const notes = this.selectedNotes;
+                    const f = this.invoiceNotesForm;
+                    const isCredit = f.payment_type === 'credito';
+                    const customer = this.customers.find(c => c.id === notes[0].customer_id) || null;
+                    const customerName = customer?.full_name || notes[0].customer_name;
+                    const refs = notes.map(n => formatNoteNumber(n.note_number)).join(', ');
+                    const expectedTotal = this.selectedNotesTotal;
+                    const initial = isCredit ? round2(f.initial_payment || 0) : 0;
+                    const confirmed = await showConfirm('Generar Factura', `
+    <div class="text-left space-y-3">
+    <div class="text-gray-700"><strong>Cliente:</strong> ${escapeHtml(customerName)}</div>
+    <div class="text-gray-700"><strong>Notas:</strong> ${escapeHtml(refs)}</div>
+    <div class="text-gray-700"><strong>Forma de pago:</strong> ${isCredit ? 'A crédito' : escapeHtml(this.getPaymentMethodName(f.method))}</div>
+    <div class="flex justify-between text-sm border-t pt-2">
+    <span class="text-gray-700 font-semibold">Total:</span>
+    <span class="text-xl font-bold text-green-600">$${expectedTotal.toFixed(2)}</span>
+    </div>
+    ${isCredit ? `<div class="flex justify-between text-sm"><span class="text-gray-600">A financiar:</span><span class="font-bold text-red-600">$${round2(expectedTotal - initial).toFixed(2)}</span></div>` : ''}
+    </div>
+    `, 'Generar Factura', 'Cancelar');
+                    if (!confirmed) return;
+                    this.processing = true;
+                    try {
+                        const { data: { session } } = await supabase.auth.getSession();
+                        const rate = this.exchangeRate;
+                        const rateDateStr = getCaracasDate().toISOString().split('T')[0];
+                        const creditAmount = isCredit ? round2(expectedTotal - initial) : 0;
+                        const { data: res, error } = await supabase.rpc('invoice_delivery_notes', {
+                            p_note_ids: notes.map(n => n.id),
+                            p_sale: {
+                                payment_method: isCredit ? 'credito' : f.method,
+                                status: isCredit && creditAmount > 0 ? 'pending' : 'completed',
+                                notes: (f.notes || '').trim() || null,
+                                payment_reference: !isCredit ? ((f.reference || '').trim() || null) : null,
+                                exchange_rate_used: rate,
+                                rate_date: rateDateStr,
+                                sale_type: 'agua_potable'
+                            }
+                        });
+                        if (error) throw error;
+                        if (!res || !res.success) throw new Error('No se pudo generar la factura');
+                        const saleTotal = round2(Number(res.total));
+                        const sale = { id: res.sale_id, sale_number: res.sale_number };
+                        const rif = normalizeRif(f.customer_id_card, true) || normalizeRif(customer?.cedula, true) || normalizeRif(notes[0].customer_rif, true);
+                        const receipt = {
+                            type: isCredit ? 'credito' : 'contado',
+                            saleNumber: sale.sale_number || sale.id,
+                            dateTime: formatInvoiceDateTime(),
+                            branch: this.userBranch || '',
+                            userName: this.userName || '',
+                            customerName: customerName,
+                            customerPhone: customer?.phone || notes[0].customer_phone || '',
+                            customerAddress: customer?.address || notes[0].delivery_address || '',
+                            customerRif: rif,
+                            noteRefs: refs,
+                            items: notes.flatMap(n => (n.delivery_note_items || []).map(it => ({
+                                name: it.product_name || '', quantity: Number(it.quantity), weighed: !!it.weighed,
+                                price: Number(it.unit_price), total: Number(it.total)
+                            }))),
+                            totalUSD: saleTotal,
+                            totalBs: round2(saleTotal * rate),
+                            rate: rate,
+                            payments: [],
+                            cash: [],
+                            credit: isCredit ? { initial: initial, remaining: creditAmount, dueDate: f.payment_date } : null
+                        };
+                        if (!isCredit) {
+                            receipt.payments = [{ label: this.getPaymentMethodName(f.method), usd: saleTotal, bs: round2(saleTotal * rate), ref: (f.reference || '').trim() }];
+                            const { error: payErr } = await supabase.from('sale_payments').insert({
+                                sale_id: sale.id,
+                                payment_method: f.method,
+                                amount_usd: saleTotal,
+                                amount_bs: round2(saleTotal * rate),
+                                reference: (f.reference || '').trim() || null,
+                                notes: 'Pago único (' + refs + ')',
+                                created_by: session.user.id
+                            });
+                            if (payErr) console.warn('⚠️ No se pudo guardar en sale_payments:', payErr.message);
+                        } else if (creditAmount > 0) {
+                            const { error: caErr } = await supabase.from('credit_accounts').insert({
+                                sale_id: sale.id,
+                                customer_id: notes[0].customer_id,
+                                customer_name: customerName,
+                                customer_phone: customer?.phone || notes[0].customer_phone,
+                                customer_id_card: f.customer_id_card,
+                                total_amount: saleTotal,
+                                paid_amount: initial,
+                                remaining_amount: creditAmount,
+                                payment_date: f.payment_date,
+                                payment_terms: f.payment_terms,
+                                notes: (f.notes || '').trim() || ('Factura de ' + refs),
+                                status: initial > 0 ? 'partial' : 'pending',
+                                created_by: session.user.id,
+                                branch: this.userBranch
+                            });
+                            if (caErr) throw new Error('La factura #' + sale.sale_number + ' se generó, pero no se pudo crear la cuenta por cobrar: ' + caErr.message + '. Avísale al administrador.');
+                            if (initial > 0) {
+                                const { data: creditAccount } = await supabase.from('credit_accounts').select('id').eq('sale_id', sale.id).single();
+                                if (creditAccount) {
+                                    await supabase.from('credit_payments').insert({
+                                        credit_account_id: creditAccount.id,
+                                        amount: initial,
+                                        payment_method: f.initial_payment_method,
+                                        notes: 'Pago inicial',
+                                        created_by: session.user.id,
+                                        payment_date: getCaracasDate().toISOString().split('T')[0]
+                                    });
+                                }
+                            }
+                        }
+                        this.closeInvoiceNotesModal();
+                        this.selectedNoteIds = [];
+                        await Promise.all([this.loadNotes(), this.refreshPendingNotesCount()]);
+                        this.askPrintInvoice(receipt, {
+                            title: '¡Factura Generada!',
+                            html: `
+    <div class="text-center space-y-2">
+    <p class="text-gray-600">Factura #${escapeHtml(String(sale.sale_number))} de ${escapeHtml(refs)}</p>
+    <div class="mt-3 p-3 ${isCredit ? 'bg-blue-50 border-blue-200' : 'bg-green-50 border-green-200'} rounded-lg border">
+    <p class="text-xs text-gray-500">${isCredit ? 'Monto a cobrar' : 'Total USD'}</p>
+    <p class="text-2xl font-bold ${isCredit ? 'text-blue-600' : 'text-green-600'}">$${(isCredit ? creditAmount : saleTotal).toFixed(2)}</p>
+    </div>
+    </div>
+    `,
+                        });
+                    } catch (err) {
+                        console.error('Error:', err);
+                        Swal.fire({ icon: 'error', title: 'Error al facturar', text: err.message, confirmButtonText: 'Entendido' });
+                        this.loadNotes();
+                        this.refreshPendingNotesCount();
+                    } finally {
+                        this.processing = false;
+                    }
+                },
                 // 🚚 NOTA DE ENTREGA ---------------------------------------------------
                 openDeliveryNoteModal() {
                     if (this.cart.length === 0) {
@@ -3691,7 +4244,8 @@
                                 product_id: item.product_id,
                                 quantity: item.quantity,
                                 unit_price: item.price,
-                                total: round2(item.price * item.quantity)
+                                total: round2(item.price * item.quantity),
+                                weighed: !!item.weighed
                             }))
                         });
                         if (error) throw error;
@@ -3723,6 +4277,7 @@
                         this.closeDeliveryNoteModal();
                         this.closeCart();
                         await this.loadProducts();
+                        this.refreshPendingNotesCount();
                     } catch (err) {
                         console.error('Error:', err);
                         Swal.fire({ icon: 'error', title: 'Error al emitir la nota de entrega', text: err.message, confirmButtonText: 'Entendido' });
