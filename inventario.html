@@ -1371,7 +1371,11 @@
         // Hoja del catálogo (480 px de ancho, pensada para verse bien en el celular). Solo estilos en línea.
         function buildCatalogHtml(rows, s, opts, logo) {
             const C = CATALOG_COLORS, e = escapeHtml, bin = !!opts.showBcv;
-            const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', s.phone ? 'Tel: ' + s.phone : ''].filter(Boolean);
+
+            const phoneLines = s.phone ? s.phone.split(/\s*\/\s*/).map((p, i) => (i === 0 ? 'Tel: ' : '') + p) : [];
+            const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', ...phoneLines].filter(Boolean);
+
+            //const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', s.phone ? 'Tel: ' + s.phone : ''].filter(Boolean);
             const th = (bg, txt, w, left) => `<th style="width:${w};background:${bg};color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:10px ${left ? '6px 10px 12px' : '6px'};text-align:${left ? 'left' : 'center'};">${e(txt)}</th>`;
             const typeLabel = opts.type === 'detal' ? 'CATÁLOGO AL DETAL' : 'CATÁLOGO AL MAYOR';
             const typeBand = `<div style="background:#f1f5f9;color:${C.title};text-align:center;font-size:12px;font-weight:800;letter-spacing:.16em;padding:7px 14px;">${typeLabel}</div>`;
