@@ -188,18 +188,35 @@
         .animate-bounce-in {
             animation: bounce-in 0.4s ease-out;
         }
-    
+
         /* ---- Inventario profesional ---- */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
         input[type=number]::-webkit-outer-spin-button,
-        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; }
-        button:disabled { cursor: not-allowed; }
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+        }
     </style>
 </head>
 
-<body class="bg-gray-50" :class="{ 'overflow-hidden': anyModalOpen }" x-data="inventarioApp()" x-init="initInventario()">
+<body class="bg-gray-50" :class="{ 'overflow-hidden': anyModalOpen }" x-data="inventarioApp()"
+    x-init="initInventario()">
 
     <!-- Overlay para móvil -->
     <div class="sidebar-overlay" :class="{ 'show': mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
@@ -208,50 +225,48 @@
     <aside class="sidebar-mobile fixed left-0 top-0 h-full w-64 gradient-bg text-white z-40 lg:block"
         :class="{ 'open': mobileMenuOpen }">
         <div class="p-6">
-                <div class="flex items-center space-x-3 mb-3">
-                    <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logo.png"
-					 alt="D' La Mar Caribe"
-					 class="mx-auto mb-4 h-20 w-auto">
-                    <div>
-                        <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
-                        <p class="text-xs text-blue-200">Sistema de Gestión</p>
-                    </div>
+            <div class="flex items-center space-x-3 mb-3">
+                <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logo.png"
+                    alt="D' La Mar Caribe" class="mx-auto mb-4 h-20 w-auto">
+                <div>
+                    <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
+                    <p class="text-xs text-blue-200">Sistema de Gestión</p>
                 </div>
-                <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
-                    <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
-                    <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
-                </div>
-            </div> 
+            </div>
+            <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
+                <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
+                <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
+            </div>
+        </div>
 
-            <nav class="space-y-2">
-                <a href="index.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-home w-5"></i><span>Dashboard</span></a>
-                <a href="ventas.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-shopping-cart w-5"></i><span>Ventas</span></a>
-                <a href="cuentas-cobrar.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span></a>
-                <a href="clientes.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-users w-5"></i><span>Clientes</span></a>
-                <a href="inventario.html"
-                    class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg"><i
-                        class="fas fa-boxes w-5"></i><span class="font-medium">Inventario</span></a>
-                <a href="gastos.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-receipt w-5"></i><span>Gastos</span></a>
-                <a href="usuarios.html" x-show="userRole === 'admin'"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-user-cog w-5"></i><span>Usuarios</span></a>
-                <a href="reportes.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-chart-line w-5"></i><span>Reportes</span></a>
-                <a href="resumen-diario.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
-                        class="fas fa-file-alt w-5"></i><span>Resumen Diario</span></a>
-            </nav>
+        <nav class="space-y-2">
+            <a href="index.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-home w-5"></i><span>Dashboard</span></a>
+            <a href="ventas.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-shopping-cart w-5"></i><span>Ventas</span></a>
+            <a href="cuentas-cobrar.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span></a>
+            <a href="clientes.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-users w-5"></i><span>Clientes</span></a>
+            <a href="inventario.html" class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg"><i
+                    class="fas fa-boxes w-5"></i><span class="font-medium">Inventario</span></a>
+            <a href="gastos.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-receipt w-5"></i><span>Gastos</span></a>
+            <a href="usuarios.html" x-show="userRole === 'admin'"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-user-cog w-5"></i><span>Usuarios</span></a>
+            <a href="reportes.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-chart-line w-5"></i><span>Reportes</span></a>
+            <a href="resumen-diario.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                    class="fas fa-file-alt w-5"></i><span>Resumen Diario</span></a>
+        </nav>
         </div>
 
         <div class="absolute bottom-0 left-0 right-0 p-4 bg-black bg-opacity-20">
@@ -301,9 +316,11 @@
 
             <div x-show="!loading" x-cloak>
                 <!-- Aviso para el rol vendedor: solo consulta -->
-                <div x-show="!canManage" class="mb-4 flex items-start gap-3 bg-sky-50 border border-sky-100 text-sky-800 rounded-xl px-4 py-3 text-sm">
+                <div x-show="!canManage"
+                    class="mb-4 flex items-start gap-3 bg-sky-50 border border-sky-100 text-sky-800 rounded-xl px-4 py-3 text-sm">
                     <i class="fas fa-eye mt-0.5"></i>
-                    <p>Estás en modo de consulta: puedes ver el inventario, pero no modificarlo. El stock baja automáticamente con cada venta.</p>
+                    <p>Estás en modo de consulta: puedes ver el inventario, pero no modificarlo. El stock baja
+                        automáticamente con cada venta.</p>
                 </div>
 
                 <!-- Indicadores -->
@@ -312,22 +329,29 @@
                         class="text-left bg-white border rounded-xl p-4 hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Productos</span>
-                            <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fas fa-box"></i></span>
+                            <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i
+                                    class="fas fa-box"></i></span>
                         </div>
                         <p class="mt-2 text-2xl font-bold text-gray-900 tabular-nums" x-text="kpis.products"></p>
                     </button>
                     <div class="text-left bg-white border rounded-xl p-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Kilos en stock</span>
-                            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-cubes"></i></span>
+                            <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Kilos en
+                                stock</span>
+                            <span
+                                class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i
+                                    class="fas fa-cubes"></i></span>
                         </div>
-                        <p class="mt-2 text-2xl font-bold text-gray-900 tabular-nums" x-text="fmtQty(kpis.units) + ' kg'"></p>
+                        <p class="mt-2 text-2xl font-bold text-gray-900 tabular-nums"
+                            x-text="fmtQty(kpis.units) + ' kg'"></p>
                     </div>
                     <button type="button" @click="tab = 'productos'; statusFilter = 'low'"
                         class="text-left bg-white border rounded-xl p-4 hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Stock bajo</span>
-                            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-triangle-exclamation"></i></span>
+                            <span
+                                class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i
+                                    class="fas fa-triangle-exclamation"></i></span>
                         </div>
                         <p class="mt-2 text-2xl font-bold text-amber-600 tabular-nums" x-text="kpis.low"></p>
                     </button>
@@ -335,7 +359,8 @@
                         class="text-left bg-white border rounded-xl p-4 hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Agotados</span>
-                            <span class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fas fa-ban"></i></span>
+                            <span class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i
+                                    class="fas fa-ban"></i></span>
                         </div>
                         <p class="mt-2 text-2xl font-bold text-red-600 tabular-nums" x-text="kpis.out"></p>
                     </button>
@@ -352,20 +377,24 @@
                             class="py-3 border-b-2 text-sm font-semibold">Movimientos</button>
                     </nav>
                     <div class="flex items-center gap-2 pb-2">
-                        <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-gray-500" title="Escanea un producto en cualquier momento">
+                        <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-gray-500"
+                            title="Escanea un producto en cualquier momento">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Lector listo
                         </span>
                         <button x-show="canManage && tab === 'productos'" @click="openCategoriesModal()"
                             class="px-3 py-1.5 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
                             <i class="fas fa-tags text-gray-400"></i><span class="hidden sm:inline">Categorías</span>
                         </button>
-                        <button x-show="canManage && tab === 'productos'" @click="openCatalog()" title="Generar catálogo de precios" aria-label="Catálogo"
+                        <button x-show="canManage && tab === 'productos'" @click="openCatalog()"
+                            title="Generar catálogo de precios" aria-label="Catálogo"
                             class="px-3 py-1.5 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-                            <i class="fas fa-file-image text-gray-400"></i><span class="hidden sm:inline">Catálogo</span>
+                            <i class="fas fa-file-image text-gray-400"></i><span
+                                class="hidden sm:inline">Catálogo</span>
                         </button>
                         <button x-show="tab === 'productos'" @click="exportCsv()"
                             class="px-3 py-1.5 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-                            <i class="fas fa-file-export text-gray-400"></i><span class="hidden sm:inline">Exportar</span>
+                            <i class="fas fa-file-export text-gray-400"></i><span
+                                class="hidden sm:inline">Exportar</span>
                         </button>
                     </div>
                 </div>
@@ -376,8 +405,8 @@
                     <div class="flex flex-col lg:flex-row gap-3 mb-3">
                         <div class="relative flex-1">
                             <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                            <input type="text" x-model="search" @keydown.enter.prevent="onSearchEnter()" autocomplete="off"
-                                placeholder="Buscar por nombre o escanear código de barras..."
+                            <input type="text" x-model="search" @keydown.enter.prevent="onSearchEnter()"
+                                autocomplete="off" placeholder="Buscar por nombre o escanear código de barras..."
                                 class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                             <button x-show="search" @click="search = ''" aria-label="Limpiar búsqueda"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -415,7 +444,8 @@
                             <button @click="categoryFilter = c.id"
                                 :class="categoryFilter === c.id ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'"
                                 class="px-3 py-1.5 rounded-full text-sm border whitespace-nowrap">
-                                <span x-text="c.name"></span> <span class="opacity-70" x-text="'(' + (categoryCounts[c.id] || 0) + ')'"></span>
+                                <span x-text="c.name"></span> <span class="opacity-70"
+                                    x-text="'(' + (categoryCounts[c.id] || 0) + ')'"></span>
                             </button>
                         </template>
                         <button x-show="categoryCounts.none > 0" @click="categoryFilter = 'none'"
@@ -427,11 +457,13 @@
 
                     <!-- Vacío: sin productos -->
                     <div x-show="products.length === 0" class="bg-white border rounded-xl py-16 px-6 text-center">
-                        <div class="w-16 h-16 rounded-full bg-sky-50 text-sky-500 flex items-center justify-center mx-auto mb-4">
+                        <div
+                            class="w-16 h-16 rounded-full bg-sky-50 text-sky-500 flex items-center justify-center mx-auto mb-4">
                             <i class="fas fa-box-open text-2xl"></i>
                         </div>
                         <h3 class="text-lg font-semibold text-gray-800">Aún no hay productos</h3>
-                        <p class="text-sm text-gray-500 mt-1 mb-5">Crea tu primer producto para empezar a controlar el inventario.</p>
+                        <p class="text-sm text-gray-500 mt-1 mb-5">Crea tu primer producto para empezar a controlar el
+                            inventario.</p>
                         <button x-show="canManage" @click="openProductModal()"
                             class="bg-sky-500 hover:bg-sky-600 text-white px-5 py-2.5 rounded-lg font-medium">
                             <i class="fas fa-plus mr-2"></i>Nuevo producto
@@ -439,14 +471,17 @@
                     </div>
 
                     <!-- Vacío: sin resultados -->
-                    <div x-show="products.length > 0 && filteredProducts.length === 0" class="bg-white border rounded-xl py-12 px-6 text-center">
+                    <div x-show="products.length > 0 && filteredProducts.length === 0"
+                        class="bg-white border rounded-xl py-12 px-6 text-center">
                         <i class="fas fa-magnifying-glass text-3xl text-gray-300 mb-3"></i>
                         <p class="font-medium text-gray-700">No se encontraron productos</p>
-                        <button x-show="hasFilters" @click="clearFilters()" class="mt-3 text-sm text-sky-600 hover:underline">Quitar filtros</button>
+                        <button x-show="hasFilters" @click="clearFilters()"
+                            class="mt-3 text-sm text-sky-600 hover:underline">Quitar filtros</button>
                     </div>
 
                     <!-- Tabla (escritorio) -->
-                    <div x-show="filteredProducts.length > 0" class="hidden md:block bg-white border rounded-xl overflow-hidden">
+                    <div x-show="filteredProducts.length > 0"
+                        class="hidden md:block bg-white border rounded-xl overflow-hidden">
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                                 <tr>
@@ -464,40 +499,60 @@
                                         <td class="px-4 py-3">
                                             <div class="flex items-center gap-2">
                                                 <span class="font-medium text-gray-900" x-text="p.product_name"></span>
-                                                <span x-show="!p.is_active" class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold uppercase">Inactivo</span>
+                                                <span x-show="!p.is_active"
+                                                    class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold uppercase">Inactivo</span>
                                             </div>
-                                            <div x-show="p.description" class="text-xs text-gray-500 truncate max-w-xs" x-text="p.description"></div>
+                                            <div x-show="p.description" class="text-xs text-gray-500 truncate max-w-xs"
+                                                x-text="p.description"></div>
                                         </td>
                                         <td class="px-4 py-3 text-gray-600" x-text="p.category_name || '—'"></td>
                                         <td class="px-4 py-3">
-                                            <span x-show="p.barcode" class="font-mono text-xs bg-gray-100 text-gray-700 rounded px-2 py-1" x-text="p.barcode"></span>
+                                            <span x-show="p.barcode"
+                                                class="font-mono text-xs bg-gray-100 text-gray-700 rounded px-2 py-1"
+                                                x-text="p.barcode"></span>
                                             <button x-show="!p.barcode && canManage" @click="openProductModal(p, true)"
                                                 class="text-xs text-sky-600 hover:underline">
                                                 <i class="fas fa-barcode mr-1"></i>Asignar código
                                             </button>
-                                            <span x-show="!p.barcode && !canManage" class="text-xs text-gray-400">—</span>
+                                            <span x-show="!p.barcode && !canManage"
+                                                class="text-xs text-gray-400">—</span>
                                         </td>
-                                        <td class="px-4 py-3 text-right tabular-nums" :class="p.price === null ? 'text-amber-600 font-medium' : 'text-gray-800'"><div x-text="priceLabel(p)"></div><div class="text-xs text-orange-600" x-text="retailLabel(p)"></div></td>
+                                        <td class="px-4 py-3 text-right tabular-nums"
+                                            :class="p.price === null ? 'text-amber-600 font-medium' : 'text-gray-800'">
+                                            <div x-text="priceLabel(p)"></div>
+                                            <div class="text-xs text-orange-600" x-text="retailLabel(p)"></div>
+                                        </td>
                                         <td class="px-4 py-3 text-center">
-                                            <span x-show="p.track_stock" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums" :class="stockBadge(p)" x-text="fmtQty(p.stock) + ' kg'"></span>
-                                            <span x-show="!p.track_stock" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold" :class="stockBadge(p)">Servicio</span>
-                                            <div x-show="p.track_stock && p.min_stock > 0" class="text-[11px] text-gray-400 mt-0.5" x-text="'mín. ' + fmtQty(p.min_stock) + ' kg'"></div>
+                                            <span x-show="p.track_stock"
+                                                class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums"
+                                                :class="stockBadge(p)" x-text="fmtQty(p.stock) + ' kg'"></span>
+                                            <span x-show="!p.track_stock"
+                                                class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"
+                                                :class="stockBadge(p)">Servicio</span>
+                                            <div x-show="p.track_stock && p.min_stock > 0"
+                                                class="text-[11px] text-gray-400 mt-0.5"
+                                                x-text="'mín. ' + fmtQty(p.min_stock) + ' kg'"></div>
                                         </td>
                                         <td class="px-4 py-3">
                                             <div class="flex items-center justify-end gap-1.5">
-                                                <button x-show="p.track_stock && canManage" @click="openMovement(p, 'entrada')" title="Agregar stock"
+                                                <button x-show="p.track_stock && canManage"
+                                                    @click="openMovement(p, 'entrada')" title="Agregar stock"
                                                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
                                                     <i class="fas fa-plus mr-1"></i>Entrada
                                                 </button>
-                                                <button x-show="p.track_stock && canManage" @click="openMovement(p, 'salida')" :disabled="p.stock <= 0" title="Descontar stock"
+                                                <button x-show="p.track_stock && canManage"
+                                                    @click="openMovement(p, 'salida')" :disabled="p.stock <= 0"
+                                                    title="Descontar stock"
                                                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed">
                                                     <i class="fas fa-minus mr-1"></i>Salida
                                                 </button>
-                                                <button x-show="p.track_stock" @click="openHistory(p)" title="Historial" aria-label="Historial"
+                                                <button x-show="p.track_stock" @click="openHistory(p)" title="Historial"
+                                                    aria-label="Historial"
                                                     class="w-8 h-8 rounded-lg text-gray-500 hover:bg-gray-100">
                                                     <i class="fas fa-clock-rotate-left"></i>
                                                 </button>
-                                                <button x-show="canManage" @click="openProductModal(p)" title="Editar" aria-label="Editar"
+                                                <button x-show="canManage" @click="openProductModal(p)" title="Editar"
+                                                    aria-label="Editar"
                                                     class="w-8 h-8 rounded-lg text-gray-500 hover:bg-gray-100">
                                                     <i class="fas fa-pen"></i>
                                                 </button>
@@ -518,27 +573,44 @@
                                         <p class="font-semibold text-gray-900" x-text="p.product_name"></p>
                                         <p class="text-xs text-gray-500 mt-0.5">
                                             <span x-text="p.category_name || 'Sin categoría'"></span> ·
-                                            <span :class="p.price === null ? 'text-amber-600 font-medium' : ''" x-text="priceLabel(p)"></span> <span class="text-orange-600" x-text="'· ' + retailLabel(p)"></span>
+                                            <span :class="p.price === null ? 'text-amber-600 font-medium' : ''"
+                                                x-text="priceLabel(p)"></span> <span class="text-orange-600"
+                                                x-text="'· ' + retailLabel(p)"></span>
                                             <span x-show="!p.is_active"> · Inactivo</span>
                                         </p>
-                                        <p x-show="p.barcode" class="text-xs font-mono text-gray-500 mt-1" x-text="p.barcode"></p>
+                                        <p x-show="p.barcode" class="text-xs font-mono text-gray-500 mt-1"
+                                            x-text="p.barcode"></p>
                                         <button x-show="!p.barcode && canManage" @click="openProductModal(p, true)"
-                                            class="text-xs text-sky-600 mt-1"><i class="fas fa-barcode mr-1"></i>Asignar código</button>
+                                            class="text-xs text-sky-600 mt-1"><i class="fas fa-barcode mr-1"></i>Asignar
+                                            código</button>
                                     </div>
                                     <div class="text-right flex-shrink-0">
-                                        <span x-show="p.track_stock" class="inline-flex px-3 py-1 rounded-full text-sm font-bold tabular-nums" :class="stockBadge(p)" x-text="fmtQty(p.stock) + ' kg'"></span>
-                                        <span x-show="!p.track_stock" class="inline-flex px-3 py-1 rounded-full text-xs font-semibold" :class="stockBadge(p)">Servicio</span>
-                                        <div x-show="p.track_stock && p.min_stock > 0" class="text-[11px] text-gray-400 mt-0.5" x-text="'mín. ' + fmtQty(p.min_stock) + ' kg'"></div>
+                                        <span x-show="p.track_stock"
+                                            class="inline-flex px-3 py-1 rounded-full text-sm font-bold tabular-nums"
+                                            :class="stockBadge(p)" x-text="fmtQty(p.stock) + ' kg'"></span>
+                                        <span x-show="!p.track_stock"
+                                            class="inline-flex px-3 py-1 rounded-full text-xs font-semibold"
+                                            :class="stockBadge(p)">Servicio</span>
+                                        <div x-show="p.track_stock && p.min_stock > 0"
+                                            class="text-[11px] text-gray-400 mt-0.5"
+                                            x-text="'mín. ' + fmtQty(p.min_stock) + ' kg'"></div>
                                     </div>
                                 </div>
-                                <div x-show="canManage || p.track_stock" class="grid gap-2 mt-3" :class="(canManage && p.track_stock) ? 'grid-cols-4' : 'grid-cols-1'">
+                                <div x-show="canManage || p.track_stock" class="grid gap-2 mt-3"
+                                    :class="(canManage && p.track_stock) ? 'grid-cols-4' : 'grid-cols-1'">
                                     <button x-show="p.track_stock && canManage" @click="openMovement(p, 'entrada')"
-                                        class="py-2 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700"><i class="fas fa-plus mr-1"></i>Entrada</button>
-                                    <button x-show="p.track_stock && canManage" @click="openMovement(p, 'salida')" :disabled="p.stock <= 0"
-                                        class="py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 disabled:opacity-40"><i class="fas fa-minus mr-1"></i>Salida</button>
-                                    <button x-show="p.track_stock" @click="openHistory(p)" class="py-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700"><i class="fas fa-clock-rotate-left"></i></button>
+                                        class="py-2 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700"><i
+                                            class="fas fa-plus mr-1"></i>Entrada</button>
+                                    <button x-show="p.track_stock && canManage" @click="openMovement(p, 'salida')"
+                                        :disabled="p.stock <= 0"
+                                        class="py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 disabled:opacity-40"><i
+                                            class="fas fa-minus mr-1"></i>Salida</button>
+                                    <button x-show="p.track_stock" @click="openHistory(p)"
+                                        class="py-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700"><i
+                                            class="fas fa-clock-rotate-left"></i></button>
                                     <button x-show="canManage" @click="openProductModal(p)"
-                                        class="py-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 disabled:opacity-40"><i class="fas fa-pen"></i></button>
+                                        class="py-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 disabled:opacity-40"><i
+                                            class="fas fa-pen"></i></button>
                                 </div>
                             </div>
                         </template>
@@ -556,12 +628,16 @@
                 <!-- ===================== MOVIMIENTOS ===================== -->
                 <div x-show="tab === 'movimientos'">
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
-                        <template x-for="f in [['all','Todos'],['entrada','Entradas'],['salida','Salidas'],['venta','Ventas'],['ajuste','Ajustes']]" :key="f[0]">
+                        <template
+                            x-for="f in [['all','Todos'],['entrada','Entradas'],['salida','Salidas'],['venta','Ventas'],['ajuste','Ajustes']]"
+                            :key="f[0]">
                             <button @click="movementFilter = f[0]"
                                 :class="movementFilter === f[0] ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'"
-                                class="px-3 py-1.5 rounded-full text-sm border whitespace-nowrap" x-text="f[1]"></button>
+                                class="px-3 py-1.5 rounded-full text-sm border whitespace-nowrap"
+                                x-text="f[1]"></button>
                         </template>
-                        <button @click="loadMovements()" class="ml-auto px-3 py-1.5 rounded-full text-sm border bg-white text-gray-600 hover:bg-gray-50 whitespace-nowrap">
+                        <button @click="loadMovements()"
+                            class="ml-auto px-3 py-1.5 rounded-full text-sm border bg-white text-gray-600 hover:bg-gray-50 whitespace-nowrap">
                             <i class="fas fa-rotate" :class="{ 'fa-spin': movementsLoading }"></i> Actualizar
                         </button>
                     </div>
@@ -570,7 +646,8 @@
                         <i class="fas fa-circle-notch fa-spin text-2xl text-sky-500"></i>
                     </div>
 
-                    <div x-show="!movementsLoading && filteredMovements.length === 0" class="bg-white border rounded-xl py-12 text-center text-gray-500">
+                    <div x-show="!movementsLoading && filteredMovements.length === 0"
+                        class="bg-white border rounded-xl py-12 text-center text-gray-500">
                         <i class="fas fa-clock-rotate-left text-3xl text-gray-300 mb-3"></i>
                         <p>Todavía no hay movimientos registrados.</p>
                     </div>
@@ -591,14 +668,23 @@
                             <tbody class="divide-y divide-gray-100">
                                 <template x-for="m in filteredMovements" :key="m.id">
                                     <tr class="hover:bg-gray-50">
-                                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap" x-text="fmtDateTime(m.created_at)"></td>
-                                        <td class="px-4 py-3 font-medium text-gray-900" x-text="productName(m.product_id)"></td>
-                                        <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold" :class="typeClass(m.movement_type)" x-text="typeLabel(m.movement_type)"></span></td>
-                                        <td class="px-4 py-3 text-right font-semibold tabular-nums" :class="m.quantity > 0 ? 'text-emerald-600' : 'text-rose-600'" x-text="(m.quantity > 0 ? '+' : '') + fmtQty(m.quantity)"></td>
-                                        <td class="px-4 py-3 text-center text-gray-600 tabular-nums" x-text="fmtQty(m.stock_before) + ' → ' + fmtQty(m.stock_after)"></td>
+                                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap"
+                                            x-text="fmtDateTime(m.created_at)"></td>
+                                        <td class="px-4 py-3 font-medium text-gray-900"
+                                            x-text="productName(m.product_id)"></td>
+                                        <td class="px-4 py-3"><span
+                                                class="px-2 py-0.5 rounded-full text-xs font-semibold"
+                                                :class="typeClass(m.movement_type)"
+                                                x-text="typeLabel(m.movement_type)"></span></td>
+                                        <td class="px-4 py-3 text-right font-semibold tabular-nums"
+                                            :class="m.quantity > 0 ? 'text-emerald-600' : 'text-rose-600'"
+                                            x-text="(m.quantity > 0 ? '+' : '') + fmtQty(m.quantity)"></td>
+                                        <td class="px-4 py-3 text-center text-gray-600 tabular-nums"
+                                            x-text="fmtQty(m.stock_before) + ' → ' + fmtQty(m.stock_after)"></td>
                                         <td class="px-4 py-3 text-gray-600">
                                             <span x-text="m.reason || '—'"></span>
-                                            <span x-show="m.notes" class="block text-xs text-gray-400" x-text="m.notes"></span>
+                                            <span x-show="m.notes" class="block text-xs text-gray-400"
+                                                x-text="m.notes"></span>
                                         </td>
                                         <td class="px-4 py-3 text-gray-600 whitespace-nowrap" x-text="m.user_name"></td>
                                     </tr>
@@ -606,7 +692,8 @@
                             </tbody>
                         </table>
                     </div>
-                    <p x-show="movements.length >= 200" class="text-xs text-gray-400 mt-2 text-center">Se muestran los últimos 200 movimientos.</p>
+                    <p x-show="movements.length >= 200" class="text-xs text-gray-400 mt-2 text-center">Se muestran los
+                        últimos 200 movimientos.</p>
                 </div>
             </div>
         </main>
@@ -617,10 +704,13 @@
         class="vv-fit fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4"
         @click.self="closeProductModal()">
         <form @submit.prevent="saveProduct()"
-            class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col" @click.stop>
+            class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col"
+            @click.stop>
             <div class="px-6 py-4 border-b flex justify-between items-center">
-                <h3 class="text-lg font-bold text-gray-800" x-text="productModal.form.id ? 'Editar producto' : 'Nuevo producto'"></h3>
-                <button type="button" @click="closeProductModal()" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                <h3 class="text-lg font-bold text-gray-800"
+                    x-text="productModal.form.id ? 'Editar producto' : 'Nuevo producto'"></h3>
+                <button type="button" @click="closeProductModal()" aria-label="Cerrar"
+                    class="text-gray-400 hover:text-gray-600 p-2">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -628,8 +718,8 @@
             <div class="p-6 space-y-4 overflow-y-auto">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
-                    <input x-ref="nameInput" type="text" x-model="productModal.form.name" maxlength="120" autocomplete="off"
-                        placeholder="Ej: Camarón PyD 41-50"
+                    <input x-ref="nameInput" type="text" x-model="productModal.form.name" maxlength="120"
+                        autocomplete="off" placeholder="Ej: Camarón PyD 41-50"
                         class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                 </div>
 
@@ -638,8 +728,8 @@
                     <div class="flex gap-2">
                         <div class="relative flex-1">
                             <i class="fas fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                            <input x-ref="barcodeInput" type="text" x-model="productModal.form.barcode" autocomplete="off"
-                                @keydown.enter.prevent="onBarcodeCaptured()"
+                            <input x-ref="barcodeInput" type="text" x-model="productModal.form.barcode"
+                                autocomplete="off" @keydown.enter.prevent="onBarcodeCaptured()"
                                 placeholder="Escanea o escribe el código"
                                 class="w-full pl-10 pr-3 py-2.5 border rounded-lg font-mono focus:ring-2 focus:ring-sky-500"
                                 :class="barcodeOwner ? 'border-red-400' : 'border-gray-300'">
@@ -655,16 +745,21 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Precio al mayor (USD) *</label>
-                        <input x-ref="priceInput" type="text" inputmode="decimal" autocomplete="off" x-model="productModal.form.price" @input="productModal.form.price = $event.target.value = cleanDec($event.target.value)"
+                        <input x-ref="priceInput" type="text" inputmode="decimal" autocomplete="off"
+                            x-model="productModal.form.price"
+                            @input="productModal.form.price = $event.target.value = cleanDec($event.target.value)"
                             placeholder="0.00"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Precio al detal (USD)</label>
-                        <input type="text" inputmode="decimal" autocomplete="off" x-model="productModal.form.retail_price" @input="productModal.form.retail_price = $event.target.value = cleanDec($event.target.value)"
+                        <input type="text" inputmode="decimal" autocomplete="off"
+                            x-model="productModal.form.retail_price"
+                            @input="productModal.form.retail_price = $event.target.value = cleanDec($event.target.value)"
                             placeholder="Opcional"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                        <p x-show="productModal.form.retail_price !== '' && Number(productModal.form.retail_price) > 0 && Number(productModal.form.retail_price) < Number(productModal.form.price)" class="mt-1 text-xs text-amber-600">El detal es menor que el mayor.</p>
+                        <p x-show="productModal.form.retail_price !== '' && Number(productModal.form.retail_price) > 0 && Number(productModal.form.retail_price) < Number(productModal.form.price)"
+                            class="mt-1 text-xs text-amber-600">El detal es menor que el mayor.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
@@ -675,21 +770,26 @@
                                 <option :value="c.id" x-text="c.name"></option>
                             </template>
                         </select>
-                        <button type="button" @click="openCategoriesModal()" class="text-xs text-sky-600 hover:underline mt-1">Gestionar categorías</button>
+                        <button type="button" @click="openCategoriesModal()"
+                            class="text-xs text-sky-600 hover:underline mt-1">Gestionar categorías</button>
                     </div>
                 </div>
 
                 <label class="flex items-start gap-3 p-3 bg-emerald-50 rounded-lg cursor-pointer">
-                    <input type="checkbox" x-model="productModal.form.is_service" class="mt-1 h-4 w-4 text-emerald-600 rounded">
+                    <input type="checkbox" x-model="productModal.form.is_service"
+                        class="mt-1 h-4 w-4 text-emerald-600 rounded">
                     <span>
                         <span class="block text-sm font-medium text-gray-800">Es un servicio (no maneja stock)</span>
-                        <span class="block text-xs text-gray-500">Para lavados y otros servicios: se vende sin inventario. Si su categoría es SERVICIO, aparece en la zona fija de ventas.</span>
+                        <span class="block text-xs text-gray-500">Para lavados y otros servicios: se vende sin
+                            inventario. Si su categoría es SERVICIO, aparece en la zona fija de ventas.</span>
                     </span>
                 </label>
 
                 <div x-show="productModal.form.is_service">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Posición en la zona de Servicios <span class="text-gray-400 font-normal">(opcional)</span></label>
-                    <input type="number" step="1" min="1" inputmode="numeric" x-model="productModal.form.sort_order" placeholder="Ej: 1"
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Posición en la zona de Servicios <span
+                            class="text-gray-400 font-normal">(opcional)</span></label>
+                    <input type="number" step="1" min="1" inputmode="numeric" x-model="productModal.form.sort_order"
+                        placeholder="Ej: 1"
                         class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500">
                     <p class="text-xs text-gray-500 mt-1">1 aparece primero. Sin número se ordena por precio.</p>
                 </div>
@@ -697,35 +797,43 @@
                 <div class="grid grid-cols-2 gap-4" x-show="!productModal.form.is_service">
                     <div x-show="!productModal.form.id">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Stock inicial</label>
-                        <input type="text" inputmode="decimal" autocomplete="off" x-model="productModal.form.initial_stock" @input="productModal.form.initial_stock = $event.target.value = cleanDec($event.target.value)"
+                        <input type="text" inputmode="decimal" autocomplete="off"
+                            x-model="productModal.form.initial_stock"
+                            @input="productModal.form.initial_stock = $event.target.value = cleanDec($event.target.value)"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500">
                         <p class="text-xs text-gray-500 mt-1">Kilos que tienes hoy.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Avisar cuando queden</label>
-                        <input type="text" inputmode="decimal" autocomplete="off" x-model="productModal.form.min_stock" @input="productModal.form.min_stock = $event.target.value = cleanDec($event.target.value)"
+                        <input type="text" inputmode="decimal" autocomplete="off" x-model="productModal.form.min_stock"
+                            @input="productModal.form.min_stock = $event.target.value = cleanDec($event.target.value)"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500">
                         <p class="text-xs text-gray-500 mt-1">Stock mínimo (0 = sin aviso).</p>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Descripción <span class="text-gray-400 font-normal">(opcional)</span></label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Descripción <span
+                            class="text-gray-400 font-normal">(opcional)</span></label>
                     <textarea x-model="productModal.form.description" rows="2" maxlength="250"
                         class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500"></textarea>
                 </div>
 
-                <label x-show="productModal.form.id" class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer">
-                    <input type="checkbox" x-model="productModal.form.is_active" class="mt-1 h-4 w-4 text-sky-600 rounded">
+                <label x-show="productModal.form.id"
+                    class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer">
+                    <input type="checkbox" x-model="productModal.form.is_active"
+                        class="mt-1 h-4 w-4 text-sky-600 rounded">
                     <span>
                         <span class="block text-sm font-medium text-gray-800">Producto activo</span>
-                        <span class="block text-xs text-gray-500">Si lo desactivas, deja de aparecer en el punto de venta. No se borra su historial.</span>
+                        <span class="block text-xs text-gray-500">Si lo desactivas, deja de aparecer en el punto de
+                            venta. No se borra su historial.</span>
                     </span>
                 </label>
             </div>
 
             <div class="px-6 py-4 border-t bg-gray-50 sm:rounded-b-2xl flex justify-end gap-3">
-                <button type="button" @click="closeProductModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
+                <button type="button" @click="closeProductModal()"
+                    class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
                 <button type="submit" :disabled="processing"
                     class="px-6 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 disabled:opacity-50 flex items-center gap-2 font-medium">
                     <i class="fas fa-circle-notch fa-spin" x-show="processing"></i>
@@ -740,10 +848,12 @@
     <div x-show="mv.open" x-cloak
         class="vv-fit fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4"
         @click.self="closeMovement()">
-        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col" @click.stop>
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col"
+            @click.stop>
             <div class="px-4 sm:px-6 py-3 sm:py-4 border-b flex justify-between items-center flex-shrink-0">
                 <h3 class="text-lg font-bold text-gray-800">Mover stock</h3>
-                <button type="button" @click="closeMovement()" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                <button type="button" @click="closeMovement()" aria-label="Cerrar"
+                    class="text-gray-400 hover:text-gray-600 p-2">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -751,12 +861,15 @@
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto min-h-0 flex-1">
                 <div class="bg-gray-50 rounded-xl p-3 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="font-semibold text-gray-900 truncate" x-text="mv.product ? mv.product.product_name : ''"></p>
-                        <p class="text-xs text-gray-500 font-mono" x-text="mv.product && mv.product.barcode ? mv.product.barcode : 'Sin código de barras'"></p>
+                        <p class="font-semibold text-gray-900 truncate"
+                            x-text="mv.product ? mv.product.product_name : ''"></p>
+                        <p class="text-xs text-gray-500 font-mono"
+                            x-text="mv.product && mv.product.barcode ? mv.product.barcode : 'Sin código de barras'"></p>
                     </div>
                     <div class="text-right flex-shrink-0">
                         <p class="text-xs text-gray-500">Stock actual</p>
-                        <p class="text-2xl font-bold text-gray-900 tabular-nums" x-text="fmtQty(mv.product ? mv.product.stock : 0) + ' kg'"></p>
+                        <p class="text-2xl font-bold text-gray-900 tabular-nums"
+                            x-text="fmtQty(mv.product ? mv.product.stock : 0) + ' kg'"></p>
                     </div>
                 </div>
 
@@ -769,7 +882,8 @@
                         class="py-2 rounded-lg text-sm font-semibold"><i class="fas fa-minus mr-1"></i>Salida</button>
                     <button type="button" x-show="canManage" @click="setMvType('ajuste')"
                         :class="mv.type === 'ajuste' ? 'bg-white text-violet-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
-                        class="py-2 rounded-lg text-sm font-semibold"><i class="fas fa-clipboard-check mr-1"></i>Conteo</button>
+                        class="py-2 rounded-lg text-sm font-semibold"><i
+                            class="fas fa-clipboard-check mr-1"></i>Conteo</button>
                 </div>
 
                 <div>
@@ -778,7 +892,8 @@
                     <div class="flex items-stretch gap-2">
                         <button type="button" @click="stepQty(-0.5)" aria-label="Restar"
                             class="w-12 rounded-lg border border-gray-300 text-xl text-gray-700 hover:bg-gray-50">−</button>
-                        <input x-ref="mvQty" type="text" inputmode="decimal" autocomplete="off" x-model="mv.qty" @input="mv.qty = $event.target.value = cleanDec($event.target.value)"
+                        <input x-ref="mvQty" type="text" inputmode="decimal" autocomplete="off" x-model="mv.qty"
+                            @input="mv.qty = $event.target.value = cleanDec($event.target.value)"
                             @keydown.enter.prevent="submitMovement()"
                             class="flex-1 min-w-0 text-center text-2xl font-bold py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 tabular-nums">
                         <button type="button" @click="stepQty(0.5)" aria-label="Sumar"
@@ -797,8 +912,10 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nota <span class="text-gray-400 font-normal">(opcional)</span></label>
-                        <input type="text" x-model="mv.notes" maxlength="120" autocomplete="off" placeholder="Ej: factura 0123"
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nota <span
+                                class="text-gray-400 font-normal">(opcional)</span></label>
+                        <input type="text" x-model="mv.notes" maxlength="120" autocomplete="off"
+                            placeholder="Ej: factura 0123"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500">
                     </div>
                 </div>
@@ -812,14 +929,17 @@
                 </div>
             </div>
 
-            <div class="px-4 sm:px-6 py-3 sm:py-4 border-t bg-gray-50 sm:rounded-b-2xl flex justify-end gap-3 flex-shrink-0">
-                <button type="button" @click="closeMovement()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
+            <div
+                class="px-4 sm:px-6 py-3 sm:py-4 border-t bg-gray-50 sm:rounded-b-2xl flex justify-end gap-3 flex-shrink-0">
+                <button type="button" @click="closeMovement()"
+                    class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
                 <button type="button" @click="submitMovement()" :disabled="processing || !!mvError"
                     class="px-6 py-2 text-white rounded-lg disabled:opacity-50 flex items-center gap-2 font-medium"
                     :class="mv.type === 'salida' ? 'bg-rose-500 hover:bg-rose-600' : (mv.type === 'ajuste' ? 'bg-violet-500 hover:bg-violet-600' : 'bg-emerald-500 hover:bg-emerald-600')">
                     <i class="fas fa-circle-notch fa-spin" x-show="processing"></i>
                     <i class="fas fa-check" x-show="!processing"></i>
-                    <span x-text="processing ? 'Guardando...' : (mv.type === 'entrada' ? 'Agregar stock' : (mv.type === 'salida' ? 'Descontar stock' : 'Ajustar stock'))"></span>
+                    <span
+                        x-text="processing ? 'Guardando...' : (mv.type === 'entrada' ? 'Agregar stock' : (mv.type === 'salida' ? 'Descontar stock' : 'Ajustar stock'))"></span>
                 </button>
             </div>
         </div>
@@ -829,35 +949,45 @@
     <div x-show="history.open" x-cloak
         class="vv-fit fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4"
         @click.self="history.open = false">
-        <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col" @click.stop>
+        <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col"
+            @click.stop>
             <div class="px-6 py-4 border-b flex justify-between items-center">
                 <div class="min-w-0">
                     <h3 class="text-lg font-bold text-gray-800">Historial</h3>
-                    <p class="text-sm text-gray-500 truncate" x-text="history.product ? history.product.product_name : ''"></p>
+                    <p class="text-sm text-gray-500 truncate"
+                        x-text="history.product ? history.product.product_name : ''"></p>
                 </div>
-                <button type="button" @click="history.open = false" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                <button type="button" @click="history.open = false" aria-label="Cerrar"
+                    class="text-gray-400 hover:text-gray-600 p-2">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
             <div class="overflow-y-auto">
-                <div x-show="history.loading" class="text-center py-10"><i class="fas fa-circle-notch fa-spin text-2xl text-sky-500"></i></div>
-                <p x-show="!history.loading && history.rows.length === 0" class="text-center py-10 text-gray-500">Este producto todavía no tiene movimientos.</p>
+                <div x-show="history.loading" class="text-center py-10"><i
+                        class="fas fa-circle-notch fa-spin text-2xl text-sky-500"></i></div>
+                <p x-show="!history.loading && history.rows.length === 0" class="text-center py-10 text-gray-500">Este
+                    producto todavía no tiene movimientos.</p>
                 <ul class="divide-y divide-gray-100">
                     <template x-for="m in history.rows" :key="m.id">
                         <li class="px-6 py-3 flex items-center justify-between gap-4">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold" :class="typeClass(m.movement_type)" x-text="typeLabel(m.movement_type)"></span>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
+                                        :class="typeClass(m.movement_type)" x-text="typeLabel(m.movement_type)"></span>
                                     <span class="text-sm text-gray-700 truncate" x-text="m.reason || ''"></span>
                                 </div>
                                 <p class="text-xs text-gray-400 mt-1">
-                                    <span x-text="fmtDateTime(m.created_at)"></span> · <span x-text="m.user_name"></span>
+                                    <span x-text="fmtDateTime(m.created_at)"></span> · <span
+                                        x-text="m.user_name"></span>
                                     <span x-show="m.notes" x-text="' · ' + m.notes"></span>
                                 </p>
                             </div>
                             <div class="text-right flex-shrink-0">
-                                <p class="font-bold tabular-nums" :class="m.quantity > 0 ? 'text-emerald-600' : 'text-rose-600'" x-text="(m.quantity > 0 ? '+' : '') + fmtQty(m.quantity)"></p>
-                                <p class="text-xs text-gray-400 tabular-nums" x-text="fmtQty(m.stock_before) + ' → ' + fmtQty(m.stock_after)"></p>
+                                <p class="font-bold tabular-nums"
+                                    :class="m.quantity > 0 ? 'text-emerald-600' : 'text-rose-600'"
+                                    x-text="(m.quantity > 0 ? '+' : '') + fmtQty(m.quantity)"></p>
+                                <p class="text-xs text-gray-400 tabular-nums"
+                                    x-text="fmtQty(m.stock_before) + ' → ' + fmtQty(m.stock_after)"></p>
                             </div>
                         </li>
                     </template>
@@ -871,13 +1001,15 @@
         class="vv-fit fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4"
         @click.self="closeCatalog()" @resize.window.debounce.150ms="fitCatalogPreview()"
         @keydown.escape.window="catalog.open && closeCatalog()">
-        <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col" @click.stop>
+        <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col"
+            @click.stop>
             <div class="px-5 py-4 border-b flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-bold text-gray-800">Catálogo de precios</h3>
                     <p class="text-xs text-gray-500">Se arma con los productos y precios actuales del inventario.</p>
                 </div>
-                <button type="button" @click="closeCatalog()" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                <button type="button" @click="closeCatalog()" aria-label="Cerrar"
+                    class="text-gray-400 hover:text-gray-600 p-2">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -886,8 +1018,12 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de catálogo</label>
                     <div class="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-xl text-sm font-semibold">
-                        <button type="button" @click="catalog.type = 'mayor'" :class="catalog.type === 'mayor' ? 'bg-white text-sky-700 shadow-sm' : 'text-gray-600'" class="py-2 rounded-lg">Al mayor</button>
-                        <button type="button" @click="catalog.type = 'detal'" :class="catalog.type === 'detal' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-600'" class="py-2 rounded-lg">Al detal</button>
+                        <button type="button" @click="catalog.type = 'mayor'"
+                            :class="catalog.type === 'mayor' ? 'bg-white text-sky-700 shadow-sm' : 'text-gray-600'"
+                            class="py-2 rounded-lg">Al mayor</button>
+                        <button type="button" @click="catalog.type = 'detal'"
+                            :class="catalog.type === 'detal' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-600'"
+                            class="py-2 rounded-lg">Al detal</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -914,41 +1050,68 @@
                 </div>
 
                 <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl cursor-pointer">
-                    <input type="checkbox" x-model="catalog.showBinance" class="w-5 h-5 rounded text-sky-600">
-                    <span class="text-sm text-gray-800">Mostrar la columna <strong x-text="catalog.settings.binanceHeader"></strong></span>
+                    <input type="checkbox" x-model="catalog.showBcv" class="w-5 h-5 rounded text-sky-600">
+                    <span class="text-sm text-gray-800">Mostrar la columna <strong
+                            x-text="catalog.settings.bcvHeader"></strong></span>
                 </label>
 
                 <details class="border rounded-xl">
                     <summary class="px-4 py-3 cursor-pointer text-sm font-semibold text-gray-700 select-none">
                         <i class="fas fa-pen-to-square text-gray-400 mr-2"></i>Datos del encabezado y textos
                     </summary>
-                    <div class="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3" @input.debounce.400ms="saveCatalogSettings()">
+                    <div class="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                        @input.debounce.400ms="saveCatalogSettings()">
                         <div><label class="block text-xs font-medium text-gray-600 mb-1">Nombre</label>
-                            <input type="text" x-model="catalog.settings.name" maxlength="40" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                            <input type="text" x-model="catalog.settings.name" maxlength="40"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
                         <div><label class="block text-xs font-medium text-gray-600 mb-1">Subtítulo</label>
-                            <input type="text" x-model="catalog.settings.subtitle" maxlength="40" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                            <input type="text" x-model="catalog.settings.subtitle" maxlength="40"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
                         <div><label class="block text-xs font-medium text-gray-600 mb-1">Ubicación</label>
-                            <input type="text" x-model="catalog.settings.location" maxlength="60" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                            <input type="text" x-model="catalog.settings.location" maxlength="60"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
                         <div><label class="block text-xs font-medium text-gray-600 mb-1">RIF</label>
-                            <input type="text" x-model="catalog.settings.rif" maxlength="20" placeholder="J-12345678-9" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                            <input type="text" x-model="catalog.settings.rif" maxlength="20" placeholder="J-12345678-9"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
                         <div><label class="block text-xs font-medium text-gray-600 mb-1">Teléfono / WhatsApp</label>
-                            <input type="text" x-model="catalog.settings.phone" maxlength="30" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
-                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Título de la columna de precio</label>
-                            <input type="text" x-model="catalog.settings.priceHeader" maxlength="24" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
-                        <div class="sm:col-span-2"><label class="block text-xs font-medium text-gray-600 mb-1">Mensaje del banner rojo</label>
-                            <input type="text" x-model="catalog.settings.banner" maxlength="80" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
-                        <div class="sm:col-span-2"><label class="block text-xs font-medium text-gray-600 mb-1">Nota al pie</label>
-                            <input type="text" x-model="catalog.settings.footer" maxlength="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></div>
+                            <input type="text" x-model="catalog.settings.phone" maxlength="30"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div><label class="block text-xs font-medium text-gray-600 mb-1">Título de la columna de
+                                precio</label>
+                            <input type="text" x-model="catalog.settings.priceHeader" maxlength="24"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-medium text-gray-600 mb-1">Mensaje
+                                del banner rojo</label>
+                            <input type="text" x-model="catalog.settings.banner" maxlength="80"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-medium text-gray-600 mb-1">Nota al
+                                pie</label>
+                            <input type="text" x-model="catalog.settings.footer" maxlength="100"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
                         <div class="sm:col-span-2 flex items-center gap-3">
-                            <template x-if="catalog.logo"><img :src="catalog.logo" alt="Logo" class="h-12 w-auto max-w-[110px] border rounded-lg p-1 bg-white"></template>
-                            <label class="px-3 py-2 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
-                                <i class="fas fa-upload text-gray-400 mr-1"></i><span x-text="catalog.logo ? 'Cambiar logo' : 'Subir logo'"></span>
+                            <template x-if="catalog.logo"><img :src="catalog.logo" alt="Logo"
+                                    class="h-12 w-auto max-w-[110px] border rounded-lg p-1 bg-white"></template>
+                            <label
+                                class="px-3 py-2 border rounded-lg text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
+                                <i class="fas fa-upload text-gray-400 mr-1"></i><span
+                                    x-text="catalog.logo ? 'Cambiar logo' : 'Subir logo'"></span>
                                 <input type="file" accept="image/*" class="hidden" @change="onCatalogLogo($event)">
                             </label>
-                            <button type="button" x-show="catalog.logo" @click="removeCatalogLogo()" class="text-sm text-rose-600 hover:underline">Quitar</button>
-                            <button type="button" x-show="!catalog.logo" @click="restoreCatalogLogo()" class="text-sm text-sky-600 hover:underline">Usar logo de la empresa</button>
+                            <button type="button" x-show="catalog.logo" @click="removeCatalogLogo()"
+                                class="text-sm text-rose-600 hover:underline">Quitar</button>
+                            <button type="button" x-show="!catalog.logo" @click="restoreCatalogLogo()"
+                                class="text-sm text-sky-600 hover:underline">Usar logo de la empresa</button>
                         </div>
-                        <p class="sm:col-span-2 text-xs text-gray-400">Estos datos se guardan en este dispositivo y no hay que volver a escribirlos.</p>
+                        <p class="sm:col-span-2 text-xs text-gray-400">Estos datos se guardan en este dispositivo y no
+                            hay que volver a escribirlos.</p>
                     </div>
                 </details>
 
@@ -961,18 +1124,23 @@
                 </div>
             </div>
 
-            <div class="px-4 sm:px-5 py-4 border-t bg-gray-50 sm:rounded-b-2xl grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+            <div
+                class="px-4 sm:px-5 py-4 border-t bg-gray-50 sm:rounded-b-2xl grid grid-cols-2 gap-2 sm:flex sm:justify-end">
                 <button type="button" @click="downloadCatalogPng()" :disabled="!catalogRows.length || !!catalog.busy"
                     class="px-4 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2">
-                    <i class="fas fa-image"></i><span x-text="catalog.busy === 'png' ? 'Generando...' : 'Imagen (PNG)'"></span>
+                    <i class="fas fa-image"></i><span
+                        x-text="catalog.busy === 'png' ? 'Generando...' : 'Imagen (PNG)'"></span>
                 </button>
                 <button type="button" @click="downloadCatalogPdf()" :disabled="!catalogRows.length || !!catalog.busy"
                     class="px-4 py-3 rounded-xl bg-rose-600 text-white font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2">
-                    <i class="fas fa-file-pdf"></i><span x-text="catalog.busy === 'pdf' ? 'Generando...' : 'PDF'"></span>
+                    <i class="fas fa-file-pdf"></i><span
+                        x-text="catalog.busy === 'pdf' ? 'Generando...' : 'PDF'"></span>
                 </button>
-                <button type="button" x-show="catalog.canShare" @click="shareCatalog()" :disabled="!catalogRows.length || !!catalog.busy"
+                <button type="button" x-show="catalog.canShare" @click="shareCatalog()"
+                    :disabled="!catalogRows.length || !!catalog.busy"
                     class="col-span-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2">
-                    <i class="fas fa-share-nodes"></i><span x-text="catalog.busy === 'share' ? 'Preparando...' : 'Compartir (WhatsApp)'"></span>
+                    <i class="fas fa-share-nodes"></i><span
+                        x-text="catalog.busy === 'share' ? 'Preparando...' : 'Compartir (WhatsApp)'"></span>
                 </button>
             </div>
         </div>
@@ -982,20 +1150,25 @@
     <div x-show="catModal.open" x-cloak
         class="vv-fit fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-[60] sm:p-4"
         @click.self="catModal.open = false">
-        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col" @click.stop>
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col"
+            @click.stop>
             <div class="px-6 py-4 border-b flex justify-between items-center">
                 <h3 class="text-lg font-bold text-gray-800">Categorías</h3>
-                <button type="button" @click="catModal.open = false" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                <button type="button" @click="catModal.open = false" aria-label="Cerrar"
+                    class="text-gray-400 hover:text-gray-600 p-2">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
             <div class="p-6 space-y-4 overflow-y-auto">
                 <form @submit.prevent="addCategory()" class="flex gap-2">
-                    <input type="text" x-model="catModal.newName" maxlength="60" autocomplete="off" placeholder="Nueva categoría (ej: Baterías)"
+                    <input type="text" x-model="catModal.newName" maxlength="60" autocomplete="off"
+                        placeholder="Nueva categoría (ej: Baterías)"
                         class="flex-1 min-w-0 px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500">
-                    <button type="submit" class="px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-medium">Agregar</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-medium">Agregar</button>
                 </form>
-                <p x-show="categories.length === 0" class="text-sm text-gray-500 text-center py-4">Todavía no hay categorías.</p>
+                <p x-show="categories.length === 0" class="text-sm text-gray-500 text-center py-4">Todavía no hay
+                    categorías.</p>
                 <ul class="divide-y divide-gray-100 border rounded-lg" x-show="categories.length > 0">
                     <template x-for="c in categories" :key="c.id">
                         <li class="px-3 py-2.5 flex items-center gap-2">
@@ -1003,16 +1176,22 @@
                                 <form @submit.prevent="saveCategoryName(c)" class="flex-1 flex gap-2">
                                     <input type="text" x-model="catModal.editName" maxlength="60" autocomplete="off"
                                         class="flex-1 min-w-0 px-2 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500">
-                                    <button type="submit" class="px-3 py-1.5 bg-sky-500 text-white rounded-lg text-sm">Guardar</button>
-                                    <button type="button" @click="catModal.editingId = null" class="px-2 text-gray-500 text-sm">Cancelar</button>
+                                    <button type="submit"
+                                        class="px-3 py-1.5 bg-sky-500 text-white rounded-lg text-sm">Guardar</button>
+                                    <button type="button" @click="catModal.editingId = null"
+                                        class="px-2 text-gray-500 text-sm">Cancelar</button>
                                 </form>
                             </template>
                             <template x-if="catModal.editingId !== c.id">
                                 <div class="flex-1 flex items-center justify-between gap-2 min-w-0">
-                                    <span class="truncate" :class="c.is_active ? 'text-gray-800' : 'text-gray-400 line-through'" x-text="c.name"></span>
+                                    <span class="truncate"
+                                        :class="c.is_active ? 'text-gray-800' : 'text-gray-400 line-through'"
+                                        x-text="c.name"></span>
                                     <div class="flex items-center gap-1 flex-shrink-0">
-                                        <button type="button" @click="startEditCategory(c)" class="px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded">Renombrar</button>
-                                        <button type="button" @click="toggleCategory(c)" class="px-2 py-1 text-xs rounded"
+                                        <button type="button" @click="startEditCategory(c)"
+                                            class="px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded">Renombrar</button>
+                                        <button type="button" @click="toggleCategory(c)"
+                                            class="px-2 py-1 text-xs rounded"
                                             :class="c.is_active ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'"
                                             x-text="c.is_active ? 'Ocultar' : 'Mostrar'"></button>
                                     </div>
@@ -1021,7 +1200,8 @@
                         </li>
                     </template>
                 </ul>
-                <p class="text-xs text-gray-500">Ocultar una categoría la quita de los filtros y del formulario; los productos conservan su categoría.</p>
+                <p class="text-xs text-gray-500">Ocultar una categoría la quita de los filtros y del formulario; los
+                    productos conservan su categoría.</p>
             </div>
         </div>
     </div>
@@ -1031,22 +1211,28 @@
         class="vv-fit fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
         @click.self="unknownModal.open = false">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center" @click.stop>
-            <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
+            <div
+                class="w-14 h-14 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
                 <i class="fas fa-barcode text-2xl"></i>
             </div>
             <h3 class="text-lg font-bold text-gray-800">Código no registrado</h3>
             <p class="mt-1 font-mono text-sm bg-gray-100 rounded px-2 py-1 inline-block" x-text="unknownModal.code"></p>
-            <p class="text-sm text-gray-500 mt-3" x-show="canManage">Ningún producto tiene este código. ¿Qué quieres hacer?</p>
-            <p class="text-sm text-gray-500 mt-3" x-show="!canManage">Ningún producto tiene este código. Pide a un administrador que lo registre.</p>
+            <p class="text-sm text-gray-500 mt-3" x-show="canManage">Ningún producto tiene este código. ¿Qué quieres
+                hacer?</p>
+            <p class="text-sm text-gray-500 mt-3" x-show="!canManage">Ningún producto tiene este código. Pide a un
+                administrador que lo registre.</p>
             <div class="mt-5 space-y-2" x-show="canManage">
-                <button @click="createFromUnknown()" class="w-full py-2.5 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-medium">
+                <button @click="createFromUnknown()"
+                    class="w-full py-2.5 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-medium">
                     <i class="fas fa-plus mr-2"></i>Crear producto nuevo
                 </button>
-                <button @click="openAssignModal()" class="w-full py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium">
+                <button @click="openAssignModal()"
+                    class="w-full py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium">
                     <i class="fas fa-link mr-2"></i>Asignar a un producto existente
                 </button>
             </div>
-            <button @click="unknownModal.open = false" class="mt-3 text-sm text-gray-500 hover:text-gray-700">Cerrar</button>
+            <button @click="unknownModal.open = false"
+                class="mt-3 text-sm text-gray-500 hover:text-gray-700">Cerrar</button>
         </div>
     </div>
 
@@ -1054,34 +1240,42 @@
     <div x-show="assignModal.open" x-cloak
         class="vv-fit fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4"
         @click.self="assignModal.open = false">
-        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col" @click.stop>
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col"
+            @click.stop>
             <div class="px-6 py-4 border-b flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-bold text-gray-800">Asignar código</h3>
-                    <p class="text-sm text-gray-500">Código: <span class="font-mono" x-text="assignModal.code"></span></p>
+                    <p class="text-sm text-gray-500">Código: <span class="font-mono" x-text="assignModal.code"></span>
+                    </p>
                 </div>
-                <button type="button" @click="assignModal.open = false" aria-label="Cerrar" class="text-gray-400 hover:text-gray-600 p-2">
+                <button type="button" @click="assignModal.open = false" aria-label="Cerrar"
+                    class="text-gray-400 hover:text-gray-600 p-2">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
             <div class="p-4 border-b">
-                <input x-ref="assignSearch" type="text" x-model="assignModal.search" autocomplete="off" placeholder="Buscar el producto por nombre..."
+                <input x-ref="assignSearch" type="text" x-model="assignModal.search" autocomplete="off"
+                    placeholder="Buscar el producto por nombre..."
                     class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500">
             </div>
             <ul class="overflow-y-auto divide-y divide-gray-100">
                 <template x-for="p in assignCandidates" :key="p.product_id">
                     <li>
-                        <button type="button" @click="confirmAssign(p)" class="w-full text-left px-6 py-3 hover:bg-gray-50 flex items-center justify-between gap-3">
+                        <button type="button" @click="confirmAssign(p)"
+                            class="w-full text-left px-6 py-3 hover:bg-gray-50 flex items-center justify-between gap-3">
                             <span class="min-w-0">
                                 <span class="block font-medium text-gray-900 truncate" x-text="p.product_name"></span>
-                                <span class="block text-xs text-gray-500" x-text="p.category_name || 'Sin categoría'"></span>
+                                <span class="block text-xs text-gray-500"
+                                    x-text="p.category_name || 'Sin categoría'"></span>
                             </span>
-                            <span class="text-xs flex-shrink-0" :class="p.barcode ? 'text-amber-600' : 'text-emerald-600'"
+                            <span class="text-xs flex-shrink-0"
+                                :class="p.barcode ? 'text-amber-600' : 'text-emerald-600'"
                                 x-text="p.barcode ? 'Ya tiene código' : 'Sin código'"></span>
                         </button>
                     </li>
                 </template>
-                <li x-show="assignCandidates.length === 0" class="px-6 py-8 text-center text-sm text-gray-500">No hay productos que coincidan.</li>
+                <li x-show="assignCandidates.length === 0" class="px-6 py-8 text-center text-sm text-gray-500">No hay
+                    productos que coincidan.</li>
             </ul>
         </div>
     </div>
@@ -1177,11 +1371,11 @@
         // ===== CATÁLOGO: INICIO =====
         const CATALOG_DEFAULTS = {
             name: 'D\' La Mar Caribe', subtitle: 'Lo Mejor en Pescaderia', location: 'Pampatar, Isla Margarita', rif: 'J-50253613-2', phone: '0424-897.69.18',
-            banner: 'Precios en divisas, pagos a tasa BINANCE',
-            priceHeader: 'PRECIO EN $ / KG', binanceHeader: 'BINANCE', binanceCell: 'CONSULTAR',
+            banner: 'Precios en divisas, pagos a tasa BCV',
+            priceHeader: 'PRECIO EN $ / KG', bcvHeader: 'BCV', bcvCell: 'CONSULTAR',
             footer: 'Precios sujetos a cambio sin previo aviso.'
         };
-        const CATALOG_COLORS = { product: '#5b3fa3', price: '#15803d', binance: '#1f2937', banner: '#dc2626', title: '#0f3d6e', zebra: '#f8fafc', line: '#e5e7eb' };
+        const CATALOG_COLORS = { product: '#5b3fa3', price: '#15803d', bcv: '#1f2937', banner: '#dc2626', title: '#0f3d6e', zebra: '#f8fafc', line: '#e5e7eb' };
         const CATALOG_STORAGE = 'inventario_catalogo_v1';
         const CATALOG_LOGO_STORAGE = 'inventario_catalogo_logo_v1';
         const CATALOG_DEFAULT_LOGO = 'https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logomar.png';
@@ -1240,7 +1434,7 @@
 
         // Hoja del catálogo (480 px de ancho, pensada para verse bien en el celular). Solo estilos en línea.
         function buildCatalogHtml(rows, s, opts, logo) {
-            const C = CATALOG_COLORS, e = escapeHtml, bin = !!opts.showBinance;
+            const C = CATALOG_COLORS, e = escapeHtml, bin = !!opts.showBcv;
             const info = [s.location, s.rif ? 'RIF: ' + s.rif : '', s.phone ? 'Tel: ' + s.phone : ''].filter(Boolean);
             const th = (bg, txt, w, left) => `<th style="width:${w};background:${bg};color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:10px ${left ? '6px 10px 12px' : '6px'};text-align:${left ? 'left' : 'center'};">${e(txt)}</th>`;
             const typeLabel = opts.type === 'detal' ? 'CATÁLOGO AL DETAL' : 'CATÁLOGO AL MAYOR';
@@ -1251,7 +1445,7 @@
                 const price = r.soldOut
                     ? `<span style="display:inline-block;background:#fee2e2;color:#b91c1c;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:999px;">AGOTADO</span>`
                     : `<span style="font-size:15px;font-weight:800;color:${C.price};">$${fmtMoney(r.price)}</span>`;
-                const binCell = r.soldOut ? `<span style="color:#cbd5e1;font-weight:700;">—</span>` : `<span style="font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#374151;">${e(s.binanceCell)}</span>`;
+                const binCell = r.soldOut ? `<span style="color:#cbd5e1;font-weight:700;">—</span>` : `<span style="font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#374151;">${e(s.bcvCell)}</span>`;
                 return `<tr style="background:${bg};">
                     <td style="${tdBase}padding-left:12px;font-size:13px;font-weight:700;text-transform:uppercase;line-height:1.25;color:${r.soldOut ? '#6b7280' : '#111827'};">${e(r.name)}</td>
                     <td style="${tdBase}text-align:center;">${price}</td>
@@ -1276,7 +1470,7 @@
                     <thead><tr>
                         ${th(C.product, 'PRODUCTO', bin ? '46%' : '62%', true)}
                         ${th(C.price, s.priceHeader, bin ? '29%' : '38%')}
-                        ${bin ? th(C.binance, s.binanceHeader, '25%') : ''}
+                        ${bin ? th(C.bcv, s.bcvHeader, '25%') : ''}
                     </tr></thead>
                     <tbody>${body}</tbody>
                 </table>
@@ -1321,7 +1515,7 @@
             await loadScriptOnce(CATALOG_CDN.jspdf, () => !!(window.jspdf && window.jspdf.jsPDF));
             await loadScriptOnce(CATALOG_CDN.autotable, () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable));
             const { jsPDF } = window.jspdf;
-            const C = CATALOG_COLORS, bin = !!opts.showBinance;
+            const C = CATALOG_COLORS, bin = !!opts.showBcv;
             const doc = new jsPDF({ unit: 'mm', format: 'a4' });
             doc.setProperties({ title: pdfSafe(`Catálogo ${s.name}`), author: pdfSafe(s.name) });
             const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 14;
@@ -1358,9 +1552,9 @@
             doc.text(opts.type === 'detal' ? 'CATALOGO AL DETAL' : 'CATALOGO AL MAYOR', PW / 2, y + 4.7, { align: 'center', charSpace: 1 });
             y += 7;
 
-            const head = [['PRODUCTO', pdfSafe(s.priceHeader), ...(bin ? [pdfSafe(s.binanceHeader)] : [])]];
+            const head = [['PRODUCTO', pdfSafe(s.priceHeader), ...(bin ? [pdfSafe(s.bcvHeader)] : [])]];
             const body = rows.length
-                ? rows.map(r => [pdfSafe(r.name).toUpperCase(), r.soldOut ? 'AGOTADO' : '$' + fmtMoney(r.price), ...(bin ? [r.soldOut ? '-' : pdfSafe(s.binanceCell)] : [])])
+                ? rows.map(r => [pdfSafe(r.name).toUpperCase(), r.soldOut ? 'AGOTADO' : '$' + fmtMoney(r.price), ...(bin ? [r.soldOut ? '-' : pdfSafe(s.bcvCell)] : [])])
                 : [['No hay productos para mostrar', '', ...(bin ? [''] : [])]];
 
             doc.autoTable({
@@ -1376,7 +1570,7 @@
                 didParseCell: d => {
                     const col = d.column.index;
                     if (d.section === 'head') {
-                        d.cell.styles.fillColor = col === 0 ? C.product : (col === 1 ? C.price : C.binance);
+                        d.cell.styles.fillColor = col === 0 ? C.product : (col === 1 ? C.price : C.bcv);
                         if (col === 0) d.cell.styles.halign = 'left';
                     } else if (d.section === 'body' && rows[d.row.index]) {
                         const r = rows[d.row.index];
@@ -1478,7 +1672,7 @@
                 assignModal: { open: false, code: '', search: '' },
                 catalog: {
                     open: false, settings: catalogLoadSettings(), logo: catalogLoadLogo(),
-                    showSoldOut: true, order: 'name', showBinance: true, type: 'mayor',
+                    showSoldOut: true, order: 'name', showBcv: true, type: 'mayor',
                     busy: '', scale: 1, canShare: !!(navigator.share && navigator.canShare)
                 },
 
@@ -2231,7 +2425,7 @@
                     return parts.join(' · ') + '. Los servicios no se incluyen.';
                 },
                 get catalogHtml() {
-                    return buildCatalogHtml(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance, type: this.catalog.type }, this.catalog.logo);
+                    return buildCatalogHtml(this.catalogRows, this.catalog.settings, { showBcv: this.catalog.showBcv, type: this.catalog.type }, this.catalog.logo);
                 },
                 openCatalog() {
                     if (!this.canManage) return;
@@ -2294,7 +2488,7 @@
                     if (this.catalog.busy || !this.catalogRows.length) return;
                     this.catalog.busy = 'pdf';
                     try {
-                        const doc = await catalogBuildPdf(this.catalogRows, this.catalog.settings, { showBinance: this.catalog.showBinance, type: this.catalog.type }, this.catalog.logo);
+                        const doc = await catalogBuildPdf(this.catalogRows, this.catalog.settings, { showBcv: this.catalog.showBcv, type: this.catalog.type }, this.catalog.logo);
                         catalogDownload(doc.output('blob'), this.catalogFileName('pdf'));
                         showToast('PDF del catálogo listo', 'success');
                     } catch (e) { this.handleError(e, 'No se pudo generar el PDF'); }
