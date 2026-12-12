@@ -386,8 +386,15 @@
         select {
             text-transform: uppercase !important;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
 
@@ -395,55 +402,54 @@
     <!-- Sidebar (Desktop) -->
     <aside class="hidden lg:block fixed left-0 top-0 h-full w-64 gradient-bg text-white z-40">
         <div class="p-6">
-                <div class="flex items-center space-x-3 mb-3">
-                    <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logomar.png"
-					 alt="D' La Mar Caribe"
-					 class="mx-auto mb-4 h-20 w-auto">
-                    <div>
-                        <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
-                        <p class="text-xs text-blue-200">Sistema de Gestión</p>
-                    </div>
+            <div class="flex items-center space-x-3 mb-3">
+                <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logomar.png"
+                    alt="D' La Mar Caribe" class="mx-auto mb-4 h-20 w-auto">
+                <div>
+                    <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
+                    <p class="text-xs text-blue-200">Sistema de Gestión</p>
                 </div>
-                <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
-                    <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
-                    <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
-                </div>
-            </div> 
+            </div>
+            <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
+                <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
+                <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
+            </div>
+        </div>
 
-            <nav class="space-y-2">
-                <a href="index.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-home w-5"></i><span>Dashboard</span>
-                </a>
-                <a href="ventas.html" class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg">
-                    <i class="fas fa-shopping-cart w-5"></i><span class="font-medium">Ventas</span>
-                </a>
-                <a href="cuentas-cobrar.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span>
-                </a>
-                <a href="clientes.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-users w-5"></i><span>Clientes</span>
-                </a>
-                <a href="inventario.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-boxes w-5"></i><span>Inventario</span>
-                </a>
-                <!-- Usuarios: solo visible para admin (mismo patrón que index.html) -->
-                <a href="usuarios.html" x-show="userRole === 'admin'"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-user-cog w-5"></i><span>Usuarios</span>
-                </a>
-                <a href="reportes.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-chart-line w-5"></i><span>Reportes</span>
-                </a>
-                <a href="resumen-diario.html"
-                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
-                    <i class="fas fa-file-alt w-5"></i><span>Resumen Diario</span>
-                </a>
-            </nav>
+        <nav class="space-y-2">
+            <a href="index.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-home w-5"></i><span>Dashboard</span>
+            </a>
+            <a href="ventas.html" class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg">
+                <i class="fas fa-shopping-cart w-5"></i><span class="font-medium">Ventas</span>
+            </a>
+            <a href="cuentas-cobrar.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span>
+            </a>
+            <a href="clientes.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-users w-5"></i><span>Clientes</span>
+            </a>
+            <a href="inventario.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-boxes w-5"></i><span>Inventario</span>
+            </a>
+            <!-- Usuarios: solo visible para admin (mismo patrón que index.html) -->
+            <a href="usuarios.html" x-show="userRole === 'admin'"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-user-cog w-5"></i><span>Usuarios</span>
+            </a>
+            <a href="reportes.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-chart-line w-5"></i><span>Reportes</span>
+            </a>
+            <a href="resumen-diario.html"
+                class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                <i class="fas fa-file-alt w-5"></i><span>Resumen Diario</span>
+            </a>
+        </nav>
         </div>
         <div class="absolute bottom-0 left-0 right-0 p-4 bg-black bg-opacity-20">
             <div class="flex items-center space-x-3">
@@ -480,9 +486,12 @@
                             <i class="fas fa-landmark mr-1"></i>BCV
                         </button>
                     </div>
-                    <button @click="openNotesModal()" class="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 flex items-center">
+                    <button @click="openNotesModal()"
+                        class="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 flex items-center">
                         <i class="fas fa-truck mr-2"></i>Notas de Entrega
-                        <span x-show="pendingNotesCount > 0" x-cloak class="ml-2 bg-white text-indigo-600 text-xs font-bold px-2 py-0.5 rounded-full" x-text="pendingNotesCount"></span>
+                        <span x-show="pendingNotesCount > 0" x-cloak
+                            class="ml-2 bg-white text-indigo-600 text-xs font-bold px-2 py-0.5 rounded-full"
+                            x-text="pendingNotesCount"></span>
                     </button>
                     <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
                         <i class="fas fa-sign-out-alt mr-2"></i>Salir
@@ -522,9 +531,12 @@
                             <i class="fas fa-landmark"></i>
                         </button>
                     </div>
-                    <button @click="openNotesModal()" class="touch-btn text-indigo-600 hover:text-indigo-800 p-1 relative" title="Notas de entrega">
+                    <button @click="openNotesModal()"
+                        class="touch-btn text-indigo-600 hover:text-indigo-800 p-1 relative" title="Notas de entrega">
                         <i class="fas fa-truck text-lg"></i>
-                        <span x-show="pendingNotesCount > 0" x-cloak class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center" x-text="pendingNotesCount"></span>
+                        <span x-show="pendingNotesCount > 0" x-cloak
+                            class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center"
+                            x-text="pendingNotesCount"></span>
                     </button>
                     <button @click="compactMode = !compactMode" class="touch-btn text-gray-600 hover:text-gray-800 p-1"
                         title="Vista compacta">
@@ -540,7 +552,8 @@
                 <div class="lg:hidden px-3 py-2 bg-white border-b sticky top-[57px] z-10 mb-3">
                     <div class="relative">
                         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" x-model="productSearch" @keydown.enter.prevent="handleSearchEnter()" autocomplete="off" placeholder="Buscar producto o escanear código..."
+                        <input type="text" x-model="productSearch" @keydown.enter.prevent="handleSearchEnter()"
+                            autocomplete="off" placeholder="Buscar producto o escanear código..."
                             class="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
                     </div>
                 </div>
@@ -548,14 +561,16 @@
                 <div class="hidden lg:block mb-6">
                     <div class="relative">
                         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" x-model="productSearch" @keydown.enter.prevent="handleSearchEnter()" autocomplete="off" placeholder="Buscar producto o escanear código..."
+                        <input type="text" x-model="productSearch" @keydown.enter.prevent="handleSearchEnter()"
+                            autocomplete="off" placeholder="Buscar producto o escanear código..."
                             class="w-full pl-10 pr-4 py-3 text-sm border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
                     </div>
                 </div>
                 <!-- Servicios (zona fija, siempre arriba) -->
                 <div x-show="fixedProducts.length > 0" class="mb-6">
                     <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-sm font-semibold text-gray-700"><i class="fas fa-bolt text-emerald-500 mr-1"></i>Servicios</h2>
+                        <h2 class="text-sm font-semibold text-gray-700"><i
+                                class="fas fa-bolt text-emerald-500 mr-1"></i>Servicios</h2>
                         <span class="text-xs text-gray-500" x-text="fixedProducts.length + ' servicios'"></span>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
@@ -563,7 +578,8 @@
                             <button type="button" @click="addProduct(product)"
                                 class="product-card rounded-xl text-white px-2 py-3 lg:px-3 lg:py-4 bg-gradient-to-br from-emerald-500 to-teal-600 flex flex-col items-center justify-center text-center min-h-[84px]">
                                 <p class="font-bold text-sm leading-tight" x-text="product.name"></p>
-                                <p class="text-base lg:text-lg font-extrabold mt-1" x-text="'$' + Number(modePrice(product)).toFixed(2)"></p>
+                                <p class="text-base lg:text-lg font-extrabold mt-1"
+                                    x-text="'$' + Number(modePrice(product)).toFixed(2)"></p>
                             </button>
                         </template>
                     </div>
@@ -571,10 +587,12 @@
                 <!-- Productos -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-sm font-semibold text-gray-700" x-text="fixedProducts.length > 0 ? 'Productos' : 'Productos Disponibles'"></h2>
+                        <h2 class="text-sm font-semibold text-gray-700"
+                            x-text="fixedProducts.length > 0 ? 'Productos' : 'Productos Disponibles'"></h2>
                         <span class="text-xs text-gray-500" x-text="regularProducts.length + ' productos'"></span>
                     </div>
-                    <div x-show="categoryChips.length > 1" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 lg:flex-wrap lg:overflow-visible">
+                    <div x-show="categoryChips.length > 1"
+                        class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 lg:flex-wrap lg:overflow-visible">
                         <button type="button" @click="categoryFilter = 'all'"
                             :class="activeCategoryFilter === 'all' ? 'bg-cyan-500 text-white border-cyan-500' : 'bg-white text-gray-700 border-gray-300'"
                             class="px-3 py-1 rounded-full text-xs border whitespace-nowrap">Todos</button>
@@ -582,7 +600,8 @@
                             <button type="button" @click="categoryFilter = chip.key"
                                 :class="activeCategoryFilter === chip.key ? 'bg-cyan-500 text-white border-cyan-500' : 'bg-white text-gray-700 border-gray-300'"
                                 class="px-3 py-1 rounded-full text-xs border whitespace-nowrap">
-                                <span x-text="chip.name"></span> <span class="opacity-70" x-text="'(' + chip.count + ')'"></span>
+                                <span x-text="chip.name"></span> <span class="opacity-70"
+                                    x-text="'(' + chip.count + ')'"></span>
                             </button>
                         </template>
                     </div>
@@ -593,7 +612,8 @@
                     <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-4">
                         <template x-for="product in regularProducts" :key="product.id">
                             <button @click="addProduct(product)"
-                                class="product-card rounded-xl text-white p-3 lg:p-6 relative overflow-hidden" :data-stock="fmtQty(product.stock)" :class="{
+                                class="product-card rounded-xl text-white p-3 lg:p-6 relative overflow-hidden"
+                                :data-stock="fmtQty(product.stock)" :class="{
 'bg-gradient-to-br from-blue-500 to-blue-700': availableStock(product) > 0,
 'bg-gradient-to-br from-gray-400 to-gray-500': availableStock(product) <= 0,
 'low-stock': product.track_stock && product.stock > 0 && product.stock <= (product.min_stock || 10),
@@ -702,8 +722,12 @@
                         x-text="cartItemCount"></span>
                 </h3>
                 <div class="mb-3 grid grid-cols-2 gap-1 bg-gray-100 rounded-lg p-1 text-xs font-semibold">
-                    <button type="button" @click="setSaleMode('mayor')" :class="saleMode === 'mayor' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al mayor</button>
-                    <button type="button" @click="setSaleMode('detal')" :class="saleMode === 'detal' ? 'bg-white shadow text-orange-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al detal</button>
+                    <button type="button" @click="setSaleMode('mayor')"
+                        :class="saleMode === 'mayor' ? 'bg-white shadow text-blue-600' : 'text-gray-500'"
+                        class="py-2 rounded-md touch-btn">Al mayor</button>
+                    <button type="button" @click="setSaleMode('detal')"
+                        :class="saleMode === 'detal' ? 'bg-white shadow text-orange-600' : 'text-gray-500'"
+                        class="py-2 rounded-md touch-btn">Al detal</button>
                 </div>
                 <div class="space-y-2 mb-4">
                     <template x-for="(item, index) in cart" :key="index">
@@ -711,11 +735,17 @@
                             <div class="flex items-center justify-between mb-1">
                                 <div class="flex-1">
                                     <h4 class="font-semibold text-gray-800" x-text="item.name"></h4>
-                                    <p class="text-xs text-gray-600 cursor-pointer" @click="openPriceEdit(index)" title="Cambiar precio">
-                                        <span x-show="item.priceMode === \'manual\'" class="text-orange-600 font-semibold">✏️ </span><span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰
+                                    <p class="text-xs text-gray-600 cursor-pointer" @click="openPriceEdit(index)"
+                                        title="Cambiar precio">
+                                        <span x-show="item.priceMode === \'manual\'"
+                                            class="text-orange-600 font-semibold">✏️ </span><span
+                                            x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰
                                             Precio especial: </span>
-                                        $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span><i class="fas fa-pen text-[10px] text-gray-400 ml-1"></i>
-                                        <span x-show="item.hasCustomPrice || item.priceMode === 'manual'" class="text-gray-400 line-through ml-1">
+                                        $<span x-text="item.price.toFixed(2)"></span><span
+                                            x-text="item.weighed ? ' /kg' : ' c/u'"></span><i
+                                            class="fas fa-pen text-[10px] text-gray-400 ml-1"></i>
+                                        <span x-show="item.hasCustomPrice || item.priceMode === 'manual'"
+                                            class="text-gray-400 line-through ml-1">
                                             $<span x-text="item.originalPrice.toFixed(2)"></span>
                                         </span>
                                     </p>
@@ -831,7 +861,8 @@
                         placeholder="V13669180 · V136691801 · J-3021548741"
                         :class="invoiceRif && !isValidRif(invoiceRif) ? 'border-red-400' : 'border-gray-300'"
                         class="w-full mt-1 border rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
-                    <p x-show="invoiceRif && !isValidRif(invoiceRif)" x-cloak class="text-[10px] text-red-500 mt-1">Use V, E, J, G, P o C seguida de números. Ej: V13669180 o J-3021548741</p>
+                    <p x-show="invoiceRif && !isValidRif(invoiceRif)" x-cloak class="text-[10px] text-red-500 mt-1">Use
+                        V, E, J, G, P o C seguida de números. Ej: V13669180 o J-3021548741</p>
                 </div>
                 <!-- TOGGLE PAGO MÚLTIPLE -->
                 <div class="mt-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-200">
@@ -1095,10 +1126,14 @@
             </div>
         </div>
         <div class="mx-4 mt-3 grid grid-cols-2 gap-1 bg-gray-100 rounded-lg p-1 text-xs font-semibold">
-                    <button type="button" @click="setSaleMode('mayor')" :class="saleMode === 'mayor' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al mayor</button>
-                    <button type="button" @click="setSaleMode('detal')" :class="saleMode === 'detal' ? 'bg-white shadow text-orange-600' : 'text-gray-500'" class="py-2 rounded-md touch-btn">Al detal</button>
-                </div>
-                <div class="p-4 space-y-2 max-h-[50vh] overflow-y-auto">
+            <button type="button" @click="setSaleMode('mayor')"
+                :class="saleMode === 'mayor' ? 'bg-white shadow text-blue-600' : 'text-gray-500'"
+                class="py-2 rounded-md touch-btn">Al mayor</button>
+            <button type="button" @click="setSaleMode('detal')"
+                :class="saleMode === 'detal' ? 'bg-white shadow text-orange-600' : 'text-gray-500'"
+                class="py-2 rounded-md touch-btn">Al detal</button>
+        </div>
+        <div class="p-4 space-y-2 max-h-[50vh] overflow-y-auto">
             <div x-show="cart.length === 0" class="text-center py-8 text-gray-400">
                 <i class="fas fa-shopping-cart text-4xl mb-2"></i>
                 <p class="text-sm">Carrito vacío</p>
@@ -1109,11 +1144,17 @@
                     <div class="flex items-center justify-between mb-1">
                         <div class="flex-1">
                             <h4 class="font-semibold text-gray-800" x-text="item.name"></h4>
-                            <p class="text-xs text-gray-600 cursor-pointer" @click="openPriceEdit(index)" title="Cambiar precio">
-                                <span x-show="item.priceMode === \'manual\'" class="text-orange-600 font-semibold">✏️ </span><span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰 Precio
+                            <p class="text-xs text-gray-600 cursor-pointer" @click="openPriceEdit(index)"
+                                title="Cambiar precio">
+                                <span x-show="item.priceMode === \'manual\'" class="text-orange-600 font-semibold">✏️
+                                </span><span x-show="item.hasCustomPrice" class="text-orange-600 font-semibold">💰
+                                    Precio
                                     especial: </span>
-                                $<span x-text="item.price.toFixed(2)"></span><span x-text="item.weighed ? ' /kg' : ' c/u'"></span><i class="fas fa-pen text-[10px] text-gray-400 ml-1"></i>
-                                <span x-show="item.hasCustomPrice || item.priceMode === 'manual'" class="text-gray-400 line-through ml-1">
+                                $<span x-text="item.price.toFixed(2)"></span><span
+                                    x-text="item.weighed ? ' /kg' : ' c/u'"></span><i
+                                    class="fas fa-pen text-[10px] text-gray-400 ml-1"></i>
+                                <span x-show="item.hasCustomPrice || item.priceMode === 'manual'"
+                                    class="text-gray-400 line-through ml-1">
                                     $<span x-text="item.originalPrice.toFixed(2)"></span>
                                 </span>
                             </p>
@@ -1129,9 +1170,9 @@
                                 <i class="fas fa-minus text-xs"></i>
                             </button>
                             <span class="font-bold text-sm text-center text-gray-800 rounded px-1"
-                                        :class="item.weighed ? 'min-w-[4.2rem] cursor-pointer underline decoration-dotted bg-white/60' : 'w-6 text-base'"
-                                        @click="item.weighed && openWeigh(null, index)"
-                                        x-text="item.weighed ? fmtQty(item.quantity) + ' kg' : item.quantity"></span>
+                                :class="item.weighed ? 'min-w-[4.2rem] cursor-pointer underline decoration-dotted bg-white/60' : 'w-6 text-base'"
+                                @click="item.weighed && openWeigh(null, index)"
+                                x-text="item.weighed ? fmtQty(item.quantity) + ' kg' : item.quantity"></span>
                             <button @click="updateQuantity(index, 1)"
                                 class="touch-btn w-7 h-7 bg-cyan-500 text-white rounded-full flex items-center justify-center hover:bg-cyan-600">
                                 <i class="fas fa-plus text-xs"></i>
@@ -1275,15 +1316,16 @@
                 </div>
             </div>
             <div class="mb-3">
-                    <label class="text-xs font-semibold text-gray-700">Cédula / RIF (sale en la factura)</label>
-                    <input type="text" x-model="invoiceRif" maxlength="16" autocomplete="off"
-                        @input="invoiceRif = invoiceRif.toUpperCase().replace(/[^A-Z0-9-]/g, '')"
-                        placeholder="V13669180 · V136691801 · J-3021548741"
-                        :class="invoiceRif && !isValidRif(invoiceRif) ? 'border-red-400' : 'border-gray-300'"
-                        class="w-full mt-1 border rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
-                    <p x-show="invoiceRif && !isValidRif(invoiceRif)" x-cloak class="text-[10px] text-red-500 mt-1">Use V, E, J, G, P o C seguida de números. Ej: V13669180 o J-3021548741</p>
-                </div>
-                <div class="mb-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-200">
+                <label class="text-xs font-semibold text-gray-700">Cédula / RIF (sale en la factura)</label>
+                <input type="text" x-model="invoiceRif" maxlength="16" autocomplete="off"
+                    @input="invoiceRif = invoiceRif.toUpperCase().replace(/[^A-Z0-9-]/g, '')"
+                    placeholder="V13669180 · V136691801 · J-3021548741"
+                    :class="invoiceRif && !isValidRif(invoiceRif) ? 'border-red-400' : 'border-gray-300'"
+                    class="w-full mt-1 border rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                <p x-show="invoiceRif && !isValidRif(invoiceRif)" x-cloak class="text-[10px] text-red-500 mt-1">Use V,
+                    E, J, G, P o C seguida de números. Ej: V13669180 o J-3021548741</p>
+            </div>
+            <div class="mb-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-200">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2">
                         <i class="fas fa-wallet text-purple-600"></i>
@@ -1476,7 +1518,8 @@
         </div>
     </div>
     <!-- ✏️ Modal: editar precio de una línea -->
-    <div x-show="priceEdit.open" x-cloak class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
+    <div x-show="priceEdit.open" x-cloak
+        class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
         @click.self="priceEdit.open = false" @keydown.escape.window="priceEdit.open = false">
         <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-4 shadow-xl">
             <div class="flex items-start justify-between mb-3">
@@ -1484,12 +1527,18 @@
                     <h3 class="font-bold text-gray-800 text-lg leading-tight" x-text="priceEdit.name"></h3>
                     <p class="text-xs text-gray-500">Cambiar el precio de esta venta</p>
                 </div>
-                <button type="button" @click="priceEdit.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i class="fas fa-times text-xl"></i></button>
+                <button type="button" @click="priceEdit.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i
+                        class="fas fa-times text-xl"></i></button>
             </div>
             <div class="grid grid-cols-2 gap-2 mb-3 text-sm font-semibold">
-                <button type="button" @click="setPriceEditValue(priceEdit.mayor)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Mayor $<span x-text="Number(priceEdit.mayor).toFixed(2)"></span></button>
-                <button type="button" @click="priceEdit.detal && setPriceEditValue(priceEdit.detal)" :disabled="!priceEdit.detal" class="py-2 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 disabled:opacity-40">
-                    <span x-text="priceEdit.detal ? 'Detal $' + Number(priceEdit.detal).toFixed(2) : 'Detal sin precio'"></span></button>
+                <button type="button" @click="setPriceEditValue(priceEdit.mayor)"
+                    class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Mayor $<span
+                        x-text="Number(priceEdit.mayor).toFixed(2)"></span></button>
+                <button type="button" @click="priceEdit.detal && setPriceEditValue(priceEdit.detal)"
+                    :disabled="!priceEdit.detal"
+                    class="py-2 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 disabled:opacity-40">
+                    <span
+                        x-text="priceEdit.detal ? 'Detal $' + Number(priceEdit.detal).toFixed(2) : 'Detal sin precio'"></span></button>
             </div>
             <div class="relative">
                 <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
@@ -1499,51 +1548,71 @@
                     class="w-full text-3xl font-bold text-center border-2 border-orange-300 rounded-xl py-3 px-10 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
             </div>
             <div class="grid grid-cols-2 gap-2 mt-3">
-                <button type="button" @click="resetPriceEdit()" class="py-3 rounded-xl bg-gray-100 text-gray-600 font-semibold touch-btn">Restablecer</button>
-                <button type="button" @click="confirmPriceEdit()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold touch-btn">Aplicar</button>
+                <button type="button" @click="resetPriceEdit()"
+                    class="py-3 rounded-xl bg-gray-100 text-gray-600 font-semibold touch-btn">Restablecer</button>
+                <button type="button" @click="confirmPriceEdit()"
+                    class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold touch-btn">Aplicar</button>
             </div>
         </div>
     </div>
     <!-- ⚖️ Modal: peso o monto -->
-    <div x-show="weigh.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
+    <div x-show="weigh.open" x-cloak
+        class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
         @click.self="weigh.open = false" @keydown.escape.window="weigh.open = false">
         <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-4 shadow-xl">
             <div class="flex items-start justify-between mb-3">
                 <div>
                     <h3 class="font-bold text-gray-800 text-lg leading-tight" x-text="weigh.name"></h3>
-                    <div class="flex items-center gap-1 text-xs text-gray-500">$<input type="text" inputmode="decimal" autocomplete="off" x-model="weigh.priceText"
+                    <div class="flex items-center gap-1 text-xs text-gray-500">$<input type="text" inputmode="decimal"
+                            autocomplete="off" x-model="weigh.priceText"
                             @input="weigh.priceText = weigh.priceText.replace(/[^0-9.,]/g, ''); weigh.price = parseDecimal(weigh.priceText); weigh.manual = true"
                             @focus="$event.target.select()"
-                            class="w-20 border border-gray-300 rounded px-1 py-0.5 text-sm font-semibold text-gray-700 text-right"> por kilo
-                        <span x-show="weigh.manual" class="text-orange-600 font-semibold">✏️ editado</span></div>
+                            class="w-20 border border-gray-300 rounded px-1 py-0.5 text-sm font-semibold text-gray-700 text-right">
+                        por kilo
+                        <span x-show="weigh.manual" class="text-orange-600 font-semibold">✏️ editado</span>
+                    </div>
                 </div>
-                <button type="button" @click="weigh.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i class="fas fa-times text-xl"></i></button>
+                <button type="button" @click="weigh.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i
+                        class="fas fa-times text-xl"></i></button>
             </div>
             <div class="grid grid-cols-3 gap-1 bg-gray-100 rounded-lg p-1 mb-3 text-xs font-semibold">
-                <button type="button" @click="setWeighMode('kg')" :class="weigh.mode === 'kg' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md">⚖️ Kilos</button>
-                <button type="button" @click="setWeighMode('usd')" :class="weigh.mode === 'usd' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md">💵 Monto $</button>
-                <button type="button" @click="setWeighMode('bs')" :class="weigh.mode === 'bs' ? 'bg-white shadow text-blue-600' : 'text-gray-500'" class="py-2 rounded-md">Bs. Monto</button>
+                <button type="button" @click="setWeighMode('kg')"
+                    :class="weigh.mode === 'kg' ? 'bg-white shadow text-blue-600' : 'text-gray-500'"
+                    class="py-2 rounded-md">⚖️ Kilos</button>
+                <button type="button" @click="setWeighMode('usd')"
+                    :class="weigh.mode === 'usd' ? 'bg-white shadow text-blue-600' : 'text-gray-500'"
+                    class="py-2 rounded-md">💵 Monto $</button>
+                <button type="button" @click="setWeighMode('bs')"
+                    :class="weigh.mode === 'bs' ? 'bg-white shadow text-blue-600' : 'text-gray-500'"
+                    class="py-2 rounded-md">Bs. Monto</button>
             </div>
             <div class="relative">
                 <input id="weighInput" type="text" inputmode="decimal" autocomplete="off" x-model="weigh.value"
-                    @input="weigh.value = weigh.value.replace(/[^0-9.,]/g, '')"
-                    @keydown.enter.prevent="confirmWeigh()"
+                    @input="weigh.value = weigh.value.replace(/[^0-9.,]/g, '')" @keydown.enter.prevent="confirmWeigh()"
                     :placeholder="weigh.mode === 'kg' ? '0,000' : '0,00'"
                     class="w-full text-3xl font-bold text-center border-2 border-blue-300 rounded-xl py-3 px-14 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold"
                     x-text="weigh.mode === 'kg' ? 'kg' : (weigh.mode === 'usd' ? '$' : 'Bs.')"></span>
             </div>
             <div x-show="weigh.mode === 'kg'" class="grid grid-cols-5 gap-1 mt-2 text-xs font-bold">
-                <button type="button" @click="weighAdd(0.25)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+0,25</button>
-                <button type="button" @click="weighAdd(0.5)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+0,5</button>
-                <button type="button" @click="weighAdd(1)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+1</button>
-                <button type="button" @click="weighAdd(2)" class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+2</button>
-                <button type="button" @click="weigh.value = ''" class="py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200">Borrar</button>
+                <button type="button" @click="weighAdd(0.25)"
+                    class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+0,25</button>
+                <button type="button" @click="weighAdd(0.5)"
+                    class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+0,5</button>
+                <button type="button" @click="weighAdd(1)"
+                    class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+1</button>
+                <button type="button" @click="weighAdd(2)"
+                    class="py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">+2</button>
+                <button type="button" @click="weigh.value = ''"
+                    class="py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200">Borrar</button>
             </div>
             <div class="mt-3 bg-gray-50 rounded-xl p-3 text-sm space-y-1">
-                <div class="flex justify-between"><span class="text-gray-600">Cantidad</span><b x-text="fmtQty(weighQty) + ' kg'"></b></div>
-                <div class="flex justify-between"><span class="text-gray-600">Total $</span><b class="text-cyan-600" x-text="'$' + fmtNum(weighTotalUsd)"></b></div>
-                <div class="flex justify-between"><span class="text-gray-600">Total Bs.</span><b class="text-green-600" x-text="'Bs. ' + fmtNum(weighTotalUsd * ensureValidRate(exchangeRate))"></b></div>
+                <div class="flex justify-between"><span class="text-gray-600">Cantidad</span><b
+                        x-text="fmtQty(weighQty) + ' kg'"></b></div>
+                <div class="flex justify-between"><span class="text-gray-600">Total $</span><b class="text-cyan-600"
+                        x-text="'$' + fmtNum(weighTotalUsd)"></b></div>
+                <div class="flex justify-between"><span class="text-gray-600">Total Bs.</span><b class="text-green-600"
+                        x-text="'Bs. ' + fmtNum(weighTotalUsd * ensureValidRate(exchangeRate))"></b></div>
             </div>
             <p class="text-xs mt-2" :class="weighQty > weighMax ? 'text-red-500 font-semibold' : 'text-gray-400'"
                 x-text="'Disponible: ' + fmtQty(weighMax) + ' kg'"></p>
@@ -1554,7 +1623,8 @@
     </div>
 
     <!-- Modal Crear Cliente - CON DROPDOWNS ANIDADOS Y CÉDULA -->
-    <div x-show="showCustomerModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4"
+    <div x-show="showCustomerModal" x-cloak
+        class="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4"
         @click.self="closeCustomerModal()">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-bounce-in"
             @click.stop>
@@ -1813,7 +1883,8 @@
     </div>
 
     <!-- Modal Nota de Entrega -->
-    <div x-show="showDeliveryNoteModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+    <div x-show="showDeliveryNoteModal" x-cloak
+        class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
         @click.self="closeDeliveryNoteModal()">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-bounce-in"
             @click.stop>
@@ -1954,9 +2025,11 @@
     </div>
 
     <!-- Modal Notas de Entrega (listado) -->
-    <div x-show="showNotesModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4"
+    <div x-show="showNotesModal" x-cloak
+        class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4"
         @click.self="closeNotesModal()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col animate-bounce-in" @click.stop>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col animate-bounce-in"
+            @click.stop>
             <div class="px-4 sm:px-6 py-4 border-b flex justify-between items-center">
                 <h3 class="text-xl font-bold text-gray-800">
                     <i class="fas fa-truck text-indigo-600 mr-2"></i>Notas de Entrega
@@ -1975,7 +2048,9 @@
                 </select>
                 <input type="text" x-model="notesFilter.q" placeholder="Buscar por N° o cliente"
                     class="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm">
-                <button @click="loadNotes()" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 touch-btn" title="Actualizar">
+                <button @click="loadNotes()"
+                    class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 touch-btn"
+                    title="Actualizar">
                     <i class="fas fa-sync-alt" :class="notesLoading ? 'fa-spin' : ''"></i>
                 </button>
             </div>
@@ -1992,23 +2067,27 @@
                             <input type="checkbox" x-show="n.status === 'pendiente'"
                                 :checked="selectedNoteIds.includes(n.id)"
                                 :disabled="selectedNotesCustomerId && selectedNotesCustomerId !== n.customer_id && !selectedNoteIds.includes(n.id)"
-                                @change="toggleNote(n, $event)"
-                                class="w-4 h-4 accent-indigo-600">
+                                @change="toggleNote(n, $event)" class="w-4 h-4 accent-indigo-600">
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-bold text-gray-800" x-text="formatNoteNumber(n.note_number)"></span>
-                                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" :class="noteStatusClass(n.status)" x-text="noteStatusLabel(n.status)"></span>
-                                <span class="text-xs text-gray-500" x-text="'Entrega: ' + formatInvoiceDate(n.delivery_date)"></span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                                    :class="noteStatusClass(n.status)" x-text="noteStatusLabel(n.status)"></span>
+                                <span class="text-xs text-gray-500"
+                                    x-text="'Entrega: ' + formatInvoiceDate(n.delivery_date)"></span>
                             </div>
                             <div class="text-sm text-gray-700 truncate" x-text="n.customer_name"></div>
-                            <div class="text-xs text-gray-400" x-text="(n.delivery_note_items || []).length + ' producto(s)'"></div>
-                            <div x-show="n.status === 'anulada' && n.cancel_reason" class="text-xs text-gray-500 italic" x-text="'Motivo: ' + n.cancel_reason"></div>
+                            <div class="text-xs text-gray-400"
+                                x-text="(n.delivery_note_items || []).length + ' producto(s)'"></div>
+                            <div x-show="n.status === 'anulada' && n.cancel_reason" class="text-xs text-gray-500 italic"
+                                x-text="'Motivo: ' + n.cancel_reason"></div>
                         </div>
                         <div class="text-right">
                             <div class="font-bold text-indigo-600" x-text="'$' + Number(n.total).toFixed(2)"></div>
                             <div class="mt-1 flex gap-1 justify-end">
-                                <button @click="whatsappNote(n)" x-show="n.status !== 'anulada'" title="Enviar por WhatsApp"
+                                <button @click="whatsappNote(n)" x-show="n.status !== 'anulada'"
+                                    title="Enviar por WhatsApp"
                                     class="px-2 py-1 text-xs bg-green-50 text-green-600 rounded hover:bg-green-100 touch-btn">
                                     <i class="fab fa-whatsapp"></i>
                                 </button>
@@ -2016,7 +2095,9 @@
                                     class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 touch-btn">
                                     <i class="fas fa-print"></i>
                                 </button>
-                                <button @click="cancelNote(n)" x-show="n.status === 'pendiente' && ['admin', 'supervisor'].includes(userRole)" title="Anular"
+                                <button @click="cancelNote(n)"
+                                    x-show="n.status === 'pendiente' && ['admin', 'supervisor'].includes(userRole)"
+                                    title="Anular"
                                     class="px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100 touch-btn">
                                     <i class="fas fa-ban"></i>
                                 </button>
@@ -2039,9 +2120,11 @@
     </div>
 
     <!-- Modal Facturar Notas de Entrega -->
-    <div x-show="showInvoiceNotesModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+    <div x-show="showInvoiceNotesModal" x-cloak
+        class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
         @click.self="closeInvoiceNotesModal()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-bounce-in" @click.stop>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-bounce-in"
+            @click.stop>
             <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
                 <h3 class="text-xl font-bold text-gray-800">
                     <i class="fas fa-file-invoice-dollar text-green-600 mr-2"></i>Facturar Notas de Entrega
@@ -2052,16 +2135,21 @@
             </div>
             <div class="p-6 space-y-4">
                 <div class="bg-blue-50 p-4 rounded-lg text-sm space-y-1">
-                    <p><span class="text-gray-600">Cliente:</span> <strong x-text="selectedNotes[0]?.customer_name"></strong></p>
-                    <p><span class="text-gray-600">Notas:</span> <strong x-text="selectedNotes.map(n => formatNoteNumber(n.note_number)).join(', ')"></strong></p>
+                    <p><span class="text-gray-600">Cliente:</span> <strong
+                            x-text="selectedNotes[0]?.customer_name"></strong></p>
+                    <p><span class="text-gray-600">Notas:</span> <strong
+                            x-text="selectedNotes.map(n => formatNoteNumber(n.note_number)).join(', ')"></strong></p>
                     <div class="border-t border-blue-200 pt-2 mt-2 flex justify-between items-end">
                         <span class="text-gray-800 font-semibold">Total:</span>
                         <span class="text-right">
-                            <span class="block font-bold text-xl text-green-600" x-text="'$' + selectedNotesTotal.toFixed(2)"></span>
-                            <span class="block text-xs text-gray-500" x-text="'Bs. ' + (selectedNotesTotal * exchangeRate).toFixed(2) + ' (tasa ' + Number(exchangeRate).toFixed(2) + ')'"></span>
+                            <span class="block font-bold text-xl text-green-600"
+                                x-text="'$' + selectedNotesTotal.toFixed(2)"></span>
+                            <span class="block text-xs text-gray-500"
+                                x-text="'Bs. ' + (selectedNotesTotal * exchangeRate).toFixed(2) + ' (tasa ' + Number(exchangeRate).toFixed(2) + ')'"></span>
                         </span>
                     </div>
-                    <p class="text-xs text-gray-500 pt-1">Se factura con los precios de las notas. El inventario no se vuelve a descontar.</p>
+                    <p class="text-xs text-gray-500 pt-1">Se factura con los precios de las notas. El inventario no se
+                        vuelve a descontar.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="invoiceNotesForm.payment_type = 'contado'"
@@ -2078,7 +2166,8 @@
                 <div x-show="invoiceNotesForm.payment_type === 'contado'" class="bg-green-50 p-4 rounded-lg space-y-3">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Método de pago</label>
-                        <select x-model="invoiceNotesForm.method" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                        <select x-model="invoiceNotesForm.method"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
                             <option value="efectivo_bs">Efectivo Bs</option>
                             <option value="efectivo_divisas">Efectivo Divisas</option>
                             <option value="pago_movil">Pago Móvil</option>
@@ -2111,16 +2200,19 @@
                             <template x-for="d in [7, 15, 30]" :key="d">
                                 <button type="button" @click="setInvoiceNotesDays(d)"
                                     :class="invoiceNotesForm.selectedDays === d ? 'bg-yellow-500 text-white' : 'bg-white text-gray-700 border border-gray-300'"
-                                    class="flex-1 py-2 rounded-lg text-xs font-semibold touch-btn transition-colors" x-text="d + ' días'"></button>
+                                    class="flex-1 py-2 rounded-lg text-xs font-semibold touch-btn transition-colors"
+                                    x-text="d + ' días'"></button>
                             </template>
                         </div>
-                        <input type="date" x-model="invoiceNotesForm.payment_date" @change="invoiceNotesForm.selectedDays = null"
+                        <input type="date" x-model="invoiceNotesForm.payment_date"
+                            @change="invoiceNotesForm.selectedDays = null"
                             class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Condiciones</label>
                         <textarea x-model="invoiceNotesForm.payment_terms" rows="2"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white" placeholder="Ej: Pago a 30 días"></textarea>
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                            placeholder="Ej: Pago a 30 días"></textarea>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -2130,7 +2222,8 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Método</label>
-                            <select x-model="invoiceNotesForm.initial_payment_method" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                            <select x-model="invoiceNotesForm.initial_payment_method"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
                                 <option value="efectivo">Efectivo</option>
                                 <option value="transferencia">Transferencia</option>
                                 <option value="pago_movil">Pago Móvil</option>
@@ -2138,13 +2231,15 @@
                         </div>
                     </div>
                     <p class="text-sm text-gray-700">A financiar:
-                        <strong class="text-red-600" x-text="'$' + (selectedNotesTotal - (invoiceNotesForm.initial_payment || 0)).toFixed(2)"></strong>
+                        <strong class="text-red-600"
+                            x-text="'$' + (selectedNotesTotal - (invoiceNotesForm.initial_payment || 0)).toFixed(2)"></strong>
                     </p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones</label>
                     <textarea x-model="invoiceNotesForm.notes" rows="2"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white" placeholder="Observaciones"></textarea>
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                        placeholder="Observaciones"></textarea>
                 </div>
             </div>
             <div class="px-6 py-4 border-t bg-gray-50 rounded-b-2xl flex justify-end space-x-3 sticky bottom-0">
@@ -2621,36 +2716,295 @@
             return _scriptPromises[src];
         }
         const PDF_CDN = {
-            html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
             jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
         };
-        // Convierte el HTML del documento en un PDF (una sola página del ancho indicado)
-        async function htmlToPdfBlob(html, { widthMm, scale = 2 }) {
-            await loadScriptOnce(PDF_CDN.html2canvas, () => !!window.html2canvas);
-            await loadScriptOnce(PDF_CDN.jspdf, () => !!(window.jspdf && window.jspdf.jsPDF));
-            const widthPx = Math.round(widthMm / 25.4 * 96);
-            const iframe = document.createElement('iframe');
-            iframe.style.cssText = `position:fixed;left:-10000px;top:0;width:${widthPx}px;height:1400px;border:0;background:#fff;`;
-            document.body.appendChild(iframe);
-            try {
-                const doc = iframe.contentWindow.document;
-                doc.open();
-                doc.write(html);
-                doc.close();
-                await waitForImages(doc);
-                await new Promise(res => setTimeout(res, 200));
-                const heightPx = Math.ceil(doc.body.getBoundingClientRect().height);
-                const canvas = await window.html2canvas(doc.body, {
-                    scale, backgroundColor: '#ffffff', useCORS: true, logging: false,
-                    width: widthPx, height: heightPx, windowWidth: widthPx, windowHeight: heightPx
-                });
-                const hMm = widthMm * canvas.height / canvas.width;
-                const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [widthMm, hMm], orientation: hMm > widthMm ? 'portrait' : 'landscape', compress: true });
-                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, widthMm, hMm);
-                return pdf.output('blob');
-            } finally {
-                iframe.remove();
+        // =====================================================================
+        // 📄 PDF VECTORIAL (texto y líneas dibujados con jsPDF, sin capturas de pantalla).
+        // Así las líneas nunca se montan sobre el texto, sea cual sea el dispositivo o la fuente.
+        // =====================================================================
+        const PT = 0.3528; // 1 pt en mm
+        // Convierte cualquier imagen (PNG/JPG/WebP) a PNG y devuelve sus medidas; crisp = amplía sin suavizar (para QR)
+        function toPdfImage(dataUrl, crisp = false, factor = 4) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const k = crisp ? factor : 1;
+                        const c = document.createElement('canvas');
+                        c.width = img.naturalWidth * k;
+                        c.height = img.naturalHeight * k;
+                        const ctx = c.getContext('2d');
+                        ctx.imageSmoothingEnabled = !crisp;
+                        ctx.drawImage(img, 0, 0, c.width, c.height);
+                        resolve({ data: c.toDataURL('image/png'), w: img.naturalWidth, h: img.naturalHeight });
+                    } catch (err) { resolve(null); }
+                };
+                img.onerror = () => resolve(null);
+                img.src = dataUrl;
+            });
+        }
+        // Texto con la parte superior en yTop (mm). Devuelve la siguiente yTop.
+        function pdfText(pdf, str, x, yTop, size, style = 'normal', align = 'left') {
+            pdf.setFont('helvetica', style);
+            pdf.setFontSize(size);
+            pdf.text(String(str), x, yTop + size * PT * 0.82, { align });
+            return yTop + size * PT * 1.3;
+        }
+        function pdfWrap(pdf, str, maxW, size, style = 'normal') {
+            pdf.setFont('helvetica', style);
+            pdf.setFontSize(size);
+            return pdf.splitTextToSize(String(str), Math.max(8, maxW));
+        }
+        // Texto en varias líneas (ya cortadas). Devuelve la siguiente yTop.
+        function pdfLines(pdf, lines, x, yTop, size, style = 'normal', align = 'left') {
+            lines.forEach(ln => { yTop = pdfText(pdf, ln, x, yTop, size, style, align); });
+            return yTop;
+        }
+        // "Etiqueta: valor" (etiqueta en negrita, valor normal que puede ocupar varias líneas)
+        function pdfLabelValue(pdf, label, value, x, yTop, maxW, size) {
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(size);
+            const lw = pdf.getTextWidth(label + ' ');
+            pdf.text(label, x, yTop + size * PT * 0.82);
+            const lines = pdfWrap(pdf, value, maxW - lw, size, 'normal');
+            lines.forEach((ln, i) => pdf.text(ln, x + lw, yTop + size * PT * 0.82 + i * size * PT * 1.3));
+            return yTop + Math.max(1, lines.length) * size * PT * 1.3;
+        }
+
+        // ---- Nota de entrega (ancho 215,9 mm; alto 139,4 mm o más si hay muchos productos) ----
+        function renderNotePdf(pdf, n, A) {
+            const cfg = DELIVERY_NOTE_CONFIG, b = INVOICE_CONFIG.business;
+            const W = 215.9, mx = 10, xr = W - mx, cw = W - 2 * mx, top = 7;
+            const usd = v => '$' + fmtNum(v, 2);
+            const qty = it => (it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : (Number.isInteger(Number(it.quantity)) ? String(it.quantity) : fmtQty(it.quantity)));
+            pdf.setDrawColor(0); pdf.setTextColor(0); pdf.setLineWidth(0.3);
+
+            // Encabezado: logo + empresa (izquierda) | título + QR (derecha)
+            const qrS = A.qr ? 23 : 0;
+            const tx = xr - (qrS ? qrS + 3 : 0);          // borde derecho del bloque de texto del título
+            const hdrH = 23;
+            let lx = mx;
+            if (A.logo) {
+                let h = 15, w = h * A.logo.w / A.logo.h;
+                if (w > 26) { w = 26; h = w * A.logo.h / A.logo.w; }
+                pdf.addImage(A.logo.data, 'PNG', mx, top + (hdrH - h) / 2, w, h);
+                lx = mx + w + 3;
             }
+            const leftW = (tx - 52) - lx;
+            let ly = top;
+            ly = pdfLines(pdf, pdfWrap(pdf, b.name, leftW, 13, 'bold'), lx, ly, 13, 'bold');
+            if (cfg.showBranch && n.branch) ly = pdfText(pdf, n.branch, lx, ly, 8.5);
+            if (b.address) ly = pdfLines(pdf, pdfWrap(pdf, b.address, leftW, 8.5), lx, ly, 8.5);
+            if (b.phone) ly = pdfText(pdf, 'TEL: ' + b.phone, lx, ly, 8.5);
+            if (b.rif) ly = pdfText(pdf, 'RIF: ' + b.rif, lx, ly, 8.5);
+
+            let ry = top;
+            ry = pdfText(pdf, 'NOTA DE ENTREGA', tx, ry, 13, 'bold', 'right');
+            ry = pdfText(pdf, 'N° ' + formatNoteNumber(n.noteNumber), tx, ry, 12, 'bold', 'right');
+            ry = pdfText(pdf, 'Emisión: ' + n.dateTime, tx, ry, 8.5, 'normal', 'right');
+            ry = pdfText(pdf, 'Entrega: ' + formatInvoiceDate(n.deliveryDate), tx, ry, 8.5, 'normal', 'right');
+            ry += 0.8;
+            const label = (cfg.copies && cfg.copies[0]) || '';
+            if (label) {
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8);
+                const tw = pdf.getTextWidth(label) + 4;
+                pdf.setLineWidth(0.25);
+                pdf.rect(tx - tw, ry, tw, 4.6);
+                pdf.text(label, tx - tw / 2, ry + 3.25, { align: 'center' });
+                pdf.setLineWidth(0.3);
+                ry += 4.6;
+            }
+            if (A.qr) pdf.addImage(A.qr.data, 'PNG', xr - qrS, top, qrS, qrS);
+            let y = Math.max(top + hdrH, ly, ry) + 2;
+
+            // Datos del cliente
+            pdf.line(mx, y, xr, y);
+            y += 1.5;
+            const colW = cw / 2 - 3, c1 = mx + 1, c2 = mx + cw / 2 + 1;
+            const rows = [
+                [['Cliente:', (n.customerName || '').toUpperCase()], ['CI/RIF:', n.customerRif ? formatRif(n.customerRif) : 'N/A']],
+                [['Dirección de entrega:', n.customerAddress || 'N/A'], ['Teléfono:', n.customerPhone || 'N/A']],
+                [['Chofer / Despachador:', n.driverName || 'N/A'], ['Atendido por:', (n.userName || '').toUpperCase()]]
+            ];
+            rows.forEach(([l, r]) => {
+                const y1 = pdfLabelValue(pdf, l[0], l[1], c1, y, colW, 8.5);
+                const y2 = pdfLabelValue(pdf, r[0], r[1], c2, y, colW, 8.5);
+                y = Math.max(y1, y2) + 0.6;
+            });
+            y += 0.6;
+            pdf.line(mx, y, xr, y);
+            y += 2;
+
+            // Tabla de productos
+            const colN = cw * 0.14;
+            const totalR = xr - 1, precioR = totalR - colN, cantR = precioR - colN;
+            const descX = mx + cw * 0.06, descW = (cantR - 18) - descX;
+            pdfText(pdf, '#', mx + cw * 0.03, y, 8.5, 'bold', 'center');
+            pdfText(pdf, 'Descripción', descX, y, 8.5, 'bold');
+            pdfText(pdf, 'Cant.', cantR, y, 8.5, 'bold', 'right');
+            pdfText(pdf, 'Precio', precioR, y, 8.5, 'bold', 'right');
+            pdfText(pdf, 'Total', totalR, y, 8.5, 'bold', 'right');
+            y += 8.5 * PT * 1.3 + 1;
+            pdf.line(mx, y, xr, y);
+            y += 1;
+            n.items.forEach((it, i) => {
+                const lines = pdfWrap(pdf, it.name, descW, 8.5);
+                pdfText(pdf, String(i + 1), mx + cw * 0.03, y, 8.5, 'normal', 'center');
+                pdfLines(pdf, lines, descX, y, 8.5);
+                pdfText(pdf, qty(it), cantR, y, 8.5, 'normal', 'right');
+                pdfText(pdf, usd(it.price), precioR, y, 8.5, 'normal', 'right');
+                pdfText(pdf, usd(it.total), totalR, y, 8.5, 'normal', 'right');
+                y += lines.length * 8.5 * PT * 1.3 + 1;
+                pdf.setDrawColor(200); pdf.setLineWidth(0.15);
+                pdf.line(mx, y, xr, y);
+                pdf.setDrawColor(0); pdf.setLineWidth(0.3);
+                y += 1;
+            });
+
+            // Observaciones + total
+            y += 1.5;
+            let oy = y;
+            if (n.notes) {
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5);
+                const lw = pdf.getTextWidth('Observaciones: ');
+                pdf.text('Observaciones:', mx, oy + 8.5 * PT * 0.82);
+                const ol = pdfWrap(pdf, n.notes, cw * 0.55 - lw, 8.5);
+                ol.forEach((ln, i) => pdf.text(ln, mx + lw, oy + 8.5 * PT * 0.82 + i * 8.5 * PT * 1.3));
+                oy += Math.max(1, ol.length) * 8.5 * PT * 1.3;
+            }
+            const ty = pdfText(pdf, 'TOTAL: ' + usd(n.totalUSD), xr, y, 12, 'bold', 'right');
+            y = Math.max(oy, ty) + 4;
+
+            // Firmas
+            const lineY = y + 9;
+            const leftX2 = mx + cw * 0.30 - 8;
+            pdfText(pdf, cfg.receivedText, leftX2 + 8, y, 8, 'italic');
+            pdf.line(mx, lineY, leftX2, lineY);
+            pdf.line(leftX2 + 8, lineY, xr, lineY);
+            pdfText(pdf, 'Entregado por', mx, lineY + 1.2, 8);
+            pdfText(pdf, 'Nombre, C.I. y firma de quien recibe      Fecha: ____/____/________', leftX2 + 8, lineY + 1.2, 8);
+            return lineY + 1.2 + 8 * PT * 1.3 + 7;
+        }
+
+        // ---- Factura térmica (ancho del papel configurado, alto automático) ----
+        function renderInvoicePdf(pdf, r, A) {
+            const cfg = INVOICE_CONFIG, b = cfg.business, w = cfg.paperWidthMm;
+            const mx = 3, cw = w - 2 * mx, cx = w / 2, xr = w - mx;
+            const fs = w <= 58 ? 7.5 : 9;          // equivale al tamaño base de la factura impresa
+            const usd = n => '$' + fmtNum(n, 2);
+            const bs = n => 'Bs. ' + fmtNum(n, 2);
+            const lh = s => s * PT * 1.3;
+            pdf.setDrawColor(0); pdf.setTextColor(0); pdf.setLineWidth(0.25);
+            let y = 3;
+            const sep = () => {
+                y += 0.8;
+                pdf.setLineDashPattern([0.7, 0.7], 0);
+                pdf.line(mx, y, xr, y);
+                pdf.setLineDashPattern([], 0);
+                y += 1.6;
+            };
+            const center = (str, size = fs, style = 'normal') => {
+                y = pdfLines(pdf, pdfWrap(pdf, str, cw, size, style), cx, y, size, style, 'center');
+            };
+            const row = (l, rt, size = fs, style = 'normal') => {
+                pdfText(pdf, rt, xr, y, size, style, 'right');
+                const lines = pdfWrap(pdf, l, cw - pdf.getTextWidth(String(rt)) - 2, size, style);
+                y = pdfLines(pdf, lines, mx, y, size, style);
+            };
+
+            if (A.logo) {
+                const maxW = w <= 58 ? 34 : 44, maxH = 22;
+                let lw = Math.min(maxW, maxH * A.logo.w / A.logo.h), lh2 = lw * A.logo.h / A.logo.w;
+                pdf.addImage(A.logo.data, 'PNG', cx - lw / 2, y, lw, lh2);
+                y += lh2 + 2;
+            }
+            center(b.name, fs + 6, 'bold');
+            if (cfg.showBranch && r.branch) center(r.branch);
+            if (b.address) center(b.address);
+            if (b.phone) center('TEL: ' + b.phone);
+            if (b.rif) center('RIF: ' + b.rif);
+            sep();
+            center('FACTURA N° ' + formatInvoiceCode(r.saleNumber), fs + 2.25, 'bold');
+            center(r.type === 'credito' ? 'A CRÉDITO' : 'AL CONTADO', fs, 'bold');
+            center('FECHA: ' + r.dateTime);
+            sep();
+            y = pdfText(pdf, 'CLIENTE:', mx, y, fs);
+            y = pdfLines(pdf, pdfWrap(pdf, (r.customerName || 'CLIENTE').toUpperCase(), cw, fs, 'bold'), mx, y, fs, 'bold');
+            if (r.customerRif) y = pdfText(pdf, 'CI/RIF: ' + formatRif(r.customerRif), mx, y, fs);
+            y = pdfLines(pdf, pdfWrap(pdf, 'DIR: ' + (r.customerAddress || 'N/A'), cw, fs), mx, y, fs);
+            y = pdfText(pdf, 'TEL: ' + (r.customerPhone || 'N/A'), mx, y, fs);
+            y = pdfText(pdf, 'ATENDIDO POR: ' + (r.userName || '').toUpperCase(), mx, y, fs);
+            sep();
+            if (r.noteRefs) center('NOTAS DE ENTREGA: ' + r.noteRefs);
+            if (r.type !== 'credito') center('MÉTODO DE PAGO: ' + (r.payments.length > 1 ? 'MÚLTIPLE' : (r.payments[0]?.label || '').toUpperCase()));
+            y += 0.6;
+            row('DESCRIPCIÓN', 'TOTAL', fs, 'bold');
+            sep();
+            r.items.forEach(it => {
+                y += 0.5;
+                y = pdfLines(pdf, pdfWrap(pdf, it.name, cw, fs, 'bold'), mx, y, fs, 'bold');
+                row(`${it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : it.quantity} x ${usd(it.price)}${it.weighed ? '/' + UNIT_LABEL : ''}`, usd(it.total));
+            });
+            sep();
+            y = pdfText(pdf, 'TOTAL:', mx, y, fs + 2.25, 'bold');
+            y = pdfText(pdf, usd(r.totalUSD), xr, y, fs + 10.5, 'bold', 'right');
+            y = pdfText(pdf, bs(r.totalBs), xr, y, fs + 3, 'bold', 'right');
+            sep();
+            y = pdfText(pdf, 'TASA BCV: Bs. ' + fmtNum(r.rate, 2), mx, y, fs);
+            sep();
+            // Monto cancelado en dólares y en bolívares
+            const paidUsd = r.type === 'credito' ? round2(r.credit.initial || 0) : round2(r.totalUSD);
+            const paidBs = r.type === 'credito' ? round2(paidUsd * r.rate) : round2(r.totalBs);
+            y = pdfText(pdf, 'MONTO CANCELADO', mx, y, fs, 'bold');
+            row('EN DÓLARES:', usd(paidUsd), fs, 'bold');
+            row('EN BOLÍVARES:', bs(paidBs), fs, 'bold');
+            if (r.type === 'credito') {
+                const pend = round2(r.credit.remaining || 0);
+                y += 0.8;
+                row('SALDO PENDIENTE $:', usd(pend), fs, 'bold');
+                row('SALDO PENDIENTE Bs:', bs(round2(pend * r.rate)), fs, 'bold');
+            }
+            const extra = [];
+            if (r.type === 'credito') {
+                if (r.credit.dueDate) extra.push(['FECHA LÍMITE:', formatInvoiceDate(r.credit.dueDate)]);
+            } else if (r.payments.length > 1) {
+                r.payments.forEach((p, i) => { extra.push([`${i + 1}. ${String(p.label).toUpperCase()}`, usd(p.usd)]); if (p.ref) extra.push(['   REF: ' + p.ref, '', true]); });
+            } else if (r.payments.length === 1 && r.payments[0].ref) {
+                extra.push(['REFERENCIA:', r.payments[0].ref]);
+            }
+            (r.cash || []).forEach(c => extra.push([c.label + ':', c.value]));
+            if (extra.length) {
+                sep();
+                extra.forEach(([l, v, small]) => { small ? (y = pdfText(pdf, l, mx, y, fs - 1.5)) : row(l, v); });
+            }
+            sep();
+            if (A.qr) {
+                const q = w <= 58 ? 34 : 42;
+                pdf.addImage(A.qr.data, 'PNG', cx - q / 2, y, q, q);
+                y += q + 2;
+            }
+            (cfg.footerLines || []).forEach(l => { y += 1.5; center(l, fs, 'bold'); });
+            return y + 6;
+        }
+
+        // Genera el PDF vectorial: primero mide en una hoja de prueba y luego dibuja con el alto exacto
+        async function buildDocPdfBlob(kind, data) {
+            await loadScriptOnce(PDF_CDN.jspdf, () => !!(window.jspdf && window.jspdf.jsPDF));
+            const { jsPDF } = window.jspdf;
+            const logoUrl = await loadImageDataUrl(kind === 'note' ? DELIVERY_NOTE_CONFIG.logoUrl : INVOICE_CONFIG.logoUrl);
+            const logo = logoUrl ? await toPdfImage(logoUrl) : null;
+            const qrUrl = kind === 'note'
+                ? generateQrDataUrl(buildNoteQrText(data))
+                : (INVOICE_CONFIG.showQr ? generateQrDataUrl(buildInvoiceQrText(data)) : '');
+            const qr = qrUrl ? await toPdfImage(qrUrl, true) : null;
+            const W = kind === 'note' ? 215.9 : INVOICE_CONFIG.paperWidthMm;
+            const render = kind === 'note' ? renderNotePdf : renderInvoicePdf;
+            const probe = new jsPDF({ unit: 'mm', format: [W, 3000], orientation: 'portrait' });
+            const endY = render(probe, data, { logo, qr });
+            const H = kind === 'note' ? Math.max(139.4, endY) : Math.max(60, endY);
+            const pdf = new jsPDF({ unit: 'mm', format: [W, H], orientation: H > W ? 'portrait' : 'landscape', compress: true });
+            render(pdf, data, { logo, qr });
+            return pdf.output('blob');
         }
         function buildNoteQrText(n) {
             const b = INVOICE_CONFIG.business;
@@ -2671,17 +3025,7 @@
         function startDocPdf(kind, data) {
             const item = { kind, data, pdf: null };
             item.promise = (async () => {
-                let html, widthMm, scale;
-                if (kind === 'note') {
-                    const logo = await loadImageDataUrl(DELIVERY_NOTE_CONFIG.logoUrl);
-                    html = buildDeliveryNoteHtml(data, generateQrDataUrl(buildNoteQrText(data)), logo);
-                    widthMm = 215.9; scale = 2;
-                } else {
-                    const logo = await loadImageDataUrl(INVOICE_CONFIG.logoUrl);
-                    html = buildInvoiceHtml(data, INVOICE_CONFIG.showQr ? generateQrDataUrl(buildInvoiceQrText(data)) : '', logo);
-                    widthMm = INVOICE_CONFIG.paperWidthMm; scale = 3;
-                }
-                const blob = await htmlToPdfBlob(html, { widthMm, scale });
+                const blob = await buildDocPdfBlob(kind, data);
                 item.pdf = { blob, fileName: documentFileBase(kind, data) + '.pdf' };
                 return item.pdf;
             })();
