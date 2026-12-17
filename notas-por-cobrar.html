@@ -15,7 +15,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- jsPDF + AutoTable (PDF) y ExcelJS (Excel) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -23,46 +24,189 @@
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
     <style>
-        [x-cloak] { display: none !important; }
-        body { font-family: 'Inter', sans-serif; }
-        .gradient-bg { background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%); }
-
-        .sidebar-mobile { transform: translateX(-100%); transition: transform 0.3s ease-in-out; }
-        .sidebar-mobile.open { transform: translateX(0); }
-        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 39; }
-        .sidebar-overlay.show { display: block; }
-        @media (min-width: 1024px) {
-            .sidebar-mobile { transform: translateX(0) !important; }
-            .sidebar-overlay { display: none !important; }
-            .menu-toggle { display: none !important; }
+        [x-cloak] {
+            display: none !important;
         }
 
-        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
 
-        .swal2-popup { font-family: 'Inter', sans-serif !important; border-radius: 16px !important; padding: 2rem !important; }
-        .swal2-title { font-size: 1.4rem !important; font-weight: 700 !important; color: #1f2937 !important; }
-        .swal2-confirm { background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%) !important; border: none !important; border-radius: 12px !important; font-weight: 600 !important; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3) !important; }
-        .swal2-cancel { background: #f3f4f6 !important; color: #4b5563 !important; border: none !important; border-radius: 12px !important; font-weight: 600 !important; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+        }
+
+        .sidebar-mobile {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-mobile.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 39;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar-mobile {
+                transform: translateX(0) !important;
+            }
+
+            .sidebar-overlay {
+                display: none !important;
+            }
+
+            .menu-toggle {
+                display: none !important;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+        }
+
+        .swal2-popup {
+            font-family: 'Inter', sans-serif !important;
+            border-radius: 16px !important;
+            padding: 2rem !important;
+        }
+
+        .swal2-title {
+            font-size: 1.4rem !important;
+            font-weight: 700 !important;
+            color: #1f2937 !important;
+        }
+
+        .swal2-confirm {
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3) !important;
+        }
+
+        .swal2-cancel {
+            background: #f3f4f6 !important;
+            color: #4b5563 !important;
+            border: none !important;
+            border-radius: 12px !important;
+            font-weight: 600 !important;
+        }
 
         /* ---------- Indicador EN VIVO ---------- */
-        @keyframes live-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
-        .live-ping { animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
-        @keyframes flash-update { 0% { background-color: rgba(14, 165, 233, 0.18); } 100% { background-color: transparent; } }
-        .flash-update { animation: flash-update 1.4s ease-out 1; }
+        @keyframes live-ping {
+
+            75%,
+            100% {
+                transform: scale(2.4);
+                opacity: 0;
+            }
+        }
+
+        .live-ping {
+            animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes flash-update {
+            0% {
+                background-color: rgba(14, 165, 233, 0.18);
+            }
+
+            100% {
+                background-color: transparent;
+            }
+        }
+
+        .flash-update {
+            animation: flash-update 1.4s ease-out 1;
+        }
 
         /* ---------- Tarjetas y filas ---------- */
-        .kpi-card { position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
-        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(15, 23, 42, .25); }
-        .kpi-card .kpi-glow { position: absolute; right: -28px; top: -28px; width: 110px; height: 110px; border-radius: 9999px; opacity: .12; }
-        .cust-card { transition: box-shadow .2s ease, transform .2s ease; }
-        .cust-card:hover { box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .3); }
-        .days-pill { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 74px; padding: 6px 10px; border-radius: 12px; line-height: 1.1; }
-        .aging-seg { transition: width .8s cubic-bezier(.22, 1, .36, 1); }
-        .chev { transition: transform .2s ease; }
-        .chev.open { transform: rotate(180deg); }
-        .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-        .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        @media print { .no-print { display: none !important; } }
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, .25);
+        }
+
+        .kpi-card .kpi-glow {
+            position: absolute;
+            right: -28px;
+            top: -28px;
+            width: 110px;
+            height: 110px;
+            border-radius: 9999px;
+            opacity: .12;
+        }
+
+        .cust-card {
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+
+        .cust-card:hover {
+            box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .3);
+        }
+
+        .days-pill {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 74px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            line-height: 1.1;
+        }
+
+        .aging-seg {
+            transition: width .8s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .chev {
+            transition: transform .2s ease;
+        }
+
+        .chev.open {
+            transform: rotate(180deg);
+        }
+
+        .scroll-thin::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+
+        .scroll-thin::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 
@@ -86,27 +230,49 @@
                 </div>
                 <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
                     <p class="text-xs text-blue-200 mb-0.5">Sucursal</p>
-                    <p class="font-semibold text-sm" x-text="selectedBranch === 'all' ? 'Consolidado' : 'Principal'"></p>
+                    <p class="font-semibold text-sm" x-text="selectedBranch === 'all' ? 'Consolidado' : 'Principal'">
+                    </p>
                 </div>
             </div>
 
             <nav class="space-y-2">
-                <a href="index.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-home w-5"></i><span>Dashboard</span></a>
-                <a href="ventas.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-shopping-cart w-5"></i><span>Ventas</span></a>
-                <a href="notas-por-cobrar.html" class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg"><i class="fas fa-truck w-5"></i><span class="font-medium">Notas por Cobrar</span></a>
-                <a href="cuentas-cobrar.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span></a>
-                <a href="clientes.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-users w-5"></i><span>Clientes</span></a>
-                <a href="inventario.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-boxes w-5"></i><span>Inventario</span></a>
-                <a href="gastos.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-receipt w-5"></i><span>Gastos</span></a>
-                <a href="usuarios.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-user-cog w-5"></i><span>Usuarios</span></a>
-                <a href="reportes.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-chart-line w-5"></i><span>Reportes</span></a>
-                <a href="resumen-diario.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-file-alt w-5"></i><span>Resumen Diario</span></a>
+                <a href="index.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-home w-5"></i><span>Dashboard</span></a>
+                <a href="ventas.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-shopping-cart w-5"></i><span>Ventas</span></a>
+                <a href="notas-por-cobrar.html"
+                    class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg"><i
+                        class="fas fa-truck w-5"></i><span class="font-medium">Notas por Cobrar</span></a>
+                <a href="cuentas-cobrar.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span></a>
+                <a href="clientes.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-users w-5"></i><span>Clientes</span></a>
+                <a href="inventario.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-boxes w-5"></i><span>Inventario</span></a>
+                <a href="gastos.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-receipt w-5"></i><span>Gastos</span></a>
+                <a href="usuarios.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-user-cog w-5"></i><span>Usuarios</span></a>
+                <a href="reportes.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-chart-line w-5"></i><span>Reportes</span></a>
+                <a href="resumen-diario.html"
+                    class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
+                        class="fas fa-file-alt w-5"></i><span>Resumen Diario</span></a>
             </nav>
         </div>
 
         <div class="absolute bottom-0 left-0 right-0 p-4 bg-black bg-opacity-20">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center font-bold" x-text="userInitials"></div>
+                <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center font-bold"
+                    x-text="userInitials"></div>
                 <div>
                     <p class="text-sm font-medium" x-text="userName || 'Usuario'"></p>
                     <p class="text-xs text-blue-200 capitalize" x-text="userRole || 'Cargando...'"></p>
@@ -118,30 +284,39 @@
     <!-- Main Content -->
     <div class="lg:ml-64 min-h-screen">
         <!-- Header -->
-        <header class="bg-white shadow-sm border-b px-4 sm:px-6 py-4 flex justify-between items-center sticky top-0 z-30">
+        <header
+            class="bg-white shadow-sm border-b px-4 sm:px-6 py-4 flex justify-between items-center sticky top-0 z-30">
             <div class="flex items-center space-x-4">
-                <button @click="mobileMenuOpen = !mobileMenuOpen" class="menu-toggle lg:hidden text-gray-600 hover:text-gray-800">
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                    class="menu-toggle lg:hidden text-gray-600 hover:text-gray-800">
                     <i class="fas fa-bars text-2xl"></i>
                 </button>
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-gray-800">Notas de Entrega por Cobrar</h2>
-                    <p class="text-xs sm:text-sm text-gray-500" x-text="'Mercancía entregada pendiente de cobro - ' + fmtLong(new Date())"></p>
+                    <p class="text-xs sm:text-sm text-gray-500"
+                        x-text="'Mercancía entregada pendiente de cobro - ' + fmtLong(new Date())"></p>
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <!-- Estado en vivo -->
-                <div class="hidden md:flex items-center px-3 py-2 rounded-lg" :class="live ? 'bg-emerald-50' : 'bg-amber-50'" :title="live ? 'Conectado: los cambios aparecen al instante' : 'Se actualiza automáticamente cada minuto'">
+                <div class="hidden md:flex items-center px-3 py-2 rounded-lg"
+                    :class="live ? 'bg-emerald-50' : 'bg-amber-50'"
+                    :title="live ? 'Conectado: los cambios aparecen al instante' : 'Se actualiza automáticamente cada minuto'">
                     <span class="relative flex h-2.5 w-2.5 mr-2">
-                        <span x-show="live" class="live-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5" :class="live ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+                        <span x-show="live"
+                            class="live-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5"
+                            :class="live ? 'bg-emerald-500' : 'bg-amber-500'"></span>
                     </span>
-                    <span class="text-xs font-bold tracking-wide" :class="live ? 'text-emerald-700' : 'text-amber-700'" x-text="live ? 'EN VIVO' : 'AUTOMÁTICO'"></span>
+                    <span class="text-xs font-bold tracking-wide" :class="live ? 'text-emerald-700' : 'text-amber-700'"
+                        x-text="live ? 'EN VIVO' : 'AUTOMÁTICO'"></span>
                     <span class="text-xs text-gray-500 ml-2" x-text="updatedText"></span>
                 </div>
 
                 <!-- Sucursal (solo admin con varias sucursales) -->
                 <div x-show="userRole === 'admin' && availableBranches.length > 1" class="hidden lg:block">
-                    <select x-model="selectedBranch" @change="load()" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                    <select x-model="selectedBranch" @change="load()"
+                        class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-sm">
                         <option value="all">🌐 Todas las sucursales</option>
                         <template x-for="branch in availableBranches" :key="branch">
                             <option :value="branch" x-text="branch.charAt(0).toUpperCase() + branch.slice(1)"></option>
@@ -154,8 +329,10 @@
                     <span class="text-sm text-gray-600">Tasa:</span>
                     <span class="text-sm font-bold text-blue-600 ml-1" x-text="'Bs. ' + money(exchangeRate)"></span>
                 </div>
-                <button @click="load()" class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-600" title="Actualizar ahora">
-                    <i class="fas fa-sync-alt sm:mr-2" :class="refreshing ? 'fa-spin' : ''"></i><span class="hidden sm:inline">Actualizar</span>
+                <button @click="load()" class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-600"
+                    title="Actualizar ahora">
+                    <i class="fas fa-sync-alt sm:mr-2" :class="refreshing ? 'fa-spin' : ''"></i><span
+                        class="hidden sm:inline">Actualizar</span>
                 </button>
                 <button onclick="logout()" class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-red-600">
                     <i class="fas fa-sign-out-alt sm:mr-2"></i><span class="hidden sm:inline">Salir</span>
@@ -181,9 +358,13 @@
                                 <p class="text-sm text-gray-600 mb-1">Total por cobrar</p>
                                 <p class="text-3xl font-extrabold text-gray-900" x-text="usd(portfolio.total)"></p>
                                 <p class="text-xs text-gray-500 mt-1" x-text="bsf(portfolio.total * exchangeRate)"></p>
-                                <p class="text-xs text-red-600 font-medium mt-2"><i class="fas fa-file-signature mr-1"></i><span x-text="portfolio.notes + ' nota(s) · ' + portfolio.customers + ' cliente(s)'"></span></p>
+                                <p class="text-xs text-red-600 font-medium mt-2"><i
+                                        class="fas fa-file-signature mr-1"></i><span
+                                        x-text="portfolio.notes + ' nota(s) · ' + portfolio.customers + ' cliente(s)'"></span>
+                                </p>
                             </div>
-                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center"><i class="fas fa-hand-holding-usd text-red-600 text-xl"></i></div>
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center"><i
+                                    class="fas fa-hand-holding-usd text-red-600 text-xl"></i></div>
                         </div>
                     </div>
                     <!-- Antigüedad -->
@@ -192,11 +373,17 @@
                         <div class="flex justify-between items-start">
                             <div>
                                 <p class="text-sm text-gray-600 mb-1">Entrega más antigua</p>
-                                <p class="text-3xl font-extrabold text-gray-900"><span x-text="portfolio.oldest"></span> <span class="text-base font-semibold text-gray-500" x-text="portfolio.oldest === 1 ? 'día' : 'días'"></span></p>
-                                <p class="text-xs text-gray-500 mt-1 truncate max-w-[220px]" x-text="portfolio.oldestName || '—'"></p>
-                                <p class="text-xs text-amber-600 font-medium mt-2"><i class="fas fa-hourglass-half mr-1"></i>Promedio ponderado: <span x-text="portfolio.avg + ' días'"></span></p>
+                                <p class="text-3xl font-extrabold text-gray-900"><span x-text="portfolio.oldest"></span>
+                                    <span class="text-base font-semibold text-gray-500"
+                                        x-text="portfolio.oldest === 1 ? 'día' : 'días'"></span></p>
+                                <p class="text-xs text-gray-500 mt-1 truncate max-w-[220px]"
+                                    x-text="portfolio.oldestName || '—'"></p>
+                                <p class="text-xs text-amber-600 font-medium mt-2"><i
+                                        class="fas fa-hourglass-half mr-1"></i>Promedio ponderado: <span
+                                        x-text="portfolio.avg + ' días'"></span></p>
                             </div>
-                            <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center"><i class="fas fa-hourglass-half text-amber-600 text-xl"></i></div>
+                            <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center"><i
+                                    class="fas fa-hourglass-half text-amber-600 text-xl"></i></div>
                         </div>
                     </div>
                     <!-- Críticas -->
@@ -204,12 +391,19 @@
                         <div class="kpi-glow bg-orange-600"></div>
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-sm text-gray-600 mb-1">Atrasadas (+<span x-text="CRITICAL_DAYS"></span> días)</p>
-                                <p class="text-3xl font-extrabold text-gray-900" x-text="usd(portfolio.criticalTotal)"></p>
-                                <p class="text-xs text-gray-500 mt-1" x-text="bsf(portfolio.criticalTotal * exchangeRate)"></p>
-                                <p class="text-xs text-orange-700 font-medium mt-2"><i class="fas fa-exclamation-triangle mr-1"></i><span x-text="portfolio.criticalNotes + ' nota(s) · ' + portfolio.criticalCustomers + ' cliente(s)'"></span></p>
+                                <p class="text-sm text-gray-600 mb-1">Atrasadas (+<span x-text="CRITICAL_DAYS"></span>
+                                    días)</p>
+                                <p class="text-3xl font-extrabold text-gray-900" x-text="usd(portfolio.criticalTotal)">
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1"
+                                    x-text="bsf(portfolio.criticalTotal * exchangeRate)"></p>
+                                <p class="text-xs text-orange-700 font-medium mt-2"><i
+                                        class="fas fa-exclamation-triangle mr-1"></i><span
+                                        x-text="portfolio.criticalNotes + ' nota(s) · ' + portfolio.criticalCustomers + ' cliente(s)'"></span>
+                                </p>
                             </div>
-                            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center"><i class="fas fa-exclamation-triangle text-orange-600 text-xl"></i></div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center"><i
+                                    class="fas fa-exclamation-triangle text-orange-600 text-xl"></i></div>
                         </div>
                     </div>
                     <!-- Cobradas este mes -->
@@ -220,9 +414,12 @@
                                 <p class="text-sm text-gray-600 mb-1">Cobradas este mes</p>
                                 <p class="text-3xl font-extrabold text-gray-900" x-text="usd(paidMonth.total)"></p>
                                 <p class="text-xs text-gray-500 mt-1" x-text="bsf(paidMonth.total * exchangeRate)"></p>
-                                <p class="text-xs text-green-600 font-medium mt-2"><i class="fas fa-check-circle mr-1"></i><span x-text="paidMonth.count + ' nota(s) facturada(s)'"></span></p>
+                                <p class="text-xs text-green-600 font-medium mt-2"><i
+                                        class="fas fa-check-circle mr-1"></i><span
+                                        x-text="paidMonth.count + ' nota(s) facturada(s)'"></span></p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center"><i class="fas fa-check-circle text-green-600 text-xl"></i></div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center"><i
+                                    class="fas fa-check-circle text-green-600 text-xl"></i></div>
                         </div>
                     </div>
                 </div>
@@ -231,30 +428,39 @@
                 <div class="bg-white rounded-2xl shadow-sm p-5 mb-6" x-show="portfolio.notes > 0">
                     <div class="flex items-start justify-between mb-4 flex-wrap gap-2">
                         <div>
-                            <h3 class="text-base font-bold text-gray-800"><i class="fas fa-chart-bar text-sky-500 mr-2"></i>Antigüedad de lo entregado sin cobrar</h3>
-                            <p class="text-xs text-gray-500 mt-0.5">Días transcurridos desde la fecha de entrega. Toca un rango para filtrar la lista.</p>
+                            <h3 class="text-base font-bold text-gray-800"><i
+                                    class="fas fa-chart-bar text-sky-500 mr-2"></i>Antigüedad de lo entregado sin cobrar
+                            </h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Días transcurridos desde la fecha de entrega. Toca
+                                un rango para filtrar la lista.</p>
                         </div>
-                        <button x-show="filters.bucket" @click="setBucket('')" class="text-xs px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full font-medium">
+                        <button x-show="filters.bucket" @click="setBucket('')"
+                            class="text-xs px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full font-medium">
                             <i class="fas fa-times mr-1"></i>Quitar filtro de antigüedad
                         </button>
                     </div>
                     <div class="flex h-5 rounded-full overflow-hidden bg-gray-100 mb-4">
                         <template x-for="b in agingSummary" :key="'seg' + b.key">
-                            <div x-show="b.total > 0" class="aging-seg cursor-pointer" :style="`width:${b.pct}%; background:${b.color}`"
-                                :title="b.label + ': ' + usd(b.total)" @click="setBucket(b.key)"></div>
+                            <div x-show="b.total > 0" class="aging-seg cursor-pointer"
+                                :style="`width:${b.pct}%; background:${b.color}`" :title="b.label + ': ' + usd(b.total)"
+                                @click="setBucket(b.key)"></div>
                         </template>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                         <template x-for="b in agingSummary" :key="'chip' + b.key">
-                            <button @click="setBucket(b.key)" class="text-left rounded-xl border p-3 transition hover:shadow-md bg-white"
-                                :style="filters.bucket === b.key ? `border-color:${b.color}; box-shadow: 0 0 0 2px ${b.color}33` : ''" :class="b.count === 0 ? 'opacity-60' : ''">
+                            <button @click="setBucket(b.key)"
+                                class="text-left rounded-xl border p-3 transition hover:shadow-md bg-white"
+                                :style="filters.bucket === b.key ? `border-color:${b.color}; box-shadow: 0 0 0 2px ${b.color}33` : ''"
+                                :class="b.count === 0 ? 'opacity-60' : ''">
                                 <div class="flex items-center">
                                     <span class="w-2.5 h-2.5 rounded-full mr-2" :style="`background:${b.color}`"></span>
                                     <span class="text-xs font-semibold text-gray-600" x-text="b.label"></span>
                                 </div>
                                 <p class="text-lg font-bold text-gray-900 mt-1" x-text="usd(b.total)"></p>
-                                <p class="text-xs text-gray-500"><span x-text="b.count"></span> nota(s) · <span x-text="b.customers"></span> cliente(s)</p>
-                                <p class="text-[11px] font-semibold mt-1" :style="`color:${b.color}`" x-text="b.short"></p>
+                                <p class="text-xs text-gray-500"><span x-text="b.count"></span> nota(s) · <span
+                                        x-text="b.customers"></span> cliente(s)</p>
+                                <p class="text-[11px] font-semibold mt-1" :style="`color:${b.color}`" x-text="b.short">
+                                </p>
                             </button>
                         </template>
                     </div>
@@ -267,13 +473,15 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
                             <div class="relative">
                                 <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
-                                <input type="text" x-model="filters.search" @input="applyFilters()" placeholder="Cliente, cédula/RIF, teléfono o N° de nota (NE-000012)..."
+                                <input type="text" x-model="filters.search" @input="applyFilters()"
+                                    placeholder="Cliente, cédula/RIF, teléfono o N° de nota (NE-000012)..."
                                     class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
                         </div>
                         <div class="xl:w-56">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Ordenar por</label>
-                            <select x-model="filters.sort" @change="applyFilters()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <select x-model="filters.sort" @change="applyFilters()"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                                 <option value="oldest">Más antiguas primero</option>
                                 <option value="amount">Mayor monto</option>
                                 <option value="count">Más notas</option>
@@ -283,41 +491,71 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Vista</label>
                             <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-gray-50">
-                                <button @click="view = 'clientes'" class="px-4 py-2 text-sm font-medium transition" :class="view === 'clientes' ? 'bg-sky-500 text-white' : 'text-gray-600 hover:bg-gray-100'"><i class="fas fa-users mr-1.5"></i>Por cliente</button>
-                                <button @click="view = 'notas'" class="px-4 py-2 text-sm font-medium transition" :class="view === 'notas' ? 'bg-sky-500 text-white' : 'text-gray-600 hover:bg-gray-100'"><i class="fas fa-list mr-1.5"></i>Por nota</button>
+                                <button @click="view = 'clientes'" class="px-4 py-2 text-sm font-medium transition"
+                                    :class="view === 'clientes' ? 'bg-sky-500 text-white' : 'text-gray-600 hover:bg-gray-100'"><i
+                                        class="fas fa-users mr-1.5"></i>Por cliente</button>
+                                <button @click="view = 'notas'" class="px-4 py-2 text-sm font-medium transition"
+                                    :class="view === 'notas' ? 'bg-sky-500 text-white' : 'text-gray-600 hover:bg-gray-100'"><i
+                                        class="fas fa-list mr-1.5"></i>Por nota</button>
                             </div>
                         </div>
-                        <button @click="resetFilters()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 whitespace-nowrap"><i class="fas fa-undo mr-2"></i>Limpiar</button>
+                        <button @click="resetFilters()"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 whitespace-nowrap"><i
+                                class="fas fa-undo mr-2"></i>Limpiar</button>
 
                         <!-- Reportes -->
                         <div class="relative" @click.outside="exportMenu = false">
-                            <button @click="exportMenu = !exportMenu" class="w-full px-4 py-2 bg-gradient-to-r from-sky-500 to-cyan-500 text-white rounded-lg hover:from-sky-600 hover:to-cyan-600 whitespace-nowrap font-medium shadow-sm">
-                                <i class="fas fa-file-export mr-2"></i>Reportes<i class="fas fa-chevron-down ml-2 text-xs"></i>
+                            <button @click="exportMenu = !exportMenu"
+                                class="w-full px-4 py-2 bg-gradient-to-r from-sky-500 to-cyan-500 text-white rounded-lg hover:from-sky-600 hover:to-cyan-600 whitespace-nowrap font-medium shadow-sm">
+                                <i class="fas fa-file-export mr-2"></i>Reportes<i
+                                    class="fas fa-chevron-down ml-2 text-xs"></i>
                             </button>
-                            <div x-show="exportMenu" x-cloak x-transition class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 z-30 overflow-hidden">
-                                <button @click="exportMenu = false; exportPDF('resumen')" class="w-full flex items-center px-4 py-3 hover:bg-red-50 text-left">
-                                    <span class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mr-3"><i class="fas fa-file-pdf"></i></span>
-                                    <span><span class="block text-sm font-semibold text-gray-800">PDF · Resumen por cliente</span><span class="block text-xs text-gray-500">Indicadores, antigüedad y deuda por cliente</span></span>
+                            <div x-show="exportMenu" x-cloak x-transition
+                                class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 z-30 overflow-hidden">
+                                <button @click="exportMenu = false; exportPDF('resumen')"
+                                    class="w-full flex items-center px-4 py-3 hover:bg-red-50 text-left">
+                                    <span
+                                        class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mr-3"><i
+                                            class="fas fa-file-pdf"></i></span>
+                                    <span><span class="block text-sm font-semibold text-gray-800">PDF · Resumen por
+                                            cliente</span><span class="block text-xs text-gray-500">Indicadores,
+                                            antigüedad y deuda por cliente</span></span>
                                 </button>
-                                <button @click="exportMenu = false; exportPDF('detalle')" class="w-full flex items-center px-4 py-3 hover:bg-red-50 text-left border-t border-gray-100">
-                                    <span class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mr-3"><i class="fas fa-file-pdf"></i></span>
-                                    <span><span class="block text-sm font-semibold text-gray-800">PDF · Detalle por nota</span><span class="block text-xs text-gray-500">Cada nota agrupada por cliente</span></span>
+                                <button @click="exportMenu = false; exportPDF('detalle')"
+                                    class="w-full flex items-center px-4 py-3 hover:bg-red-50 text-left border-t border-gray-100">
+                                    <span
+                                        class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mr-3"><i
+                                            class="fas fa-file-pdf"></i></span>
+                                    <span><span class="block text-sm font-semibold text-gray-800">PDF · Detalle por
+                                            nota</span><span class="block text-xs text-gray-500">Cada nota agrupada por
+                                            cliente</span></span>
                                 </button>
-                                <button @click="exportMenu = false; exportExcel()" class="w-full flex items-center px-4 py-3 hover:bg-green-50 text-left border-t border-gray-100">
-                                    <span class="w-9 h-9 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-3"><i class="fas fa-file-excel"></i></span>
-                                    <span><span class="block text-sm font-semibold text-gray-800">Excel · Reporte completo</span><span class="block text-xs text-gray-500">4 hojas: resumen, clientes, notas y productos</span></span>
+                                <button @click="exportMenu = false; exportExcel()"
+                                    class="w-full flex items-center px-4 py-3 hover:bg-green-50 text-left border-t border-gray-100">
+                                    <span
+                                        class="w-9 h-9 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-3"><i
+                                            class="fas fa-file-excel"></i></span>
+                                    <span><span class="block text-sm font-semibold text-gray-800">Excel · Reporte
+                                            completo</span><span class="block text-xs text-gray-500">4 hojas: resumen,
+                                            clientes, notas y productos</span></span>
                                 </button>
                             </div>
                         </div>
                     </div>
                     <div class="mt-3 flex items-center flex-wrap gap-2 text-xs text-gray-500">
                         <i class="fas fa-list-ol"></i>
-                        <span>Mostrando <strong x-text="rows.length"></strong> de <strong x-text="allRows.length"></strong> notas · <strong x-text="customersList.length"></strong> cliente(s)</span>
-                        <span x-show="isFiltered" class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full font-semibold"><i class="fas fa-filter mr-1"></i>Filtrado</span>
+                        <span>Mostrando <strong x-text="rows.length"></strong> de <strong
+                                x-text="allRows.length"></strong> notas · <strong
+                                x-text="customersList.length"></strong> cliente(s)</span>
+                        <span x-show="isFiltered"
+                            class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full font-semibold"><i
+                                class="fas fa-filter mr-1"></i>Filtrado</span>
                         <template x-if="view === 'clientes' && customersList.length > 0">
                             <span class="ml-auto flex items-center gap-3">
-                                <button @click="expandAll(true)" class="text-sky-600 hover:text-sky-800 font-medium"><i class="fas fa-expand-alt mr-1"></i>Expandir todo</button>
-                                <button @click="expandAll(false)" class="text-sky-600 hover:text-sky-800 font-medium"><i class="fas fa-compress-alt mr-1"></i>Contraer todo</button>
+                                <button @click="expandAll(true)" class="text-sky-600 hover:text-sky-800 font-medium"><i
+                                        class="fas fa-expand-alt mr-1"></i>Expandir todo</button>
+                                <button @click="expandAll(false)" class="text-sky-600 hover:text-sky-800 font-medium"><i
+                                        class="fas fa-compress-alt mr-1"></i>Contraer todo</button>
                             </span>
                         </template>
                     </div>
@@ -327,7 +565,9 @@
                 <div x-show="rows.length === 0" class="bg-white rounded-2xl shadow-sm py-16 text-center">
                     <template x-if="allRows.length === 0">
                         <div>
-                            <div class="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4"><i class="fas fa-check text-4xl text-green-600"></i></div>
+                            <div
+                                class="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
+                                <i class="fas fa-check text-4xl text-green-600"></i></div>
                             <p class="text-xl font-bold text-gray-800">¡Todo al día!</p>
                             <p class="text-sm text-gray-500 mt-1">No hay notas de entrega pendientes por cobrar.</p>
                         </div>
@@ -344,27 +584,41 @@
                 <!-- ============ Vista por cliente ============ -->
                 <div x-show="view === 'clientes' && rows.length > 0">
                     <template x-for="c in customersList" :key="c.id">
-                        <div class="cust-card bg-white rounded-2xl shadow-sm mb-3 overflow-hidden border border-gray-100" :style="`border-left: 6px solid ${bucketOf(c.bucket).color}`">
-                            <div class="p-4 flex flex-col lg:flex-row lg:items-center gap-4 cursor-pointer" @click="toggle(c.id)">
+                        <div class="cust-card bg-white rounded-2xl shadow-sm mb-3 overflow-hidden border border-gray-100"
+                            :style="`border-left: 6px solid ${bucketOf(c.bucket).color}`">
+                            <div class="p-4 flex flex-col lg:flex-row lg:items-center gap-4 cursor-pointer"
+                                @click="toggle(c.id)">
                                 <!-- Cliente -->
                                 <div class="flex items-center flex-1 min-w-0">
-                                    <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white mr-3 flex-shrink-0" :style="`background:${bucketOf(c.bucket).color}`" x-text="initials(c.name)"></div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white mr-3 flex-shrink-0"
+                                        :style="`background:${bucketOf(c.bucket).color}`" x-text="initials(c.name)">
+                                    </div>
                                     <div class="min-w-0">
                                         <p class="font-bold text-gray-900 truncate" x-text="c.name"></p>
-                                        <p class="text-xs text-gray-500"><span x-text="c.rif || 'Sin cédula/RIF'"></span><span class="mx-1.5">·</span><i class="fas fa-phone-alt mr-1"></i><span x-text="c.phone || 'Sin teléfono'"></span></p>
-                                        <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-calendar-day mr-1"></i>Primera entrega sin cobrar: <strong x-text="fmtDate(c.oldestDate)"></strong></p>
+                                        <p class="text-xs text-gray-500"><span
+                                                x-text="c.rif || 'Sin cédula/RIF'"></span><span
+                                                class="mx-1.5">·</span><i class="fas fa-phone-alt mr-1"></i><span
+                                                x-text="c.phone || 'Sin teléfono'"></span></p>
+                                        <p class="text-xs text-gray-500 mt-0.5"><i
+                                                class="fas fa-calendar-day mr-1"></i>Primera entrega sin cobrar: <strong
+                                                x-text="fmtDate(c.oldestDate)"></strong></p>
                                     </div>
                                 </div>
                                 <!-- Notas -->
                                 <div class="flex lg:flex-col items-center lg:items-start gap-2 lg:gap-0 lg:w-28">
                                     <p class="text-2xl font-extrabold text-gray-800 leading-none" x-text="c.count"></p>
-                                    <p class="text-xs text-gray-500" x-text="c.count === 1 ? 'nota pendiente' : 'notas pendientes'"></p>
+                                    <p class="text-xs text-gray-500"
+                                        x-text="c.count === 1 ? 'nota pendiente' : 'notas pendientes'"></p>
                                 </div>
                                 <!-- Días -->
                                 <div class="lg:w-32 flex lg:justify-center">
-                                    <div class="days-pill" :style="`background:${bucketOf(c.bucket).color}1f; color:${bucketOf(c.bucket).color}`">
-                                        <span class="text-xl font-extrabold" x-text="c.oldest === 0 ? 'HOY' : c.oldest"></span>
-                                        <span x-show="c.oldest > 0" class="text-[11px] font-semibold uppercase tracking-wide" x-text="c.oldest === 1 ? 'día' : 'días'"></span>
+                                    <div class="days-pill"
+                                        :style="`background:${bucketOf(c.bucket).color}1f; color:${bucketOf(c.bucket).color}`">
+                                        <span class="text-xl font-extrabold"
+                                            x-text="c.oldest === 0 ? 'HOY' : c.oldest"></span>
+                                        <span x-show="c.oldest > 0"
+                                            class="text-[11px] font-semibold uppercase tracking-wide"
+                                            x-text="c.oldest === 1 ? 'día' : 'días'"></span>
                                     </div>
                                 </div>
                                 <!-- Monto -->
@@ -374,13 +628,25 @@
                                 </div>
                                 <!-- Acciones -->
                                 <div class="flex items-center gap-2 lg:justify-end" @click.stop>
-                                    <button @click="remind(c)" class="px-3 py-2 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg text-sm font-semibold" title="Enviar recordatorio por WhatsApp"><i class="fab fa-whatsapp mr-1"></i><span class="hidden xl:inline">Recordar</span></button>
-                                    <a :href="'ventas.html?notas_cliente=' + c.id" class="px-3 py-2 bg-sky-500 text-white hover:bg-sky-600 rounded-lg text-sm font-semibold" title="Cobrar y facturar estas notas en Ventas"><i class="fas fa-file-invoice-dollar mr-1"></i><span class="hidden xl:inline">Cobrar</span></a>
-                                    <button @click="toggle(c.id)" class="w-9 h-9 rounded-lg hover:bg-gray-100 text-gray-500"><i class="fas fa-chevron-down chev" :class="isOpen(c.id) ? 'open' : ''"></i></button>
+                                    <button @click="remind(c)"
+                                        class="px-3 py-2 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg text-sm font-semibold"
+                                        title="Enviar recordatorio por WhatsApp"><i
+                                            class="fab fa-whatsapp mr-1"></i><span
+                                            class="hidden xl:inline">Recordar</span></button>
+                                    <a :href="'ventas.html?notas_cliente=' + c.id"
+                                        class="px-3 py-2 bg-sky-500 text-white hover:bg-sky-600 rounded-lg text-sm font-semibold"
+                                        title="Cobrar y facturar estas notas en Ventas"><i
+                                            class="fas fa-file-invoice-dollar mr-1"></i><span
+                                            class="hidden xl:inline">Cobrar</span></a>
+                                    <button @click="toggle(c.id)"
+                                        class="w-9 h-9 rounded-lg hover:bg-gray-100 text-gray-500"><i
+                                            class="fas fa-chevron-down chev"
+                                            :class="isOpen(c.id) ? 'open' : ''"></i></button>
                                 </div>
                             </div>
                             <!-- Detalle de notas -->
-                            <div x-show="isOpen(c.id)" x-transition.opacity class="border-t border-gray-100 bg-gray-50/60">
+                            <div x-show="isOpen(c.id)" x-transition.opacity
+                                class="border-t border-gray-100 bg-gray-50/60">
                                 <div class="overflow-x-auto scroll-thin">
                                     <table class="w-full text-sm">
                                         <thead>
@@ -397,15 +663,30 @@
                                         <tbody class="divide-y divide-gray-100">
                                             <template x-for="n in c.notes" :key="n.id">
                                                 <tr class="hover:bg-white">
-                                                    <td class="px-4 py-3 font-bold text-gray-800 whitespace-nowrap" x-text="n.code"></td>
-                                                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap" x-text="fmtDateTime(n.created_at)"></td>
-                                                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap" x-text="fmtDate(n.dateKey)"></td>
-                                                    <td class="px-4 py-3 text-center"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap" :style="`background:${bucketOf(n.bucket).color}1f; color:${bucketOf(n.bucket).color}`" x-text="daysText(n.days)"></span></td>
-                                                    <td class="px-4 py-3 text-gray-600 max-w-xs"><span class="line-clamp-2" x-text="n.productsText"></span></td>
-                                                    <td class="px-4 py-3 text-right whitespace-nowrap"><span class="font-bold text-gray-900" x-text="usd(n.usd)"></span><span class="block text-xs text-gray-500" x-text="bsf(n.usd * exchangeRate)"></span></td>
+                                                    <td class="px-4 py-3 font-bold text-gray-800 whitespace-nowrap"
+                                                        x-text="n.code"></td>
+                                                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap"
+                                                        x-text="fmtDateTime(n.created_at)"></td>
+                                                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap"
+                                                        x-text="fmtDate(n.dateKey)"></td>
+                                                    <td class="px-4 py-3 text-center"><span
+                                                            class="inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap"
+                                                            :style="`background:${bucketOf(n.bucket).color}1f; color:${bucketOf(n.bucket).color}`"
+                                                            x-text="daysText(n.days)"></span></td>
+                                                    <td class="px-4 py-3 text-gray-600 max-w-xs"><span
+                                                            class="line-clamp-2" x-text="n.productsText"></span></td>
+                                                    <td class="px-4 py-3 text-right whitespace-nowrap"><span
+                                                            class="font-bold text-gray-900"
+                                                            x-text="usd(n.usd)"></span><span
+                                                            class="block text-xs text-gray-500"
+                                                            x-text="bsf(n.usd * exchangeRate)"></span></td>
                                                     <td class="px-4 py-3 text-right whitespace-nowrap">
-                                                        <button @click="openNote(n)" class="text-sky-600 hover:text-sky-800 font-medium text-sm mr-3"><i class="fas fa-eye mr-1"></i>Ver</button>
-                                                        <a :href="'ventas.html?nota=' + n.id" class="text-emerald-600 hover:text-emerald-800 font-medium text-sm"><i class="fas fa-hand-holding-usd mr-1"></i>Cobrar</a>
+                                                        <button @click="openNote(n)"
+                                                            class="text-sky-600 hover:text-sky-800 font-medium text-sm mr-3"><i
+                                                                class="fas fa-eye mr-1"></i>Ver</button>
+                                                        <a :href="'ventas.html?nota=' + n.id"
+                                                            class="text-emerald-600 hover:text-emerald-800 font-medium text-sm"><i
+                                                                class="fas fa-hand-holding-usd mr-1"></i>Cobrar</a>
                                                     </td>
                                                 </tr>
                                             </template>
@@ -418,7 +699,8 @@
                 </div>
 
                 <!-- ============ Vista por nota ============ -->
-                <div x-show="view === 'notas' && rows.length > 0" class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                <div x-show="view === 'notas' && rows.length > 0"
+                    class="bg-white rounded-2xl shadow-sm overflow-hidden">
                     <div class="overflow-x-auto scroll-thin">
                         <table class="w-full">
                             <thead class="bg-gray-50 border-b border-gray-200">
@@ -436,24 +718,44 @@
                             <tbody class="divide-y divide-gray-100">
                                 <template x-for="n in rows" :key="n.id">
                                     <tr class="hover:bg-gray-50">
-                                        <td class="px-4 py-3 font-bold text-gray-800 whitespace-nowrap" x-text="n.code"></td>
-                                        <td class="px-4 py-3"><span class="block text-sm font-medium text-gray-900" x-text="n.customer_name"></span><span class="block text-xs text-gray-500" x-text="n.rif || 'Sin cédula/RIF'"></span></td>
-                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap" x-text="fmtDateTime(n.created_at)"></td>
-                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap" x-text="fmtDate(n.dateKey)"></td>
-                                        <td class="px-4 py-3 text-center"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap" :style="`background:${bucketOf(n.bucket).color}1f; color:${bucketOf(n.bucket).color}`" x-text="daysText(n.days)"></span></td>
-                                        <td class="px-4 py-3 text-sm text-gray-600 max-w-xs"><span class="line-clamp-2" x-text="n.productsText"></span></td>
-                                        <td class="px-4 py-3 text-right whitespace-nowrap"><span class="font-bold text-red-600" x-text="usd(n.usd)"></span><span class="block text-xs text-gray-500" x-text="bsf(n.usd * exchangeRate)"></span></td>
+                                        <td class="px-4 py-3 font-bold text-gray-800 whitespace-nowrap" x-text="n.code">
+                                        </td>
+                                        <td class="px-4 py-3"><span class="block text-sm font-medium text-gray-900"
+                                                x-text="n.customer_name"></span><span
+                                                class="block text-xs text-gray-500"
+                                                x-text="n.rif || 'Sin cédula/RIF'"></span></td>
+                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap"
+                                            x-text="fmtDateTime(n.created_at)"></td>
+                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap"
+                                            x-text="fmtDate(n.dateKey)"></td>
+                                        <td class="px-4 py-3 text-center"><span
+                                                class="inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap"
+                                                :style="`background:${bucketOf(n.bucket).color}1f; color:${bucketOf(n.bucket).color}`"
+                                                x-text="daysText(n.days)"></span></td>
+                                        <td class="px-4 py-3 text-sm text-gray-600 max-w-xs"><span class="line-clamp-2"
+                                                x-text="n.productsText"></span></td>
+                                        <td class="px-4 py-3 text-right whitespace-nowrap"><span
+                                                class="font-bold text-red-600" x-text="usd(n.usd)"></span><span
+                                                class="block text-xs text-gray-500"
+                                                x-text="bsf(n.usd * exchangeRate)"></span></td>
                                         <td class="px-4 py-3 text-right whitespace-nowrap">
-                                            <button @click="openNote(n)" class="text-sky-600 hover:text-sky-800 font-medium text-sm mr-3"><i class="fas fa-eye mr-1"></i>Ver</button>
-                                            <a :href="'ventas.html?nota=' + n.id" class="text-emerald-600 hover:text-emerald-800 font-medium text-sm"><i class="fas fa-hand-holding-usd mr-1"></i>Cobrar</a>
+                                            <button @click="openNote(n)"
+                                                class="text-sky-600 hover:text-sky-800 font-medium text-sm mr-3"><i
+                                                    class="fas fa-eye mr-1"></i>Ver</button>
+                                            <a :href="'ventas.html?nota=' + n.id"
+                                                class="text-emerald-600 hover:text-emerald-800 font-medium text-sm"><i
+                                                    class="fas fa-hand-holding-usd mr-1"></i>Cobrar</a>
                                         </td>
                                     </tr>
                                 </template>
                             </tbody>
                             <tfoot class="bg-gray-50 border-t-2 border-gray-200">
                                 <tr>
-                                    <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-gray-600">Total mostrado:</td>
-                                    <td class="px-4 py-3 text-right"><span class="font-extrabold text-gray-900" x-text="usd(rowsTotal)"></span><span class="block text-xs text-gray-500" x-text="bsf(rowsTotal * exchangeRate)"></span></td>
+                                    <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-gray-600">
+                                        Total mostrado:</td>
+                                    <td class="px-4 py-3 text-right"><span class="font-extrabold text-gray-900"
+                                            x-text="usd(rowsTotal)"></span><span class="block text-xs text-gray-500"
+                                            x-text="bsf(rowsTotal * exchangeRate)"></span></td>
                                     <td></td>
                                 </tr>
                             </tfoot>
@@ -461,58 +763,105 @@
                     </div>
                 </div>
 
-                <p class="text-center text-xs text-gray-400 mt-6"><i class="fas fa-info-circle mr-1"></i>Las notas dejan de aparecer aquí cuando se facturan. Si se facturan a crédito, la deuda pasa a Cuentas por Cobrar.</p>
+                <p class="text-center text-xs text-gray-400 mt-6"><i class="fas fa-info-circle mr-1"></i>Las notas dejan
+                    de aparecer aquí cuando se facturan. Si se facturan a crédito, la deuda pasa a Cuentas por Cobrar.
+                </p>
             </div>
         </main>
     </div>
 
     <!-- ============ Modal detalle de nota ============ -->
-    <div x-show="selectedNote" x-cloak class="modal-overlay" @click.self="selectedNote = null" @keydown.escape.window="selectedNote = null">
+    <div x-show="selectedNote" x-cloak class="modal-overlay" @click.self="selectedNote = null"
+        @keydown.escape.window="selectedNote = null">
         <template x-if="selectedNote">
             <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto" @click.stop>
-                <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10 rounded-t-2xl">
+                <div
+                    class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10 rounded-t-2xl">
                     <div>
-                        <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-truck text-sky-500 mr-2"></i><span x-text="selectedNote.code"></span></h3>
+                        <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-truck text-sky-500 mr-2"></i><span
+                                x-text="selectedNote.code"></span></h3>
                         <p class="text-xs text-gray-500">Nota de entrega pendiente de cobro</p>
                     </div>
-                    <button @click="selectedNote = null" class="text-gray-400 hover:text-gray-600 p-2"><i class="fas fa-times text-xl"></i></button>
+                    <button @click="selectedNote = null" class="text-gray-400 hover:text-gray-600 p-2"><i
+                            class="fas fa-times text-xl"></i></button>
                 </div>
                 <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between rounded-xl p-4" :style="`background:${bucketOf(selectedNote.bucket).color}14`">
+                    <div class="flex items-center justify-between rounded-xl p-4"
+                        :style="`background:${bucketOf(selectedNote.bucket).color}14`">
                         <div>
                             <p class="text-xs text-gray-500">Tiempo sin cobrar</p>
-                            <p class="text-2xl font-extrabold" :style="`color:${bucketOf(selectedNote.bucket).color}`" x-text="daysText(selectedNote.days)"></p>
-                            <p class="text-xs font-semibold" :style="`color:${bucketOf(selectedNote.bucket).color}`" x-text="bucketOf(selectedNote.bucket).short"></p>
+                            <p class="text-2xl font-extrabold" :style="`color:${bucketOf(selectedNote.bucket).color}`"
+                                x-text="daysText(selectedNote.days)"></p>
+                            <p class="text-xs font-semibold" :style="`color:${bucketOf(selectedNote.bucket).color}`"
+                                x-text="bucketOf(selectedNote.bucket).short"></p>
                         </div>
                         <div class="text-right">
                             <p class="text-xs text-gray-500">Total</p>
                             <p class="text-2xl font-extrabold text-gray-900" x-text="usd(selectedNote.usd)"></p>
-                            <p class="text-xs text-gray-500" x-text="bsf(selectedNote.usd * exchangeRate) + ' (tasa de hoy)'"></p>
+                            <p class="text-xs text-gray-500"
+                                x-text="bsf(selectedNote.usd * exchangeRate) + ' (tasa de hoy)'"></p>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Cliente</p><p class="font-semibold text-gray-900" x-text="selectedNote.customer_name"></p><p class="text-xs text-gray-500" x-text="(selectedNote.rif || 'Sin cédula/RIF') + ' · ' + (selectedNote.phone || 'Sin teléfono')"></p></div>
-                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Dirección de entrega</p><p class="font-medium text-gray-900" x-text="selectedNote.delivery_address || 'N/A'"></p></div>
-                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Emisión</p><p class="font-medium text-gray-900" x-text="fmtDateTime(selectedNote.created_at)"></p></div>
-                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Fecha de entrega</p><p class="font-medium text-gray-900" x-text="fmtDate(selectedNote.dateKey)"></p></div>
-                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Chofer / Despachador</p><p class="font-medium text-gray-900" x-text="selectedNote.driver_name || 'N/A'"></p></div>
-                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Atendido por</p><p class="font-medium text-gray-900" x-text="selectedNote.created_by_name || 'N/A'"></p></div>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-xs text-gray-500">Cliente</p>
+                            <p class="font-semibold text-gray-900" x-text="selectedNote.customer_name"></p>
+                            <p class="text-xs text-gray-500"
+                                x-text="(selectedNote.rif || 'Sin cédula/RIF') + ' · ' + (selectedNote.phone || 'Sin teléfono')">
+                            </p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-xs text-gray-500">Dirección de entrega</p>
+                            <p class="font-medium text-gray-900" x-text="selectedNote.delivery_address || 'N/A'"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-xs text-gray-500">Emisión</p>
+                            <p class="font-medium text-gray-900" x-text="fmtDateTime(selectedNote.created_at)"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-xs text-gray-500">Fecha de entrega</p>
+                            <p class="font-medium text-gray-900" x-text="fmtDate(selectedNote.dateKey)"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-xs text-gray-500">Chofer / Despachador</p>
+                            <p class="font-medium text-gray-900" x-text="selectedNote.driver_name || 'N/A'"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-xs text-gray-500">Atendido por</p>
+                            <p class="font-medium text-gray-900" x-text="selectedNote.created_by_name || 'N/A'"></p>
+                        </div>
                     </div>
                     <div class="border rounded-xl overflow-hidden">
                         <table class="w-full text-sm">
-                            <thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr><th class="px-3 py-2 text-left">Producto</th><th class="px-3 py-2 text-right">Cant.</th><th class="px-3 py-2 text-right">Precio</th><th class="px-3 py-2 text-right">Total</th></tr></thead>
+                            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                                <tr>
+                                    <th class="px-3 py-2 text-left">Producto</th>
+                                    <th class="px-3 py-2 text-right">Cant.</th>
+                                    <th class="px-3 py-2 text-right">Precio</th>
+                                    <th class="px-3 py-2 text-right">Total</th>
+                                </tr>
+                            </thead>
                             <tbody class="divide-y">
                                 <template x-for="(it, i) in selectedNote.items" :key="i">
-                                    <tr><td class="px-3 py-2 text-gray-800" x-text="it.product_name"></td><td class="px-3 py-2 text-right text-gray-600" x-text="qtyText(it)"></td><td class="px-3 py-2 text-right text-gray-600" x-text="usd(it.unit_price)"></td><td class="px-3 py-2 text-right font-semibold" x-text="usd(it.total)"></td></tr>
+                                    <tr>
+                                        <td class="px-3 py-2 text-gray-800" x-text="it.product_name"></td>
+                                        <td class="px-3 py-2 text-right text-gray-600" x-text="qtyText(it)"></td>
+                                        <td class="px-3 py-2 text-right text-gray-600" x-text="usd(it.unit_price)"></td>
+                                        <td class="px-3 py-2 text-right font-semibold" x-text="usd(it.total)"></td>
+                                    </tr>
                                 </template>
                             </tbody>
                         </table>
                     </div>
-                    <p x-show="selectedNote.notes" class="text-sm text-gray-600 bg-amber-50 rounded-lg p-3"><i class="fas fa-sticky-note text-amber-500 mr-2"></i><span x-text="selectedNote.notes"></span></p>
+                    <p x-show="selectedNote.notes" class="text-sm text-gray-600 bg-amber-50 rounded-lg p-3"><i
+                            class="fas fa-sticky-note text-amber-500 mr-2"></i><span x-text="selectedNote.notes"></span>
+                    </p>
                 </div>
                 <div class="px-6 py-4 border-t bg-gray-50 rounded-b-2xl flex justify-end gap-3 sticky bottom-0">
                     <button @click="selectedNote = null" class="px-4 py-2 text-gray-600">Cerrar</button>
-                    <a :href="'ventas.html?nota=' + selectedNote.id" class="px-5 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-semibold"><i class="fas fa-file-invoice-dollar mr-2"></i>Cobrar en Ventas</a>
+                    <a :href="'ventas.html?nota=' + selectedNote.id"
+                        class="px-5 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-semibold"><i
+                            class="fas fa-file-invoice-dollar mr-2"></i>Cobrar en Ventas</a>
                 </div>
             </div>
         </template>
@@ -554,10 +903,10 @@
         };
         // Rangos de antigüedad (días desde la fecha de entrega). Se pueden ajustar aquí.
         const AGING = [
-            { key: 'b1', min: 0,  max: 7,        label: '0 – 7 días',     short: 'Reciente',    color: '#10b981' },
-            { key: 'b2', min: 8,  max: 15,       label: '8 – 15 días',    short: 'Atención',    color: '#f59e0b' },
-            { key: 'b3', min: 16, max: 30,       label: '16 – 30 días',   short: 'Seguimiento', color: '#f97316' },
-            { key: 'b4', min: 31, max: 60,       label: '31 – 60 días',   short: 'Crítico',     color: '#ef4444' },
+            { key: 'b1', min: 0, max: 7, label: '0 – 7 días', short: 'Reciente', color: '#10b981' },
+            { key: 'b2', min: 8, max: 15, label: '8 – 15 días', short: 'Atención', color: '#f59e0b' },
+            { key: 'b3', min: 16, max: 30, label: '16 – 30 días', short: 'Seguimiento', color: '#f97316' },
+            { key: 'b4', min: 31, max: 60, label: '31 – 60 días', short: 'Crítico', color: '#ef4444' },
             { key: 'b5', min: 61, max: Infinity, label: 'Más de 60 días', short: 'Muy crítico', color: '#991b1b' }
         ];
         const CRITICAL_DAYS = 30; // "Atrasadas" = más de estos días sin cobrar
@@ -1037,7 +1386,7 @@
                         });
                         const agStart = kpiStart + kpis.length + 2;
                         ws1.getCell(agStart - 1, 1).value = 'Antigüedad de lo entregado sin cobrar'; ws1.getCell(agStart - 1, 1).font = { bold: true, size: 11, color: { argb: DARK } };
-                        const agHead = ws1.getRow(agStart); ['Rango', 'Estado', 'Notas', 'Clientes', 'Monto $', 'Monto Bs.', '% del total'].forEach((h, i) => { agHead.getCell(i + 1).value = h; }); styleHeader(agHead);
+                        const agHead = ws1.getRow(agStart);['Rango', 'Estado', 'Notas', 'Clientes', 'Monto $', 'Monto Bs.', '% del total'].forEach((h, i) => { agHead.getCell(i + 1).value = h; }); styleHeader(agHead);
                         d.aging.forEach((a, i) => {
                             const r = ws1.getRow(agStart + 1 + i);
                             r.values = [a.label, a.short, a.count, a.customers, a.total, a.total * rate, a.pct / 100];
@@ -1055,7 +1404,7 @@
                         const ws2 = wb.addWorksheet('Por cliente'); setup(ws2);
                         ws2.columns = [{ width: 6 }, { width: 34 }, { width: 16 }, { width: 18 }, { width: 9 }, { width: 16 }, { width: 14 }, { width: 18 }, { width: 14 }, { width: 18 }, { width: 22 }];
                         titleBlock(ws2, 'DEUDA POR CLIENTE', 11);
-                        const h2 = ws2.getRow(5); ['#', 'Cliente', 'Cédula/RIF', 'Teléfono', 'Notas', 'Primera entrega', 'Días sin cobrar', 'Estado', 'Prom. ponderado (días)', 'Total $', 'Total Bs.'].forEach((h, i) => { h2.getCell(i + 1).value = h; }); styleHeader(h2);
+                        const h2 = ws2.getRow(5);['#', 'Cliente', 'Cédula/RIF', 'Teléfono', 'Notas', 'Primera entrega', 'Días sin cobrar', 'Estado', 'Prom. ponderado (días)', 'Total $', 'Total Bs.'].forEach((h, i) => { h2.getCell(i + 1).value = h; }); styleHeader(h2);
                         d.customers.forEach((c, i) => {
                             const r = ws2.getRow(6 + i);
                             r.values = [i + 1, c.name, c.rif || '', c.phone || '', c.count, fmtDate(c.oldestDate), c.oldest, bucketOf(c.bucket).short, c.avg, c.total, c.total * rate];
@@ -1073,13 +1422,13 @@
                         const ws3 = wb.addWorksheet('Notas'); setup(ws3);
                         ws3.columns = [{ width: 14 }, { width: 32 }, { width: 16 }, { width: 20 }, { width: 14 }, { width: 14 }, { width: 18 }, { width: 50 }, { width: 14 }, { width: 18 }, { width: 24 }];
                         titleBlock(ws3, 'DETALLE DE NOTAS DE ENTREGA PENDIENTES', 11);
-                        const h3 = ws3.getRow(5); ['N° Nota', 'Cliente', 'Cédula/RIF', 'Emisión', 'Entrega', 'Días sin cobrar', 'Estado', 'Productos', 'Total $', 'Total Bs.', 'Dirección de entrega'].forEach((h, i) => { h3.getCell(i + 1).value = h; }); styleHeader(h3);
+                        const h3 = ws3.getRow(5);['N° Nota', 'Cliente', 'Cédula/RIF', 'Emisión', 'Entrega', 'Días sin cobrar', 'Estado', 'Productos', 'Total $', 'Total Bs.', 'Dirección de entrega'].forEach((h, i) => { h3.getCell(i + 1).value = h; }); styleHeader(h3);
                         const sorted = d.customers.flatMap(c => c.notes);
                         sorted.forEach((n, i) => {
                             const r = ws3.getRow(6 + i);
                             r.values = [n.code, n.customer_name, n.rif || '', fmtDateTime(n.created_at), fmtDate(n.dateKey), n.days, bucketOf(n.bucket).short, n.productsText, n.usd, n.usd * rate, n.delivery_address || ''];
                             r.getCell(9).numFmt = USD; r.getCell(10).numFmt = BS; r.getCell(9).font = { bold: true };
-                            r.getCell(1).font = { bold: true }; [5, 6, 7].forEach(k => { r.getCell(k).alignment = { horizontal: 'center' }; });
+                            r.getCell(1).font = { bold: true };[5, 6, 7].forEach(k => { r.getCell(k).alignment = { horizontal: 'center' }; });
                             r.getCell(6).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(bucketOf(n.bucket).color) } }; r.getCell(6).font = { bold: true, color: { argb: 'FFFFFFFF' } };
                             r.getCell(8).alignment = { wrapText: true, vertical: 'top' }; r.getCell(11).alignment = { wrapText: true, vertical: 'top' };
                             r.eachCell(cell => { cell.border = border; if (!cell.alignment) cell.alignment = { vertical: 'top' }; });
@@ -1093,7 +1442,7 @@
                         const ws4 = wb.addWorksheet('Productos'); setup(ws4);
                         ws4.columns = [{ width: 14 }, { width: 32 }, { width: 14 }, { width: 14 }, { width: 38 }, { width: 14 }, { width: 14 }, { width: 16 }];
                         titleBlock(ws4, 'PRODUCTOS ENTREGADOS SIN COBRAR', 8);
-                        const h4 = ws4.getRow(5); ['N° Nota', 'Cliente', 'Entrega', 'Días sin cobrar', 'Producto', 'Cantidad', 'Precio $', 'Total $'].forEach((h, i) => { h4.getCell(i + 1).value = h; }); styleHeader(h4);
+                        const h4 = ws4.getRow(5);['N° Nota', 'Cliente', 'Entrega', 'Días sin cobrar', 'Producto', 'Cantidad', 'Precio $', 'Total $'].forEach((h, i) => { h4.getCell(i + 1).value = h; }); styleHeader(h4);
                         let rr = 6;
                         sorted.forEach(n => n.items.forEach(it => {
                             const r = ws4.getRow(rr++);
