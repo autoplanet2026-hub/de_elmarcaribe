@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D' La Mar Caribe - Notas de Entrega por Cobrar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.4/dist/umd/supabase.min.js"></script>
+
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- jsPDF + AutoTable (PDF) y ExcelJS (Excel) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%); }
+
+        .sidebar-mobile { transform: translateX(-100%); transition: transform 0.3s ease-in-out; }
+        .sidebar-mobile.open { transform: translateX(0); }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 39; }
+        .sidebar-overlay.show { display: block; }
+        @media (min-width: 1024px) {
+            .sidebar-mobile { transform: translateX(0) !important; }
+            .sidebar-overlay { display: none !important; }
+            .menu-toggle { display: none !important; }
+        }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+
+        .swal2-popup { font-family: 'Inter', sans-serif !important; border-radius: 16px !important; padding: 2rem !important; }
+        .swal2-title { font-size: 1.4rem !important; font-weight: 700 !important; color: #1f2937 !important; }
+        .swal2-confirm { background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%) !important; border: none !important; border-radius: 12px !important; font-weight: 600 !important; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3) !important; }
+        .swal2-cancel { background: #f3f4f6 !important; color: #4b5563 !important; border: none !important; border-radius: 12px !important; font-weight: 600 !important; }
+
+        /* ---------- Indicador EN VIVO ---------- */
+        @keyframes live-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+        .live-ping { animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+        @keyframes flash-update { 0% { background-color: rgba(14, 165, 233, 0.18); } 100% { background-color: transparent; } }
+        .flash-update { animation: flash-update 1.4s ease-out 1; }
+
+        /* ---------- Tarjetas y filas ---------- */
+        .kpi-card { position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(15, 23, 42, .25); }
+        .kpi-card .kpi-glow { position: absolute; right: -28px; top: -28px; width: 110px; height: 110px; border-radius: 9999px; opacity: .12; }
+        .cust-card { transition: box-shadow .2s ease, transform .2s ease; }
+        .cust-card:hover { box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .3); }
+        .days-pill { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 74px; padding: 6px 10px; border-radius: 12px; line-height: 1.1; }
+        .aging-seg { transition: width .8s cubic-bezier(.22, 1, .36, 1); }
+        .chev { transition: transform .2s ease; }
+        .chev.open { transform: rotate(180deg); }
+        .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+
+<body class="bg-gray-50" x-data="notasCobrarApp()" x-init="init()">
+
+    <!-- Overlay para móvil -->
+    <div class="sidebar-overlay" :class="{ 'show': mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar-mobile fixed left-0 top-0 h-full w-64 gradient-bg text-white z-40 lg:block"
+        :class="{ 'open': mobileMenuOpen }">
+        <div class="p-6">
+            <div class="mb-6">
+                <div class="flex items-center space-x-3 mb-3">
+                    <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logo.png"
+                        alt="D' La Mar Caribe" class="mx-auto mb-4 h-20 w-auto">
+                    <div>
+                        <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
+                        <p class="text-xs text-blue-200">Sistema de Gestión</p>
+                    </div>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-lg px-3 py-2">
+                    <p class="text-xs text-blue-200 mb-0.5">Sucursal</p>
+                    <p class="font-semibold text-sm" x-text="selectedBranch === 'all' ? 'Consolidado' : 'Principal'"></p>
+                </div>
+            </div>
+
+            <nav class="space-y-2">
+                <a href="index.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-home w-5"></i><span>Dashboard</span></a>
+                <a href="ventas.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-shopping-cart w-5"></i><span>Ventas</span></a>
+                <a href="notas-por-cobrar.html" class="flex items-center space-x-3 px-4 py-3 bg-white bg-opacity-20 rounded-lg"><i class="fas fa-truck w-5"></i><span class="font-medium">Notas por Cobrar</span></a>
+                <a href="cuentas-cobrar.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-file-invoice-dollar w-5"></i><span>Cuentas por Cobrar</span></a>
+                <a href="clientes.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-users w-5"></i><span>Clientes</span></a>
+                <a href="inventario.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-boxes w-5"></i><span>Inventario</span></a>
+                <a href="gastos.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-receipt w-5"></i><span>Gastos</span></a>
+                <a href="usuarios.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-user-cog w-5"></i><span>Usuarios</span></a>
+                <a href="reportes.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-chart-line w-5"></i><span>Reportes</span></a>
+                <a href="resumen-diario.html" class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i class="fas fa-file-alt w-5"></i><span>Resumen Diario</span></a>
+            </nav>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-black bg-opacity-20">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center font-bold" x-text="userInitials"></div>
+                <div>
+                    <p class="text-sm font-medium" x-text="userName || 'Usuario'"></p>
+                    <p class="text-xs text-blue-200 capitalize" x-text="userRole || 'Cargando...'"></p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64 min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b px-4 sm:px-6 py-4 flex justify-between items-center sticky top-0 z-30">
+            <div class="flex items-center space-x-4">
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="menu-toggle lg:hidden text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800">Notas de Entrega por Cobrar</h2>
+                    <p class="text-xs sm:text-sm text-gray-500" x-text="'Mercancía entregada pendiente de cobro - ' + fmtLong(new Date())"></p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Estado en vivo -->
+                <div class="hidden md:flex items-center px-3 py-2 rounded-lg" :class="live ? 'bg-emerald-50' : 'bg-amber-50'" :title="live ? 'Conectado: los cambios aparecen al instante' : 'Se actualiza automáticamente cada minuto'">
+                    <span class="relative flex h-2.5 w-2.5 mr-2">
+                        <span x-show="live" class="live-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5" :class="live ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+                    </span>
+                    <span class="text-xs font-bold tracking-wide" :class="live ? 'text-emerald-700' : 'text-amber-700'" x-text="live ? 'EN VIVO' : 'AUTOMÁTICO'"></span>
+                    <span class="text-xs text-gray-500 ml-2" x-text="updatedText"></span>
+                </div>
+
+                <!-- Sucursal (solo admin con varias sucursales) -->
+                <div x-show="userRole === 'admin' && availableBranches.length > 1" class="hidden lg:block">
+                    <select x-model="selectedBranch" @change="load()" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                        <option value="all">🌐 Todas las sucursales</option>
+                        <template x-for="branch in availableBranches" :key="branch">
+                            <option :value="branch" x-text="branch.charAt(0).toUpperCase() + branch.slice(1)"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <div class="hidden lg:flex items-center bg-blue-50 px-3 py-2 rounded-lg">
+                    <i class="fas fa-exchange-alt text-blue-600 mr-2"></i>
+                    <span class="text-sm text-gray-600">Tasa:</span>
+                    <span class="text-sm font-bold text-blue-600 ml-1" x-text="'Bs. ' + money(exchangeRate)"></span>
+                </div>
+                <button @click="load()" class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-600" title="Actualizar ahora">
+                    <i class="fas fa-sync-alt sm:mr-2" :class="refreshing ? 'fa-spin' : ''"></i><span class="hidden sm:inline">Actualizar</span>
+                </button>
+                <button onclick="logout()" class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-red-600">
+                    <i class="fas fa-sign-out-alt sm:mr-2"></i><span class="hidden sm:inline">Salir</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="p-4 sm:p-6">
+            <div x-show="loading" class="text-center py-20">
+                <i class="fas fa-circle-notch fa-spin text-4xl text-blue-500"></i>
+                <p class="mt-4 text-gray-600">Cargando notas de entrega...</p>
+            </div>
+
+            <div x-show="!loading" x-cloak>
+
+                <!-- ============ KPIs ============ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6">
+                    <!-- Total por cobrar -->
+                    <div class="kpi-card bg-white rounded-2xl shadow-sm p-5 border-l-4 border-red-500">
+                        <div class="kpi-glow bg-red-500"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Total por cobrar</p>
+                                <p class="text-3xl font-extrabold text-gray-900" x-text="usd(portfolio.total)"></p>
+                                <p class="text-xs text-gray-500 mt-1" x-text="bsf(portfolio.total * exchangeRate)"></p>
+                                <p class="text-xs text-red-600 font-medium mt-2"><i class="fas fa-file-signature mr-1"></i><span x-text="portfolio.notes + ' nota(s) · ' + portfolio.customers + ' cliente(s)'"></span></p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center"><i class="fas fa-hand-holding-usd text-red-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                    <!-- Antigüedad -->
+                    <div class="kpi-card bg-white rounded-2xl shadow-sm p-5 border-l-4 border-amber-500">
+                        <div class="kpi-glow bg-amber-500"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Entrega más antigua</p>
+                                <p class="text-3xl font-extrabold text-gray-900"><span x-text="portfolio.oldest"></span> <span class="text-base font-semibold text-gray-500" x-text="portfolio.oldest === 1 ? 'día' : 'días'"></span></p>
+                                <p class="text-xs text-gray-500 mt-1 truncate max-w-[220px]" x-text="portfolio.oldestName || '—'"></p>
+                                <p class="text-xs text-amber-600 font-medium mt-2"><i class="fas fa-hourglass-half mr-1"></i>Promedio ponderado: <span x-text="portfolio.avg + ' días'"></span></p>
+                            </div>
+                            <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center"><i class="fas fa-hourglass-half text-amber-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                    <!-- Críticas -->
+                    <div class="kpi-card bg-white rounded-2xl shadow-sm p-5 border-l-4 border-orange-600">
+                        <div class="kpi-glow bg-orange-600"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Atrasadas (+<span x-text="CRITICAL_DAYS"></span> días)</p>
+                                <p class="text-3xl font-extrabold text-gray-900" x-text="usd(portfolio.criticalTotal)"></p>
+                                <p class="text-xs text-gray-500 mt-1" x-text="bsf(portfolio.criticalTotal * exchangeRate)"></p>
+                                <p class="text-xs text-orange-700 font-medium mt-2"><i class="fas fa-exclamation-triangle mr-1"></i><span x-text="portfolio.criticalNotes + ' nota(s) · ' + portfolio.criticalCustomers + ' cliente(s)'"></span></p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center"><i class="fas fa-exclamation-triangle text-orange-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                    <!-- Cobradas este mes -->
+                    <div class="kpi-card bg-white rounded-2xl shadow-sm p-5 border-l-4 border-green-500">
+                        <div class="kpi-glow bg-green-500"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Cobradas este mes</p>
+                                <p class="text-3xl font-extrabold text-gray-900" x-text="usd(paidMonth.total)"></p>
+                                <p class="text-xs text-gray-500 mt-1" x-text="bsf(paidMonth.total * exchangeRate)"></p>
+                                <p class="text-xs text-green-600 font-medium mt-2"><i class="fas fa-check-circle mr-1"></i><span x-text="paidMonth.count + ' nota(s) facturada(s)'"></span></p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center"><i class="fas fa-check-circle text-green-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ Antigüedad ============ -->
+                <div class="bg-white rounded-2xl shadow-sm p-5 mb-6" x-show="portfolio.notes > 0">
+                    <div class="flex items-start justify-between mb-4 flex-wrap gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-gray-800"><i class="fas fa-chart-bar text-sky-500 mr-2"></i>Antigüedad de lo entregado sin cobrar</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Días transcurridos desde la fecha de entrega. Toca un rango para filtrar la lista.</p>
+                        </div>
+                        <button x-show="filters.bucket" @click="setBucket('')" class="text-xs px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full font-medium">
+                            <i class="fas fa-times mr-1"></i>Quitar filtro de antigüedad
+                        </button>
+                    </div>
+                    <div class="flex h-5 rounded-full overflow-hidden bg-gray-100 mb-4">
+                        <template x-for="b in agingSummary" :key="'seg' + b.key">
+                            <div x-show="b.total > 0" class="aging-seg cursor-pointer" :style="`width:${b.pct}%; background:${b.color}`"
+                                :title="b.label + ': ' + usd(b.total)" @click="setBucket(b.key)"></div>
+                        </template>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <template x-for="b in agingSummary" :key="'chip' + b.key">
+                            <button @click="setBucket(b.key)" class="text-left rounded-xl border p-3 transition hover:shadow-md bg-white"
+                                :style="filters.bucket === b.key ? `border-color:${b.color}; box-shadow: 0 0 0 2px ${b.color}33` : ''" :class="b.count === 0 ? 'opacity-60' : ''">
+                                <div class="flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full mr-2" :style="`background:${b.color}`"></span>
+                                    <span class="text-xs font-semibold text-gray-600" x-text="b.label"></span>
+                                </div>
+                                <p class="text-lg font-bold text-gray-900 mt-1" x-text="usd(b.total)"></p>
+                                <p class="text-xs text-gray-500"><span x-text="b.count"></span> nota(s) · <span x-text="b.customers"></span> cliente(s)</p>
+                                <p class="text-[11px] font-semibold mt-1" :style="`color:${b.color}`" x-text="b.short"></p>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- ============ Barra de herramientas ============ -->
+                <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
+                    <div class="flex flex-col xl:flex-row xl:items-end gap-3">
+                        <div class="flex-1">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                                <input type="text" x-model="filters.search" @input="applyFilters()" placeholder="Cliente, cédula/RIF, teléfono o N° de nota (NE-000012)..."
+                                    class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                        <div class="xl:w-56">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ordenar por</label>
+                            <select x-model="filters.sort" @change="applyFilters()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="oldest">Más antiguas primero</option>
+                                <option value="amount">Mayor monto</option>
+                                <option value="count">Más notas</option>
+                                <option value="name">Nombre (A-Z)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Vista</label>
+                            <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-gray-50">
+                                <button @click="view = 'clientes'" class="px-4 py-2 text-sm font-medium transition" :class="view === 'clientes' ? 'bg-sky-500 text-white' : 'text-gray-600 hover:bg-gray-100'"><i class="fas fa-users mr-1.5"></i>Por cliente</button>
+                                <button @click="view = 'notas'" class="px-4 py-2 text-sm font-medium transition" :class="view === 'notas' ? 'bg-sky-500 text-white' : 'text-gray-600 hover:bg-gray-100'"><i class="fas fa-list mr-1.5"></i>Por nota</button>
+                            </div>
+                        </div>
+                        <button @click="resetFilters()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 whitespace-nowrap"><i class="fas fa-undo mr-2"></i>Limpiar</button>
+
+                        <!-- Reportes -->
+                        <div class="relative" @click.outside="exportMenu = false">
+                            <button @click="exportMenu = !exportMenu" class="w-full px-4 py-2 bg-gradient-to-r from-sky-500 to-cyan-500 text-white rounded-lg hover:from-sky-600 hover:to-cyan-600 whitespace-nowrap font-medium shadow-sm">
+                                <i class="fas fa-file-export mr-2"></i>Reportes<i class="fas fa-chevron-down ml-2 text-xs"></i>
+                            </button>
+                            <div x-show="exportMenu" x-cloak x-transition class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 z-30 overflow-hidden">
+                                <button @click="exportMenu = false; exportPDF('resumen')" class="w-full flex items-center px-4 py-3 hover:bg-red-50 text-left">
+                                    <span class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mr-3"><i class="fas fa-file-pdf"></i></span>
+                                    <span><span class="block text-sm font-semibold text-gray-800">PDF · Resumen por cliente</span><span class="block text-xs text-gray-500">Indicadores, antigüedad y deuda por cliente</span></span>
+                                </button>
+                                <button @click="exportMenu = false; exportPDF('detalle')" class="w-full flex items-center px-4 py-3 hover:bg-red-50 text-left border-t border-gray-100">
+                                    <span class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mr-3"><i class="fas fa-file-pdf"></i></span>
+                                    <span><span class="block text-sm font-semibold text-gray-800">PDF · Detalle por nota</span><span class="block text-xs text-gray-500">Cada nota agrupada por cliente</span></span>
+                                </button>
+                                <button @click="exportMenu = false; exportExcel()" class="w-full flex items-center px-4 py-3 hover:bg-green-50 text-left border-t border-gray-100">
+                                    <span class="w-9 h-9 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-3"><i class="fas fa-file-excel"></i></span>
+                                    <span><span class="block text-sm font-semibold text-gray-800">Excel · Reporte completo</span><span class="block text-xs text-gray-500">4 hojas: resumen, clientes, notas y productos</span></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center flex-wrap gap-2 text-xs text-gray-500">
+                        <i class="fas fa-list-ol"></i>
+                        <span>Mostrando <strong x-text="rows.length"></strong> de <strong x-text="allRows.length"></strong> notas · <strong x-text="customersList.length"></strong> cliente(s)</span>
+                        <span x-show="isFiltered" class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full font-semibold"><i class="fas fa-filter mr-1"></i>Filtrado</span>
+                        <template x-if="view === 'clientes' && customersList.length > 0">
+                            <span class="ml-auto flex items-center gap-3">
+                                <button @click="expandAll(true)" class="text-sky-600 hover:text-sky-800 font-medium"><i class="fas fa-expand-alt mr-1"></i>Expandir todo</button>
+                                <button @click="expandAll(false)" class="text-sky-600 hover:text-sky-800 font-medium"><i class="fas fa-compress-alt mr-1"></i>Contraer todo</button>
+                            </span>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- ============ Estado vacío ============ -->
+                <div x-show="rows.length === 0" class="bg-white rounded-2xl shadow-sm py-16 text-center">
+                    <template x-if="allRows.length === 0">
+                        <div>
+                            <div class="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4"><i class="fas fa-check text-4xl text-green-600"></i></div>
+                            <p class="text-xl font-bold text-gray-800">¡Todo al día!</p>
+                            <p class="text-sm text-gray-500 mt-1">No hay notas de entrega pendientes por cobrar.</p>
+                        </div>
+                    </template>
+                    <template x-if="allRows.length > 0">
+                        <div>
+                            <i class="fas fa-inbox text-5xl mb-3 text-gray-300"></i>
+                            <p class="text-lg font-medium text-gray-700">No se encontraron notas</p>
+                            <p class="text-sm text-gray-500 mt-1">Intenta ajustar la búsqueda o los filtros.</p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- ============ Vista por cliente ============ -->
+                <div x-show="view === 'clientes' && rows.length > 0">
+                    <template x-for="c in customersList" :key="c.id">
+                        <div class="cust-card bg-white rounded-2xl shadow-sm mb-3 overflow-hidden border border-gray-100" :style="`border-left: 6px solid ${bucketOf(c.bucket).color}`">
+                            <div class="p-4 flex flex-col lg:flex-row lg:items-center gap-4 cursor-pointer" @click="toggle(c.id)">
+                                <!-- Cliente -->
+                                <div class="flex items-center flex-1 min-w-0">
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-white mr-3 flex-shrink-0" :style="`background:${bucketOf(c.bucket).color}`" x-text="initials(c.name)"></div>
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-gray-900 truncate" x-text="c.name"></p>
+                                        <p class="text-xs text-gray-500"><span x-text="c.rif || 'Sin cédula/RIF'"></span><span class="mx-1.5">·</span><i class="fas fa-phone-alt mr-1"></i><span x-text="c.phone || 'Sin teléfono'"></span></p>
+                                        <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-calendar-day mr-1"></i>Primera entrega sin cobrar: <strong x-text="fmtDate(c.oldestDate)"></strong></p>
+                                    </div>
+                                </div>
+                                <!-- Notas -->
+                                <div class="flex lg:flex-col items-center lg:items-start gap-2 lg:gap-0 lg:w-28">
+                                    <p class="text-2xl font-extrabold text-gray-800 leading-none" x-text="c.count"></p>
+                                    <p class="text-xs text-gray-500" x-text="c.count === 1 ? 'nota pendiente' : 'notas pendientes'"></p>
+                                </div>
+                                <!-- Días -->
+                                <div class="lg:w-32 flex lg:justify-center">
+                                    <div class="days-pill" :style="`background:${bucketOf(c.bucket).color}1f; color:${bucketOf(c.bucket).color}`">
+                                        <span class="text-xl font-extrabold" x-text="c.oldest === 0 ? 'HOY' : c.oldest"></span>
+                                        <span x-show="c.oldest > 0" class="text-[11px] font-semibold uppercase tracking-wide" x-text="c.oldest === 1 ? 'día' : 'días'"></span>
+                                    </div>
+                                </div>
+                                <!-- Monto -->
+                                <div class="lg:w-40 lg:text-right">
+                                    <p class="text-xl font-extrabold text-red-600" x-text="usd(c.total)"></p>
+                                    <p class="text-xs text-gray-500" x-text="bsf(c.total * exchangeRate)"></p>
+                                </div>
+                                <!-- Acciones -->
+                                <div class="flex items-center gap-2 lg:justify-end" @click.stop>
+                                    <button @click="remind(c)" class="px-3 py-2 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg text-sm font-semibold" title="Enviar recordatorio por WhatsApp"><i class="fab fa-whatsapp mr-1"></i><span class="hidden xl:inline">Recordar</span></button>
+                                    <a :href="'ventas.html?notas_cliente=' + c.id" class="px-3 py-2 bg-sky-500 text-white hover:bg-sky-600 rounded-lg text-sm font-semibold" title="Cobrar y facturar estas notas en Ventas"><i class="fas fa-file-invoice-dollar mr-1"></i><span class="hidden xl:inline">Cobrar</span></a>
+                                    <button @click="toggle(c.id)" class="w-9 h-9 rounded-lg hover:bg-gray-100 text-gray-500"><i class="fas fa-chevron-down chev" :class="isOpen(c.id) ? 'open' : ''"></i></button>
+                                </div>
+                            </div>
+                            <!-- Detalle de notas -->
+                            <div x-show="isOpen(c.id)" x-transition.opacity class="border-t border-gray-100 bg-gray-50/60">
+                                <div class="overflow-x-auto scroll-thin">
+                                    <table class="w-full text-sm">
+                                        <thead>
+                                            <tr class="text-xs uppercase tracking-wider text-gray-500">
+                                                <th class="px-4 py-2 text-left">N° Nota</th>
+                                                <th class="px-4 py-2 text-left">Emisión</th>
+                                                <th class="px-4 py-2 text-left">Entrega</th>
+                                                <th class="px-4 py-2 text-center">Sin cobrar</th>
+                                                <th class="px-4 py-2 text-left">Productos</th>
+                                                <th class="px-4 py-2 text-right">Total</th>
+                                                <th class="px-4 py-2 text-right"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-100">
+                                            <template x-for="n in c.notes" :key="n.id">
+                                                <tr class="hover:bg-white">
+                                                    <td class="px-4 py-3 font-bold text-gray-800 whitespace-nowrap" x-text="n.code"></td>
+                                                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap" x-text="fmtDateTime(n.created_at)"></td>
+                                                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap" x-text="fmtDate(n.dateKey)"></td>
+                                                    <td class="px-4 py-3 text-center"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap" :style="`background:${bucketOf(n.bucket).color}1f; color:${bucketOf(n.bucket).color}`" x-text="daysText(n.days)"></span></td>
+                                                    <td class="px-4 py-3 text-gray-600 max-w-xs"><span class="line-clamp-2" x-text="n.productsText"></span></td>
+                                                    <td class="px-4 py-3 text-right whitespace-nowrap"><span class="font-bold text-gray-900" x-text="usd(n.usd)"></span><span class="block text-xs text-gray-500" x-text="bsf(n.usd * exchangeRate)"></span></td>
+                                                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                                                        <button @click="openNote(n)" class="text-sky-600 hover:text-sky-800 font-medium text-sm mr-3"><i class="fas fa-eye mr-1"></i>Ver</button>
+                                                        <a :href="'ventas.html?nota=' + n.id" class="text-emerald-600 hover:text-emerald-800 font-medium text-sm"><i class="fas fa-hand-holding-usd mr-1"></i>Cobrar</a>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- ============ Vista por nota ============ -->
+                <div x-show="view === 'notas' && rows.length > 0" class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto scroll-thin">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr class="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th class="px-4 py-3 text-left">N° Nota</th>
+                                    <th class="px-4 py-3 text-left">Cliente</th>
+                                    <th class="px-4 py-3 text-left">Emisión</th>
+                                    <th class="px-4 py-3 text-left">Entrega</th>
+                                    <th class="px-4 py-3 text-center">Sin cobrar</th>
+                                    <th class="px-4 py-3 text-left">Productos</th>
+                                    <th class="px-4 py-3 text-right">Total</th>
+                                    <th class="px-4 py-3 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <template x-for="n in rows" :key="n.id">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 font-bold text-gray-800 whitespace-nowrap" x-text="n.code"></td>
+                                        <td class="px-4 py-3"><span class="block text-sm font-medium text-gray-900" x-text="n.customer_name"></span><span class="block text-xs text-gray-500" x-text="n.rif || 'Sin cédula/RIF'"></span></td>
+                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap" x-text="fmtDateTime(n.created_at)"></td>
+                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap" x-text="fmtDate(n.dateKey)"></td>
+                                        <td class="px-4 py-3 text-center"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap" :style="`background:${bucketOf(n.bucket).color}1f; color:${bucketOf(n.bucket).color}`" x-text="daysText(n.days)"></span></td>
+                                        <td class="px-4 py-3 text-sm text-gray-600 max-w-xs"><span class="line-clamp-2" x-text="n.productsText"></span></td>
+                                        <td class="px-4 py-3 text-right whitespace-nowrap"><span class="font-bold text-red-600" x-text="usd(n.usd)"></span><span class="block text-xs text-gray-500" x-text="bsf(n.usd * exchangeRate)"></span></td>
+                                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                                            <button @click="openNote(n)" class="text-sky-600 hover:text-sky-800 font-medium text-sm mr-3"><i class="fas fa-eye mr-1"></i>Ver</button>
+                                            <a :href="'ventas.html?nota=' + n.id" class="text-emerald-600 hover:text-emerald-800 font-medium text-sm"><i class="fas fa-hand-holding-usd mr-1"></i>Cobrar</a>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                            <tfoot class="bg-gray-50 border-t-2 border-gray-200">
+                                <tr>
+                                    <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-gray-600">Total mostrado:</td>
+                                    <td class="px-4 py-3 text-right"><span class="font-extrabold text-gray-900" x-text="usd(rowsTotal)"></span><span class="block text-xs text-gray-500" x-text="bsf(rowsTotal * exchangeRate)"></span></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <p class="text-center text-xs text-gray-400 mt-6"><i class="fas fa-info-circle mr-1"></i>Las notas dejan de aparecer aquí cuando se facturan. Si se facturan a crédito, la deuda pasa a Cuentas por Cobrar.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============ Modal detalle de nota ============ -->
+    <div x-show="selectedNote" x-cloak class="modal-overlay" @click.self="selectedNote = null" @keydown.escape.window="selectedNote = null">
+        <template x-if="selectedNote">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto" @click.stop>
+                <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10 rounded-t-2xl">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-truck text-sky-500 mr-2"></i><span x-text="selectedNote.code"></span></h3>
+                        <p class="text-xs text-gray-500">Nota de entrega pendiente de cobro</p>
+                    </div>
+                    <button @click="selectedNote = null" class="text-gray-400 hover:text-gray-600 p-2"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between rounded-xl p-4" :style="`background:${bucketOf(selectedNote.bucket).color}14`">
+                        <div>
+                            <p class="text-xs text-gray-500">Tiempo sin cobrar</p>
+                            <p class="text-2xl font-extrabold" :style="`color:${bucketOf(selectedNote.bucket).color}`" x-text="daysText(selectedNote.days)"></p>
+                            <p class="text-xs font-semibold" :style="`color:${bucketOf(selectedNote.bucket).color}`" x-text="bucketOf(selectedNote.bucket).short"></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-500">Total</p>
+                            <p class="text-2xl font-extrabold text-gray-900" x-text="usd(selectedNote.usd)"></p>
+                            <p class="text-xs text-gray-500" x-text="bsf(selectedNote.usd * exchangeRate) + ' (tasa de hoy)'"></p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Cliente</p><p class="font-semibold text-gray-900" x-text="selectedNote.customer_name"></p><p class="text-xs text-gray-500" x-text="(selectedNote.rif || 'Sin cédula/RIF') + ' · ' + (selectedNote.phone || 'Sin teléfono')"></p></div>
+                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Dirección de entrega</p><p class="font-medium text-gray-900" x-text="selectedNote.delivery_address || 'N/A'"></p></div>
+                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Emisión</p><p class="font-medium text-gray-900" x-text="fmtDateTime(selectedNote.created_at)"></p></div>
+                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Fecha de entrega</p><p class="font-medium text-gray-900" x-text="fmtDate(selectedNote.dateKey)"></p></div>
+                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Chofer / Despachador</p><p class="font-medium text-gray-900" x-text="selectedNote.driver_name || 'N/A'"></p></div>
+                        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Atendido por</p><p class="font-medium text-gray-900" x-text="selectedNote.created_by_name || 'N/A'"></p></div>
+                    </div>
+                    <div class="border rounded-xl overflow-hidden">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 text-xs uppercase text-gray-500"><tr><th class="px-3 py-2 text-left">Producto</th><th class="px-3 py-2 text-right">Cant.</th><th class="px-3 py-2 text-right">Precio</th><th class="px-3 py-2 text-right">Total</th></tr></thead>
+                            <tbody class="divide-y">
+                                <template x-for="(it, i) in selectedNote.items" :key="i">
+                                    <tr><td class="px-3 py-2 text-gray-800" x-text="it.product_name"></td><td class="px-3 py-2 text-right text-gray-600" x-text="qtyText(it)"></td><td class="px-3 py-2 text-right text-gray-600" x-text="usd(it.unit_price)"></td><td class="px-3 py-2 text-right font-semibold" x-text="usd(it.total)"></td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p x-show="selectedNote.notes" class="text-sm text-gray-600 bg-amber-50 rounded-lg p-3"><i class="fas fa-sticky-note text-amber-500 mr-2"></i><span x-text="selectedNote.notes"></span></p>
+                </div>
+                <div class="px-6 py-4 border-t bg-gray-50 rounded-b-2xl flex justify-end gap-3 sticky bottom-0">
+                    <button @click="selectedNote = null" class="px-4 py-2 text-gray-600">Cerrar</button>
+                    <a :href="'ventas.html?nota=' + selectedNote.id" class="px-5 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 font-semibold"><i class="fas fa-file-invoice-dollar mr-2"></i>Cobrar en Ventas</a>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://zyxrxzptqcqwlzujxspa.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5eHJ4enB0cWNxd2x6dWp4c3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODcxMjcsImV4cCI6MjExMjE2MzEyN30.e7DgVvxSeMoK9LrQnSvvMywHNlSdupOB9wNBZ5cfPa8';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function logout() {
+            await supabase.auth.signOut();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function showToast(message, type = 'success') {
+            const gradients = {
+                success: 'linear-gradient(to right, #10b981, #059669)',
+                error: 'linear-gradient(to right, #ef4444, #dc2626)',
+                warning: 'linear-gradient(to right, #f59e0b, #d97706)',
+                info: 'linear-gradient(to right, #3b82f6, #2563eb)'
+            };
+            const icons = { success: '✓', error: '✗', warning: '⚠', info: 'ℹ' };
+            Toastify({
+                text: `${icons[type] || ''} ${message}`, duration: 3000, close: true, gravity: 'top', position: 'right', stopOnFocus: true,
+                style: { background: gradients[type] || gradients.info, borderRadius: '12px', fontFamily: 'Inter, sans-serif', fontWeight: '500', fontSize: '14px', padding: '14px 20px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.15)', minWidth: '280px' }
+            }).showToast();
+        }
+
+        // =====================================================================
+        // CONFIGURACIÓN
+        // =====================================================================
+        const COMPANY = {
+            name: "D' LA MAR CARIBE C.A.",
+            rif: 'J-50253613-2',
+            address: 'Calle Punta La Caranta, Casa Ranchería La Caranta S/N, Sector La Caranta, Pampatar, Nueva Esparta, Zona Postal 6316',
+            logoUrl: 'https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logomar.png'
+        };
+        // Rangos de antigüedad (días desde la fecha de entrega). Se pueden ajustar aquí.
+        const AGING = [
+            { key: 'b1', min: 0,  max: 7,        label: '0 – 7 días',     short: 'Reciente',    color: '#10b981' },
+            { key: 'b2', min: 8,  max: 15,       label: '8 – 15 días',    short: 'Atención',    color: '#f59e0b' },
+            { key: 'b3', min: 16, max: 30,       label: '16 – 30 días',   short: 'Seguimiento', color: '#f97316' },
+            { key: 'b4', min: 31, max: 60,       label: '31 – 60 días',   short: 'Crítico',     color: '#ef4444' },
+            { key: 'b5', min: 61, max: Infinity, label: 'Más de 60 días', short: 'Muy crítico', color: '#991b1b' }
+        ];
+        const CRITICAL_DAYS = 30; // "Atrasadas" = más de estos días sin cobrar
+
+        // =====================================================================
+        // FECHAS Y FORMATOS (siempre hora de Venezuela, America/Caracas)
+        // =====================================================================
+        const TZ = 'America/Caracas';
+        const _fmtISO = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+        function caracasISODate(d = new Date()) { return _fmtISO.format(d); } // YYYY-MM-DD
+        function daysBetween(isoFrom, isoTo) {
+            const [y1, m1, d1] = isoFrom.split('-').map(Number), [y2, m2, d2] = isoTo.split('-').map(Number);
+            return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+        }
+        function fmtDate(iso) { if (!iso) return '—'; const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
+        function fmtDateTime(ts) {
+            if (!ts) return '—';
+            return new Intl.DateTimeFormat('es-VE', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(ts));
+        }
+        function fmtLong(d) {
+            const s = new Intl.DateTimeFormat('es-VE', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+        function fmtStamp(d = new Date()) { return fmtLong(d) + ', ' + new Intl.DateTimeFormat('es-VE', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).format(d); }
+        const _nf = new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        function money(n) { return _nf.format(Number(n) || 0); }
+        function usd(n) { return '$' + money(n); }
+        function bsf(n) { return 'Bs. ' + money(n); }
+        function formatNoteNumber(n) { return 'NE-' + String(n).padStart(6, '0'); }
+        function daysText(d) { return d === 0 ? 'Hoy' : d === 1 ? '1 día' : d + ' días'; }
+        function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+        function initials(name) { return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; }
+        function qtyText(it) {
+            const q = Number(it.quantity);
+            return it.weighed ? q.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' kg' : (Number.isInteger(q) ? String(q) : q.toLocaleString('es-VE', { maximumFractionDigits: 3 }));
+        }
+        function bucketOf(key) { return AGING.find(b => b.key === key) || AGING[0]; }
+        function bucketForDays(d) { return AGING.find(b => d >= b.min && d <= b.max) || AGING[AGING.length - 1]; }
+        // Teléfono venezolano -> formato internacional para wa.me (0414-1234567 -> 584141234567)
+        function waPhone(raw) {
+            let d = String(raw || '').replace(/\D/g, '');
+            if (!d) return '';
+            if (d.startsWith('00')) d = d.slice(2);
+            if (d.startsWith('58') && d.length >= 12) return d;
+            if (d.startsWith('0')) d = d.slice(1);
+            return d.length === 10 ? '58' + d : d;
+        }
+        function hexToRgb(hex) { const h = hex.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+        function downloadBlob(blob, fileName) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+        async function loadImageDataUrl(url) {
+            try {
+                const res = await fetch(url, { mode: 'cors' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const blob = await res.blob();
+                return await new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.onerror = reject; fr.readAsDataURL(blob); });
+            } catch (err) { console.warn('No se pudo cargar el logo:', err); return ''; }
+        }
+
+        // =====================================================================
+        // APP
+        // =====================================================================
+        function notasCobrarApp() {
+            return {
+                mobileMenuOpen: false, loading: true, refreshing: false, exportMenu: false,
+                userName: '', userRole: '', userBranch: '', userInitials: '??',
+                exchangeRate: 0, selectedBranch: 'all', availableBranches: [],
+                notes: [], allRows: [], rows: [], customersList: [], rowsTotal: 0,
+                portfolio: { total: 0, notes: 0, customers: 0, oldest: 0, oldestName: '', avg: 0, criticalTotal: 0, criticalNotes: 0, criticalCustomers: 0 },
+                agingSummary: AGING.map(b => ({ ...b, count: 0, total: 0, customers: 0, pct: 0 })),
+                paidMonth: { total: 0, count: 0 },
+                filters: { search: '', bucket: '', sort: 'oldest' },
+                view: 'clientes', expanded: {}, selectedNote: null,
+                live: false, lastUpdated: null, nowTick: Date.now(), today: caracasISODate(),
+                channel: null, _reloadTimer: null, _logo: null,
+                CRITICAL_DAYS: CRITICAL_DAYS,
+
+                get isFiltered() { return !!(this.filters.search || this.filters.bucket); },
+                get updatedText() {
+                    if (!this.lastUpdated) return '';
+                    const s = Math.max(0, Math.round((this.nowTick - this.lastUpdated) / 1000));
+                    if (s < 10) return 'ahora mismo';
+                    if (s < 60) return 'hace ' + s + ' s';
+                    const m = Math.floor(s / 60);
+                    return 'hace ' + m + ' min';
+                },
+
+                async init() {
+                    const { data: { session } } = await supabase.auth.getSession();
+                    if (!session) { window.location.href = 'login.html'; return; }
+                    try {
+                        const { data: profile } = await supabase.from('profiles').select('full_name, role, branch').eq('id', session.user.id).single();
+                        if (profile) {
+                            this.userName = profile.full_name; this.userRole = profile.role; this.userBranch = profile.branch;
+                            this.userInitials = initials(profile.full_name);
+                            this.selectedBranch = (profile.role === 'admin') ? 'all' : profile.branch;
+                        }
+                        if (this.userRole === 'admin') await this.loadBranches();
+                        await this.loadRate();
+                        await this.load(true);
+                    } catch (err) {
+                        console.error('Error inicializando:', err);
+                        showToast('No se pudo cargar el módulo', 'error');
+                    } finally {
+                        this.loading = false;
+                    }
+                    this.setupRealtime();
+                    // Reloj interno: actualiza "hace X", cambia el día a medianoche de Caracas y refresca de respaldo
+                    setInterval(() => {
+                        this.nowTick = Date.now();
+                        const t = caracasISODate();
+                        if (t !== this.today) { this.today = t; this.rebuild(); }
+                    }, 15000);
+                    setInterval(() => { if (!document.hidden && (!this.live || Date.now() - this.lastUpdated > 300000)) this.load(true); }, 60000);
+                    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - this.lastUpdated > 60000) this.load(true); });
+                },
+
+                async loadBranches() {
+                    try {
+                        const { data } = await supabase.from('profiles').select('branch').not('branch', 'is', null);
+                        if (data) this.availableBranches = [...new Set(data.map(p => p.branch))];
+                    } catch (err) { console.error('Error cargando sucursales:', err); }
+                },
+                async loadRate() {
+                    try {
+                        const { data, error } = await supabase.rpc('get_active_exchange_rate');
+                        const r = parseFloat(data);
+                        this.exchangeRate = (!error && r > 0) ? r : 0;
+                    } catch (err) { this.exchangeRate = 0; }
+                },
+
+                // ---------- Datos ----------
+                async load(silent = false) {
+                    if (this.refreshing) return;
+                    this.refreshing = true;
+                    try {
+                        let q = supabase.from('delivery_notes')
+                            .select('id, note_number, branch, customer_id, customer_name, customer_rif, customer_phone, delivery_address, driver_name, delivery_date, total, notes, created_at, created_by_name, customers(cedula, phone), delivery_note_items(product_name, quantity, unit_price, total, weighed, line_no)')
+                            .eq('status', 'pendiente')
+                            .order('created_at', { ascending: true })
+                            .limit(5000);
+                        if (this.selectedBranch !== 'all') q = q.eq('branch', this.selectedBranch);
+                        const { data, error } = await q;
+                        if (error) throw error;
+                        this.notes = data || [];
+                        this.today = caracasISODate();
+                        this.rebuild();
+                        this.lastUpdated = Date.now(); this.nowTick = Date.now();
+                        this.loadPaidMonth();
+                    } catch (err) {
+                        console.error('Error cargando notas:', err);
+                        if (!silent) showToast('Error al cargar las notas de entrega', 'error');
+                    } finally {
+                        this.refreshing = false;
+                    }
+                },
+                async loadPaidMonth() {
+                    try {
+                        const monthStart = caracasISODate().slice(0, 7) + '-01T00:00:00-04:00';
+                        let q = supabase.from('delivery_notes').select('total').eq('status', 'facturada').gte('invoiced_at', monthStart).limit(5000);
+                        if (this.selectedBranch !== 'all') q = q.eq('branch', this.selectedBranch);
+                        const { data } = await q;
+                        const list = data || [];
+                        this.paidMonth = { count: list.length, total: list.reduce((s, n) => s + (Number(n.total) || 0), 0) };
+                    } catch (err) { console.warn('No se pudo calcular lo cobrado del mes:', err); }
+                },
+                setupRealtime() {
+                    try {
+                        this.channel = supabase.channel('notas-por-cobrar-' + Math.random().toString(36).slice(2, 8))
+                            .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_notes' }, () => this.scheduleReload())
+                            .subscribe(status => { this.live = (status === 'SUBSCRIBED'); });
+                    } catch (err) { this.live = false; console.warn('Realtime no disponible:', err); }
+                },
+                scheduleReload() {
+                    clearTimeout(this._reloadTimer);
+                    this._reloadTimer = setTimeout(() => this.load(true), 700);
+                },
+
+                // ---------- Cálculos ----------
+                rebuild() {
+                    const today = this.today;
+                    this.allRows = this.notes.map(n => {
+                        const dateKey = n.delivery_date || caracasISODate(new Date(n.created_at));
+                        const days = Math.max(0, daysBetween(dateKey, today));
+                        const items = (n.delivery_note_items || []).slice().sort((a, b) => (a.line_no || 0) - (b.line_no || 0));
+                        const cust = n.customers || {};
+                        return {
+                            ...n, code: formatNoteNumber(n.note_number), dateKey, days, bucket: bucketForDays(days).key,
+                            usd: Number(n.total) || 0, items,
+                            rif: n.customer_rif || cust.cedula || '', phone: n.customer_phone || cust.phone || '',
+                            productsText: items.map(i => i.product_name).join(', ')
+                        };
+                    });
+                    this.computePortfolio();
+                    this.applyFilters();
+                },
+                groupCustomers(rows) {
+                    const map = new Map();
+                    rows.forEach(r => {
+                        const key = r.customer_id || r.customer_name;
+                        if (!map.has(key)) map.set(key, { id: r.customer_id || key, name: r.customer_name || 'Sin nombre', rif: r.rif, phone: r.phone, notes: [] });
+                        const c = map.get(key);
+                        if (!c.rif && r.rif) c.rif = r.rif;
+                        if (!c.phone && r.phone) c.phone = r.phone;
+                        c.notes.push(r);
+                    });
+                    return [...map.values()].map(c => {
+                        c.notes.sort((a, b) => b.days - a.days || a.note_number - b.note_number);
+                        c.total = c.notes.reduce((s, n) => s + n.usd, 0);
+                        c.count = c.notes.length;
+                        c.oldest = c.notes[0].days;
+                        c.oldestDate = c.notes[0].dateKey;
+                        c.avg = c.total > 0 ? Math.round(c.notes.reduce((s, n) => s + n.days * n.usd, 0) / c.total) : 0;
+                        c.bucket = bucketForDays(c.oldest).key;
+                        return c;
+                    });
+                },
+                computePortfolio() {
+                    const rows = this.allRows, custs = this.groupCustomers(rows);
+                    const total = rows.reduce((s, r) => s + r.usd, 0);
+                    const oldestC = custs.slice().sort((a, b) => b.oldest - a.oldest)[0];
+                    const crit = rows.filter(r => r.days > CRITICAL_DAYS);
+                    this.portfolio = {
+                        total, notes: rows.length, customers: custs.length,
+                        oldest: oldestC ? oldestC.oldest : 0, oldestName: oldestC ? oldestC.name : '',
+                        avg: total > 0 ? Math.round(rows.reduce((s, r) => s + r.days * r.usd, 0) / total) : 0,
+                        criticalTotal: crit.reduce((s, r) => s + r.usd, 0), criticalNotes: crit.length,
+                        criticalCustomers: new Set(crit.map(r => r.customer_id || r.customer_name)).size
+                    };
+                    this.agingSummary = AGING.map(b => {
+                        const list = rows.filter(r => r.bucket === b.key);
+                        const t = list.reduce((s, r) => s + r.usd, 0);
+                        return { ...b, count: list.length, total: t, customers: new Set(list.map(r => r.customer_id || r.customer_name)).size, pct: total > 0 ? (t / total) * 100 : 0 };
+                    });
+                },
+                applyFilters() {
+                    const q = norm(this.filters.search).trim();
+                    const num = q.replace(/^ne-?/, '');
+                    let rows = this.allRows;
+                    if (this.filters.bucket) rows = rows.filter(r => r.bucket === this.filters.bucket);
+                    if (q) rows = rows.filter(r => norm(r.customer_name).includes(q) || norm(r.rif).includes(q) || norm(r.phone).includes(q)
+                        || r.code.toLowerCase().includes(q) || (num && String(r.note_number).padStart(6, '0').includes(num)));
+                    const sortRows = { oldest: (a, b) => b.days - a.days || a.note_number - b.note_number, amount: (a, b) => b.usd - a.usd, count: (a, b) => b.days - a.days, name: (a, b) => norm(a.customer_name).localeCompare(norm(b.customer_name)) }[this.filters.sort] || ((a, b) => b.days - a.days);
+                    this.rows = rows.slice().sort(this.filters.sort === 'name' ? sortRows : (this.filters.sort === 'amount' ? sortRows : (a, b) => b.days - a.days || a.note_number - b.note_number));
+                    this.rowsTotal = this.rows.reduce((s, r) => s + r.usd, 0);
+                    const sortCust = {
+                        oldest: (a, b) => b.oldest - a.oldest || b.total - a.total,
+                        amount: (a, b) => b.total - a.total,
+                        count: (a, b) => b.count - a.count || b.total - a.total,
+                        name: (a, b) => norm(a.name).localeCompare(norm(b.name))
+                    }[this.filters.sort] || ((a, b) => b.oldest - a.oldest);
+                    this.customersList = this.groupCustomers(rows).sort(sortCust);
+                },
+                setBucket(key) { this.filters.bucket = (this.filters.bucket === key) ? '' : key; this.applyFilters(); },
+                resetFilters() { this.filters = { search: '', bucket: '', sort: 'oldest' }; this.applyFilters(); },
+                bucketOf(k) { return bucketOf(k); },
+                toggle(id) { this.expanded[id] = !this.expanded[id]; },
+                isOpen(id) { return !!this.expanded[id]; },
+                expandAll(open) { const e = {}; this.customersList.forEach(c => { e[c.id] = open; }); this.expanded = e; },
+                openNote(n) { this.selectedNote = n; },
+
+                // ---------- WhatsApp: recordatorio de cobro ----------
+                remind(c) {
+                    const lines = c.notes.slice(0, 10).map(n => `• ${n.code} (${fmtDate(n.dateKey)}): ${usd(n.usd)}`);
+                    if (c.notes.length > 10) lines.push(`• y ${c.notes.length - 10} nota(s) más`);
+                    const msg = `Hola ${c.name}, te saludamos de ${COMPANY.name}. Tienes ${c.count} nota(s) de entrega pendiente(s) por cancelar, por un total de ${usd(c.total)}:\n${lines.join('\n')}\n\nAgradecemos coordinar tu pago. ¡Gracias por tu preferencia!`;
+                    const phone = waPhone(c.phone);
+                    if (!phone) showToast('El cliente no tiene teléfono: elige el contacto en WhatsApp', 'info');
+                    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+                },
+
+                // ---------- Datos para reportes (respetan búsqueda y filtros activos) ----------
+                reportData() {
+                    const rows = this.rows.slice();
+                    const customers = this.groupCustomers(rows).sort((a, b) => b.oldest - a.oldest || b.total - a.total);
+                    const total = rows.reduce((s, r) => s + r.usd, 0);
+                    const oldest = customers.length ? Math.max(...customers.map(c => c.oldest)) : 0;
+                    const avg = total > 0 ? Math.round(rows.reduce((s, r) => s + r.days * r.usd, 0) / total) : 0;
+                    const aging = AGING.map(b => {
+                        const list = rows.filter(r => r.bucket === b.key);
+                        const t = list.reduce((s, r) => s + r.usd, 0);
+                        return { ...b, count: list.length, total: t, customers: new Set(list.map(r => r.customer_id || r.customer_name)).size, pct: total > 0 ? t / total * 100 : 0 };
+                    });
+                    const f = [];
+                    if (this.filters.search) f.push(`Búsqueda: "${this.filters.search}"`);
+                    if (this.filters.bucket) f.push(`Antigüedad: ${bucketOf(this.filters.bucket).label}`);
+                    if (this.selectedBranch !== 'all' && this.availableBranches.length > 1) f.push(`Sucursal: ${this.selectedBranch}`);
+                    return { rows, customers, total, oldest, avg, aging, notesCount: rows.length, filtersText: f.length ? f.join(' | ') : 'Ninguno (todas las notas pendientes)' };
+                },
+                async getLogo() {
+                    if (this._logo === null) {
+                        const data = await loadImageDataUrl(COMPANY.logoUrl);
+                        if (data) {
+                            const img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = data; });
+                            this._logo = img ? { data, w: img.naturalWidth, h: img.naturalHeight } : false;
+                        } else this._logo = false;
+                    }
+                    return this._logo || null;
+                },
+                reportFileName(prefix, ext) { return `${prefix}_${caracasISODate()}.${ext}`; },
+
+                // =====================================================
+                // 📄 PDF
+                // =====================================================
+                async exportPDF(type) {
+                    const d = this.reportData();
+                    if (d.rows.length === 0) { Swal.fire('Atención', 'No hay notas de entrega para generar el reporte', 'warning'); return; }
+                    try {
+                        const { jsPDF } = window.jspdf;
+                        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+                        const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 10;
+                        const rate = this.exchangeRate;
+                        const logo = await this.getLogo();
+                        const title = type === 'resumen' ? 'NOTAS DE ENTREGA POR COBRAR · RESUMEN POR CLIENTE' : 'NOTAS DE ENTREGA POR COBRAR · DETALLE POR NOTA';
+
+                        // Encabezado
+                        let tx = M;
+                        if (logo) {
+                            let h = 17, w = h * logo.w / logo.h; if (w > 28) { w = 28; h = w * logo.h / logo.w; }
+                            doc.addImage(logo.data, 'PNG', M, 8 + (17 - h) / 2, w, h); tx = M + w + 4;
+                        }
+                        doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(15, 23, 42);
+                        doc.text(COMPANY.name, tx, 13);
+                        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(71, 85, 105);
+                        doc.text('RIF: ' + COMPANY.rif, tx, 17.5);
+                        doc.text(doc.splitTextToSize('Domicilio fiscal: ' + COMPANY.address, 150), tx, 21.5);
+                        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(14, 116, 144);
+                        doc.text(title, W - M, 13, { align: 'right' });
+                        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(71, 85, 105);
+                        doc.text('Generado: ' + fmtStamp(), W - M, 18, { align: 'right' });
+                        doc.text('Tasa BCV: Bs. ' + money(rate), W - M, 22, { align: 'right' });
+                        doc.setFont('helvetica', 'italic');
+                        doc.text(doc.splitTextToSize('Filtros: ' + d.filtersText, 120), W - M, 26, { align: 'right' });
+                        doc.setDrawColor(14, 165, 233); doc.setLineWidth(0.6); doc.line(M, 31, W - M, 31);
+
+                        // Indicadores
+                        const boxes = [
+                            ['TOTAL POR COBRAR', usd(d.total), bsf(d.total * rate), [220, 38, 38]],
+                            ['NOTAS PENDIENTES', String(d.notesCount), d.customers.length + ' cliente(s)', [14, 165, 233]],
+                            ['ENTREGA MÁS ANTIGUA', daysText(d.oldest), 'Promedio ponderado: ' + d.avg + ' días', [245, 158, 11]],
+                            ['ATRASADAS (+' + CRITICAL_DAYS + ' DÍAS)', usd(d.rows.filter(r => r.days > CRITICAL_DAYS).reduce((s, r) => s + r.usd, 0)), d.rows.filter(r => r.days > CRITICAL_DAYS).length + ' nota(s)', [234, 88, 12]]
+                        ];
+                        const bw = (W - 2 * M - 3 * 4) / 4;
+                        boxes.forEach((b, i) => {
+                            const x = M + i * (bw + 4);
+                            doc.setFillColor(248, 250, 252); doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.2); doc.roundedRect(x, 35, bw, 17, 1.5, 1.5, 'FD');
+                            doc.setFillColor(...b[3]); doc.rect(x, 35, 1.6, 17, 'F');
+                            doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5); doc.setTextColor(100, 116, 139); doc.text(b[0], x + 4, 39.5);
+                            doc.setFontSize(12); doc.setTextColor(...b[3]); doc.text(b[1], x + 4, 46);
+                            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 116, 139); doc.text(b[2], x + 4, 50);
+                        });
+
+                        let y = 59;
+                        // Antigüedad
+                        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+                        doc.text('Antigüedad de lo entregado sin cobrar', M, y);
+                        doc.autoTable({
+                            startY: y + 2, margin: { left: M, right: M }, theme: 'grid',
+                            head: [['Rango', 'Estado', 'Notas', 'Clientes', 'Monto $', 'Monto Bs.', '% del total']],
+                            body: d.aging.map(a => [
+                                { content: a.label, styles: { fillColor: hexToRgb(a.color), textColor: 255, fontStyle: 'bold' } },
+                                a.short, String(a.count), String(a.customers), usd(a.total), bsf(a.total * rate), a.pct.toFixed(1) + ' %'
+                            ]),
+                            foot: [['TOTAL', '', { content: String(d.notesCount), styles: { halign: 'center' } }, { content: String(d.customers.length), styles: { halign: 'center' } }, { content: usd(d.total), styles: { halign: 'right' } }, { content: bsf(d.total * rate), styles: { halign: 'right' } }, { content: '100 %', styles: { halign: 'right' } }]],
+                            headStyles: { fillColor: [14, 165, 233], textColor: 255, fontStyle: 'bold', fontSize: 8, halign: 'center' },
+                            footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 8 },
+                            styles: { fontSize: 8, cellPadding: 1.8, valign: 'middle' },
+                            columnStyles: { 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } }
+                        });
+                        y = doc.lastAutoTable.finalY + 7;
+
+                        if (type === 'resumen') {
+                            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+                            doc.text('Deuda por cliente', M, y);
+                            doc.autoTable({
+                                startY: y + 2, margin: { left: M, right: M, bottom: 14 }, theme: 'striped',
+                                head: [['#', 'Cliente', 'Cédula/RIF', 'Teléfono', 'Notas', 'Primera entrega', 'Sin cobrar', 'Total $', 'Total Bs.']],
+                                body: d.customers.map((c, i) => [
+                                    String(i + 1), c.name, c.rif || '-', c.phone || '-', String(c.count), fmtDate(c.oldestDate),
+                                    { content: daysText(c.oldest), styles: { fillColor: hexToRgb(bucketOf(c.bucket).color), textColor: 255, fontStyle: 'bold', halign: 'center' } },
+                                    usd(c.total), bsf(c.total * rate)
+                                ]),
+                                foot: [['', 'TOTAL', '', '', { content: String(d.notesCount), styles: { halign: 'center' } }, '', '', { content: usd(d.total), styles: { halign: 'right' } }, { content: bsf(d.total * rate), styles: { halign: 'right' } }]],
+                                headStyles: { fillColor: [14, 165, 233], textColor: 255, fontStyle: 'bold', fontSize: 8, halign: 'center' },
+                                footStyles: { fillColor: [224, 242, 254], textColor: [12, 74, 110], fontStyle: 'bold', fontSize: 8.5 },
+                                styles: { fontSize: 8, cellPadding: 2, valign: 'middle' },
+                                columnStyles: { 0: { halign: 'center', cellWidth: 8 }, 4: { halign: 'center' }, 5: { halign: 'center' }, 7: { halign: 'right', fontStyle: 'bold', textColor: [220, 38, 38] }, 8: { halign: 'right' } },
+                                showFoot: 'lastPage'
+                            });
+                        } else {
+                            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+                            doc.text('Detalle de notas por cliente', M, y);
+                            const body = [];
+                            d.customers.forEach(c => {
+                                body.push([{ content: `${c.name}   ·   ${c.rif || 'Sin cédula/RIF'}   ·   ${c.phone || 'Sin teléfono'}   ·   ${c.count} nota(s)   ·   Total: ${usd(c.total)}  (${bsf(c.total * rate)})`, colSpan: 8, styles: { fillColor: [224, 242, 254], textColor: [12, 74, 110], fontStyle: 'bold', fontSize: 8.5 } }]);
+                                c.notes.forEach(n => body.push([
+                                    n.code, fmtDateTime(n.created_at), fmtDate(n.dateKey),
+                                    { content: daysText(n.days), styles: { fillColor: hexToRgb(bucketOf(n.bucket).color), textColor: 255, fontStyle: 'bold', halign: 'center' } },
+                                    bucketOf(n.bucket).short, n.productsText, usd(n.usd), bsf(n.usd * rate)
+                                ]));
+                            });
+                            doc.autoTable({
+                                startY: y + 2, margin: { left: M, right: M, bottom: 14, top: 14 }, theme: 'plain',
+                                head: [['N° Nota', 'Emisión', 'Entrega', 'Sin cobrar', 'Estado', 'Productos', 'Total $', 'Total Bs.']],
+                                body,
+                                foot: [[{ content: `TOTAL GENERAL (${d.notesCount} notas · ${d.customers.length} clientes)`, colSpan: 6, styles: { halign: 'right' } }, { content: usd(d.total), styles: { halign: 'right' } }, { content: bsf(d.total * rate), styles: { halign: 'right' } }]],
+                                headStyles: { fillColor: [14, 165, 233], textColor: 255, fontStyle: 'bold', fontSize: 8, halign: 'center' },
+                                footStyles: { fillColor: [224, 242, 254], textColor: [12, 74, 110], fontStyle: 'bold', fontSize: 8.5 },
+                                styles: { fontSize: 7.5, cellPadding: 1.8, valign: 'middle', lineColor: [226, 232, 240], lineWidth: { bottom: 0.15 } },
+                                columnStyles: { 0: { fontStyle: 'bold', cellWidth: 22 }, 1: { cellWidth: 36 }, 2: { halign: 'center', cellWidth: 22 }, 3: { cellWidth: 22 }, 4: { halign: 'center', cellWidth: 24 }, 6: { halign: 'right', fontStyle: 'bold', cellWidth: 24 }, 7: { halign: 'right', cellWidth: 32 } },
+                                showFoot: 'lastPage'
+                            });
+                        }
+
+                        // Pie de página con numeración correcta
+                        const pages = doc.internal.getNumberOfPages();
+                        for (let p = 1; p <= pages; p++) {
+                            doc.setPage(p);
+                            doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(100, 116, 139);
+                            doc.text(`${COMPANY.name} · RIF ${COMPANY.rif} · Documento de control interno`, M, H - 7);
+                            doc.text(`Página ${p} de ${pages}`, W - M, H - 7, { align: 'right' });
+                        }
+                        doc.save(this.reportFileName(type === 'resumen' ? 'Notas_por_Cobrar_Resumen' : 'Notas_por_Cobrar_Detalle', 'pdf'));
+                        showToast('PDF generado correctamente', 'success');
+                    } catch (err) {
+                        console.error('Error generando PDF:', err);
+                        showToast('Error al generar PDF: ' + err.message, 'error');
+                    }
+                },
+
+                // =====================================================
+                // 📊 EXCEL
+                // =====================================================
+                async exportExcel() {
+                    const d = this.reportData();
+                    if (d.rows.length === 0) { Swal.fire('Atención', 'No hay notas de entrega para exportar', 'warning'); return; }
+                    if (typeof ExcelJS === 'undefined') { showToast('La librería ExcelJS no está cargada', 'error'); return; }
+                    try {
+                        const rate = this.exchangeRate;
+                        const wb = new ExcelJS.Workbook();
+                        wb.creator = COMPANY.name; wb.created = new Date();
+                        const BLUE = 'FF0EA5E9', DARK = 'FF0F172A', LIGHT = 'FFE0F2FE', GRAY = 'FFF1F5F9';
+                        const thin = { style: 'thin', color: { argb: 'FFE2E8F0' } };
+                        const border = { top: thin, left: thin, bottom: thin, right: thin };
+                        const USD = '"$"#,##0.00', BS = '"Bs. "#,##0.00';
+                        const argb = hex => 'FF' + hex.replace('#', '').toUpperCase();
+                        const styleHeader = (row) => { row.height = 22; row.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } }; c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = border; }); };
+                        const styleTotal = (row) => { row.height = 20; row.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; c.font = { bold: true, color: { argb: 'FF0C4A6E' } }; c.border = { top: { style: 'medium', color: { argb: BLUE } }, bottom: thin, left: thin, right: thin }; }); };
+                        const titleBlock = (ws, title, lastCol) => {
+                            ws.mergeCells(1, 1, 1, lastCol); ws.mergeCells(2, 1, 2, lastCol); ws.mergeCells(3, 1, 3, lastCol);
+                            ws.getCell('A1').value = COMPANY.name + '  ·  RIF ' + COMPANY.rif; ws.getCell('A1').font = { bold: true, size: 15, color: { argb: DARK } };
+                            ws.getCell('A2').value = title; ws.getCell('A2').font = { bold: true, size: 12, color: { argb: 'FF0E7490' } };
+                            ws.getCell('A3').value = `Generado: ${fmtStamp()}   |   Tasa BCV: Bs. ${money(rate)}   |   Filtros: ${d.filtersText}`; ws.getCell('A3').font = { italic: true, size: 9, color: { argb: 'FF64748B' } };
+                            ws.getRow(1).height = 24;
+                        };
+                        const setup = (ws) => { ws.pageSetup = { orientation: 'landscape', paperSize: 1, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }; ws.views = [{ showGridLines: false }]; };
+
+                        // ---------- Hoja 1: Resumen ----------
+                        const ws1 = wb.addWorksheet('Resumen'); setup(ws1);
+                        ws1.columns = [{ width: 30 }, { width: 18 }, { width: 12 }, { width: 12 }, { width: 18 }, { width: 22 }, { width: 14 }];
+                        titleBlock(ws1, 'NOTAS DE ENTREGA POR COBRAR · RESUMEN', 7);
+                        const kpiStart = 5;
+                        const kpis = [
+                            ['Total por cobrar (USD)', d.total, USD], ['Total por cobrar (Bs.)', d.total * rate, BS], ['Notas pendientes', d.notesCount, '0'],
+                            ['Clientes con notas pendientes', d.customers.length, '0'], ['Entrega más antigua (días)', d.oldest, '0'], ['Antigüedad promedio ponderada (días)', d.avg, '0']
+                        ];
+                        kpis.forEach((k, i) => {
+                            const r = ws1.getRow(kpiStart + i); r.getCell(1).value = k[0]; r.getCell(2).value = k[1]; r.getCell(2).numFmt = k[2];
+                            r.getCell(1).font = { bold: true, color: { argb: 'FF475569' } }; r.getCell(2).font = { bold: true, size: 11, color: { argb: DARK } };
+                            r.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GRAY } };
+                            r.getCell(1).border = border; r.getCell(2).border = border; r.getCell(2).alignment = { horizontal: 'right' };
+                        });
+                        const agStart = kpiStart + kpis.length + 2;
+                        ws1.getCell(agStart - 1, 1).value = 'Antigüedad de lo entregado sin cobrar'; ws1.getCell(agStart - 1, 1).font = { bold: true, size: 11, color: { argb: DARK } };
+                        const agHead = ws1.getRow(agStart); ['Rango', 'Estado', 'Notas', 'Clientes', 'Monto $', 'Monto Bs.', '% del total'].forEach((h, i) => { agHead.getCell(i + 1).value = h; }); styleHeader(agHead);
+                        d.aging.forEach((a, i) => {
+                            const r = ws1.getRow(agStart + 1 + i);
+                            r.values = [a.label, a.short, a.count, a.customers, a.total, a.total * rate, a.pct / 100];
+                            r.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(a.color) } }; r.getCell(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                            r.getCell(5).numFmt = USD; r.getCell(6).numFmt = BS; r.getCell(7).numFmt = '0.0%';
+                            r.eachCell(c => { c.border = border; });
+                            [3, 4].forEach(k => { r.getCell(k).alignment = { horizontal: 'center' }; });
+                        });
+                        const agTot = ws1.getRow(agStart + 1 + d.aging.length);
+                        agTot.values = ['TOTAL', '', { formula: `SUM(C${agStart + 1}:C${agStart + d.aging.length})`, result: d.notesCount }, '', { formula: `SUM(E${agStart + 1}:E${agStart + d.aging.length})`, result: d.total }, { formula: `SUM(F${agStart + 1}:F${agStart + d.aging.length})`, result: d.total * rate }, 1];
+                        agTot.getCell(5).numFmt = USD; agTot.getCell(6).numFmt = BS; agTot.getCell(7).numFmt = '0.0%'; agTot.getCell(3).alignment = { horizontal: 'center' };
+                        styleTotal(agTot);
+
+                        // ---------- Hoja 2: Por cliente ----------
+                        const ws2 = wb.addWorksheet('Por cliente'); setup(ws2);
+                        ws2.columns = [{ width: 6 }, { width: 34 }, { width: 16 }, { width: 18 }, { width: 9 }, { width: 16 }, { width: 14 }, { width: 18 }, { width: 14 }, { width: 18 }, { width: 22 }];
+                        titleBlock(ws2, 'DEUDA POR CLIENTE', 11);
+                        const h2 = ws2.getRow(5); ['#', 'Cliente', 'Cédula/RIF', 'Teléfono', 'Notas', 'Primera entrega', 'Días sin cobrar', 'Estado', 'Prom. ponderado (días)', 'Total $', 'Total Bs.'].forEach((h, i) => { h2.getCell(i + 1).value = h; }); styleHeader(h2);
+                        d.customers.forEach((c, i) => {
+                            const r = ws2.getRow(6 + i);
+                            r.values = [i + 1, c.name, c.rif || '', c.phone || '', c.count, fmtDate(c.oldestDate), c.oldest, bucketOf(c.bucket).short, c.avg, c.total, c.total * rate];
+                            r.getCell(10).numFmt = USD; r.getCell(11).numFmt = BS; r.getCell(10).font = { bold: true, color: { argb: 'FFDC2626' } };
+                            [1, 5, 6, 7, 8, 9].forEach(k => { r.getCell(k).alignment = { horizontal: 'center' }; });
+                            r.getCell(7).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(bucketOf(c.bucket).color) } }; r.getCell(7).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                            r.eachCell(cell => { cell.border = border; });
+                        });
+                        const t2 = ws2.getRow(6 + d.customers.length); const last2 = 5 + d.customers.length;
+                        t2.values = ['', 'TOTAL', '', '', { formula: `SUM(E6:E${last2})`, result: d.notesCount }, '', '', '', '', { formula: `SUM(J6:J${last2})`, result: d.total }, { formula: `SUM(K6:K${last2})`, result: d.total * rate }];
+                        t2.getCell(10).numFmt = USD; t2.getCell(11).numFmt = BS; t2.getCell(5).alignment = { horizontal: 'center' }; styleTotal(t2);
+                        ws2.views = [{ state: 'frozen', ySplit: 5, showGridLines: false }]; ws2.autoFilter = { from: { row: 5, column: 1 }, to: { row: last2, column: 11 } };
+
+                        // ---------- Hoja 3: Detalle de notas ----------
+                        const ws3 = wb.addWorksheet('Notas'); setup(ws3);
+                        ws3.columns = [{ width: 14 }, { width: 32 }, { width: 16 }, { width: 20 }, { width: 14 }, { width: 14 }, { width: 18 }, { width: 50 }, { width: 14 }, { width: 18 }, { width: 24 }];
+                        titleBlock(ws3, 'DETALLE DE NOTAS DE ENTREGA PENDIENTES', 11);
+                        const h3 = ws3.getRow(5); ['N° Nota', 'Cliente', 'Cédula/RIF', 'Emisión', 'Entrega', 'Días sin cobrar', 'Estado', 'Productos', 'Total $', 'Total Bs.', 'Dirección de entrega'].forEach((h, i) => { h3.getCell(i + 1).value = h; }); styleHeader(h3);
+                        const sorted = d.customers.flatMap(c => c.notes);
+                        sorted.forEach((n, i) => {
+                            const r = ws3.getRow(6 + i);
+                            r.values = [n.code, n.customer_name, n.rif || '', fmtDateTime(n.created_at), fmtDate(n.dateKey), n.days, bucketOf(n.bucket).short, n.productsText, n.usd, n.usd * rate, n.delivery_address || ''];
+                            r.getCell(9).numFmt = USD; r.getCell(10).numFmt = BS; r.getCell(9).font = { bold: true };
+                            r.getCell(1).font = { bold: true }; [5, 6, 7].forEach(k => { r.getCell(k).alignment = { horizontal: 'center' }; });
+                            r.getCell(6).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(bucketOf(n.bucket).color) } }; r.getCell(6).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                            r.getCell(8).alignment = { wrapText: true, vertical: 'top' }; r.getCell(11).alignment = { wrapText: true, vertical: 'top' };
+                            r.eachCell(cell => { cell.border = border; if (!cell.alignment) cell.alignment = { vertical: 'top' }; });
+                        });
+                        const last3 = 5 + sorted.length; const t3 = ws3.getRow(last3 + 1);
+                        t3.values = ['TOTAL', '', '', '', '', '', '', '', { formula: `SUM(I6:I${last3})`, result: d.total }, { formula: `SUM(J6:J${last3})`, result: d.total * rate }, ''];
+                        t3.getCell(9).numFmt = USD; t3.getCell(10).numFmt = BS; styleTotal(t3);
+                        ws3.views = [{ state: 'frozen', ySplit: 5, showGridLines: false }]; ws3.autoFilter = { from: { row: 5, column: 1 }, to: { row: last3, column: 11 } };
+
+                        // ---------- Hoja 4: Productos entregados ----------
+                        const ws4 = wb.addWorksheet('Productos'); setup(ws4);
+                        ws4.columns = [{ width: 14 }, { width: 32 }, { width: 14 }, { width: 14 }, { width: 38 }, { width: 14 }, { width: 14 }, { width: 16 }];
+                        titleBlock(ws4, 'PRODUCTOS ENTREGADOS SIN COBRAR', 8);
+                        const h4 = ws4.getRow(5); ['N° Nota', 'Cliente', 'Entrega', 'Días sin cobrar', 'Producto', 'Cantidad', 'Precio $', 'Total $'].forEach((h, i) => { h4.getCell(i + 1).value = h; }); styleHeader(h4);
+                        let rr = 6;
+                        sorted.forEach(n => n.items.forEach(it => {
+                            const r = ws4.getRow(rr++);
+                            r.values = [n.code, n.customer_name, fmtDate(n.dateKey), n.days, it.product_name, Number(it.quantity), Number(it.unit_price), Number(it.total)];
+                            r.getCell(6).numFmt = it.weighed ? '#,##0.000" kg"' : '#,##0.###'; r.getCell(7).numFmt = USD; r.getCell(8).numFmt = USD;
+                            [3, 4].forEach(k => { r.getCell(k).alignment = { horizontal: 'center' }; });
+                            r.eachCell(cell => { cell.border = border; });
+                        }));
+                        const last4 = rr - 1; const t4 = ws4.getRow(rr);
+                        t4.values = ['TOTAL', '', '', '', '', '', '', { formula: `SUM(H6:H${last4})`, result: sorted.reduce((s, n) => s + n.items.reduce((a, it) => a + Number(it.total), 0), 0) }];
+                        t4.getCell(8).numFmt = USD; styleTotal(t4);
+                        ws4.views = [{ state: 'frozen', ySplit: 5, showGridLines: false }]; ws4.autoFilter = { from: { row: 5, column: 1 }, to: { row: last4, column: 8 } };
+
+                        // Logo en la hoja de resumen
+                        const logo = await this.getLogo();
+                        if (logo) {
+                            const id = wb.addImage({ base64: logo.data, extension: 'png' });
+                            ws1.addImage(id, { tl: { col: 5.6, row: 0.1 }, ext: { width: 52 * logo.w / logo.h, height: 52 } });
+                        }
+
+                        const buf = await wb.xlsx.writeBuffer();
+                        downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), this.reportFileName('Notas_por_Cobrar', 'xlsx'));
+                        showToast('Excel generado correctamente', 'success');
+                    } catch (err) {
+                        console.error('Error generando Excel:', err);
+                        showToast('Error al generar Excel: ' + err.message, 'error');
+                    }
+                }
+            };
+        }
+    </script>
+</body>
+
+</html>
