@@ -352,8 +352,7 @@
             <div class="mb-6">
                 <div class="flex items-center space-x-3 mb-3">
                     <img src="https://zyxrxzptqcqwlzujxspa.supabase.co/storage/v1/object/public/logos/Logo.png"
-					 alt="D' La Mar Caribe"
-					 class="mx-auto mb-4 h-20 w-auto">
+                        alt="D' La Mar Caribe" class="mx-auto mb-4 h-20 w-auto">
                     <div>
                         <h1 class="text-xl font-bold">D' La Mar Caribe</h1>
                         <p class="text-xs text-blue-200">Sistema de Gestión</p>
@@ -363,7 +362,7 @@
                     <p class="text-xs text-blue-200 mb-0.5">Sucursal Principal</p>
                     <p class="font-semibold capitalize text-sm" x-text="De La Mar || 'Cargando...'"></p>
                 </div>
-            </div> 
+            </div>
             <nav class="space-y-2">
                 <a href="index.html"
                     class="flex items-center space-x-3 px-4 py-3 hover:bg-white hover:bg-opacity-10 rounded-lg transition"><i
@@ -444,8 +443,7 @@
                         <i class="fas fa-tint text-cyan-500 text-xl"></i>
                         <div>
                             <h1 class="text-base font-bold text-gray-800 leading-tight">Reportes</h1>
-                            <span
-                                class="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white bg-blue-500"
+                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white bg-blue-500"
                                 x-text="branchDisplay('...')"></span>
                         </div>
                     </div>
@@ -502,6 +500,8 @@
                             <select x-model="reportType" @change="generateReport()"
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
                                 <option value="ventas">Ventas</option>
+                                <option value="ventas_mensual_resumen">Ventas mensuales - Agrupado por día</option>
+                                <option value="ventas_mensual_detalle">Ventas mensuales - Listado detallado</option>
                                 <option value="ventas_producto">Ventas por Producto</option>
                                 <option value="ventas_servicio">Ventas por Servicio</option>
                                 <option value="ventas_metodo">Ventas por Método de Pago</option>
@@ -611,6 +611,26 @@
                                         <p class="text-xs text-gray-500">Detalles de ventas</p>
                                     </div>
                                 </div>
+                                <div @click="setReportType('ventas_mensual_resumen')"
+                                    class="report-type-card p-4 rounded-xl cursor-pointer border border-gray-200"
+                                    :class="{'active': reportType === 'ventas_mensual_resumen'}">
+                                    <div class="text-center">
+                                        <div class="text-3xl text-emerald-500 mb-2"><i class="fas fa-calendar-days"></i>
+                                        </div>
+                                        <h4 class="font-semibold">Ventas por Día</h4>
+                                        <p class="text-xs text-gray-500">Facturas agrupadas por fecha</p>
+                                    </div>
+                                </div>
+                                <div @click="setReportType('ventas_mensual_detalle')"
+                                    class="report-type-card p-4 rounded-xl cursor-pointer border border-gray-200"
+                                    :class="{'active': reportType === 'ventas_mensual_detalle'}">
+                                    <div class="text-center">
+                                        <div class="text-3xl text-cyan-600 mb-2"><i class="fas fa-file-invoice"></i>
+                                        </div>
+                                        <h4 class="font-semibold">Detalle de Facturas</h4>
+                                        <p class="text-xs text-gray-500">Una fila por factura emitida</p>
+                                    </div>
+                                </div>
                                 <div @click="setReportType('ventas_producto')"
                                     class="report-type-card p-4 rounded-xl cursor-pointer border border-gray-200"
                                     :class="{'active': reportType === 'ventas_producto'}">
@@ -701,7 +721,8 @@
                                     <div class="grid grid-cols-2 gap-2">
                                         <button @click="setBranch(branchValue)"
                                             class="py-1.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center"><span
-                                                class="bg-blue-500 w-2 h-2 rounded-full mr-2"></span> D La Mar Caribe</button>
+                                                class="bg-blue-500 w-2 h-2 rounded-full mr-2"></span> D La Mar
+                                            Caribe</button>
                                     </div>
                                 </div>
                             </div>
@@ -710,6 +731,130 @@
 
                     <!-- Panel Derecho - Contenido del Reporte -->
                     <div class="lg:col-span-2">
+                        <!-- Reporte mensual: facturas agrupadas por día -->
+                        <div x-show="reportType === 'ventas_mensual_resumen'">
+                            <div class="report-card">
+                                <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">Reporte de Ventas Mensual</h3>
+                                        <p class="text-sm text-gray-500">Cantidad de facturas emitidas, agrupadas por
+                                            día</p>
+                                    </div>
+                                    <span
+                                        class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-sm font-semibold"
+                                        x-text="monthlyInvoiceData.length + ' facturas'"></span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                                        <div class="text-xs uppercase tracking-wide text-gray-500">Facturas emitidas
+                                        </div>
+                                        <div class="text-2xl font-bold text-slate-800"
+                                            x-text="monthlyInvoiceData.length"></div>
+                                    </div>
+                                    <div class="rounded-xl bg-blue-50 border border-blue-100 p-4">
+                                        <div class="text-xs uppercase tracking-wide text-blue-600">Días con ventas</div>
+                                        <div class="text-2xl font-bold text-blue-800"
+                                            x-text="monthlyDailySummary.length"></div>
+                                    </div>
+                                    <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-4">
+                                        <div class="text-xs uppercase tracking-wide text-emerald-700">Promedio diario
+                                        </div>
+                                        <div class="text-2xl font-bold text-emerald-800"
+                                            x-text="monthlyDailySummary.length ? (monthlyInvoiceData.length / monthlyDailySummary.length).toFixed(1) : '0.0'">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table min-w-full">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th class="text-center">N.º de facturas</th>
+                                                <th>Total USD</th>
+                                                <th>Total Bs.</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template x-for="day in monthlyDailySummary" :key="day.date">
+                                                <tr>
+                                                    <td class="font-semibold" x-text="day.label"></td>
+                                                    <td class="text-center font-bold" x-text="day.count"></td>
+                                                    <td x-text="'$' + formatNumber(day.totalUSD)"></td>
+                                                    <td x-text="formatCurrency(day.totalBs)"></td>
+                                                </tr>
+                                            </template>
+                                            <tr x-show="monthlyDailySummary.length === 0">
+                                                <td colspan="4" class="text-center py-8 text-gray-500">No hay facturas
+                                                    en el período seleccionado.</td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot x-show="monthlyDailySummary.length">
+                                            <tr class="font-bold bg-slate-50">
+                                                <td>TOTALES</td>
+                                                <td class="text-center" x-text="monthlyInvoiceData.length"></td>
+                                                <td
+                                                    x-text="'$' + formatNumber(monthlyDailySummary.reduce((a,d) => a + d.totalUSD, 0))">
+                                                </td>
+                                                <td
+                                                    x-text="formatCurrency(monthlyDailySummary.reduce((a,d) => a + d.totalBs, 0))">
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reporte mensual: detalle de cada factura -->
+                        <div x-show="reportType === 'ventas_mensual_detalle'">
+                            <div class="report-card">
+                                <div class="mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Listado Detallado de Facturas</h3>
+                                    <p class="text-sm text-gray-500">Registro individual de cada venta dentro del rango
+                                        seleccionado</p>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table min-w-full">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha y hora</th>
+                                                <th>N.º de factura</th>
+                                                <th>Cliente</th>
+                                                <th>Método de pago</th>
+                                                <th>Total USD</th>
+                                                <th>Total Bs.</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template x-for="sale in monthlyInvoiceData" :key="sale.id">
+                                                <tr>
+                                                    <td
+                                                        x-text="formatDate(sale.created_at) + ' ' + new Date(sale.created_at).toLocaleTimeString('es-VE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Caracas'})">
+                                                    </td>
+                                                    <td class="font-semibold" x-text="sale.invoiceLabel"></td>
+                                                    <td x-text="sale.customer_name || 'Cliente Anónimo'"></td>
+                                                    <td x-text="getPaymentMethodName(sale.payment_method)"></td>
+                                                    <td x-text="'$' + formatNumber(sale.total || 0)"></td>
+                                                    <td
+                                                        x-text="formatCurrency((sale.total || 0) * (sale.exchange_rate_used || exchangeRate))">
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <tr x-show="monthlyInvoiceData.length === 0">
+                                                <td colspan="6" class="text-center py-8 text-gray-500">No hay facturas
+                                                    en el período seleccionado.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center text-sm text-gray-600">
+                                    <span x-text="'Total de facturas: ' + monthlyInvoiceData.length"></span>
+                                    <span class="font-semibold"
+                                        x-text="'Total Bs.: ' + formatCurrency(monthlyInvoiceData.reduce((a,s) => a + (s.total || 0) * (s.exchange_rate_used || exchangeRate), 0))"></span>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Panel de Ventas -->
                         <div x-show="reportType === 'ventas'">
                             <div class="report-card">
@@ -856,13 +1001,20 @@
                                                 </tr>
                                             </template>
                                             <tr x-show="serviceSalesSummary.length === 0">
-                                                <td colspan="4" class="text-center text-gray-500">No hay ventas de servicios en este período</td>
+                                                <td colspan="4" class="text-center text-gray-500">No hay ventas de
+                                                    servicios en este período</td>
                                             </tr>
                                             <tr x-show="serviceSalesSummary.length > 0" class="font-bold bg-gray-50">
                                                 <td>TOTALES</td>
-                                                <td x-text="serviceSalesSummary.reduce((a, s) => a + (s.quantity || 0), 0)"></td>
-                                                <td x-text="'$' + serviceSalesSummary.reduce((a, s) => a + (s.total || 0), 0).toFixed(2)"></td>
-                                                <td x-text="formatCurrency(serviceSalesSummary.reduce((a, s) => a + (s.total || 0), 0) * exchangeRate)"></td>
+                                                <td
+                                                    x-text="serviceSalesSummary.reduce((a, s) => a + (s.quantity || 0), 0)">
+                                                </td>
+                                                <td
+                                                    x-text="'$' + serviceSalesSummary.reduce((a, s) => a + (s.total || 0), 0).toFixed(2)">
+                                                </td>
+                                                <td
+                                                    x-text="formatCurrency(serviceSalesSummary.reduce((a, s) => a + (s.total || 0), 0) * exchangeRate)">
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -1709,6 +1861,8 @@
 
                 // Datos de Ventas
                 salesData: [],
+                monthlyInvoiceData: [], // Facturas del período, una fila por venta
+                monthlyDailySummary: [], // Consolidado de facturas por día
                 productSalesSummary: [],
                 serviceSalesSummary: [], // ✅ NUEVO: ventas agrupadas por servicio
                 serviceIdMap: {},        // ids de productos cuya categoría es "Servicio"
@@ -2017,6 +2171,10 @@
                             case 'ventas':
                                 await this.generateSalesReport(requestId);
                                 break;
+                            case 'ventas_mensual_resumen':
+                            case 'ventas_mensual_detalle':
+                                await this.generateMonthlyInvoiceReport(requestId);
+                                break;
                             case 'ventas_producto':
                                 await this.generateSalesByProductReport(requestId);
                                 break;
@@ -2061,6 +2219,40 @@
                 },
                 rangeEnd() {
                     return this.endDate + 'T23:59:59-04:00';
+                },
+
+                async generateMonthlyInvoiceReport(requestId) {
+                    const buildQuery = () => {
+                        let q = supabase.from('sales').select('*')
+                            .gte('created_at', this.rangeStart())
+                            .lte('created_at', this.rangeEnd())
+                            .order('created_at', { ascending: true });
+                        if (this.selectedBranch) q = q.eq('branch', this.selectedBranch);
+                        if (this.paymentMethod) q = q.eq('payment_method', this.paymentMethod);
+                        return q;
+                    };
+                    const { data, error } = await fetchAllRows(buildQuery);
+                    if (error) throw error;
+                    if (requestId !== this._latestReportRequestId) return;
+
+                    const invoices = (data || []).map(s => ({
+                        ...s,
+                        invoiceLabel: s.sale_number || s.invoice_number || s.invoice_no || String(s.id || '').slice(0, 8).toUpperCase() || '—'
+                    }));
+                    this.monthlyInvoiceData = invoices;
+                    const grouped = {};
+                    invoices.forEach(s => {
+                        const parts = new Intl.DateTimeFormat('en-CA', {
+                            timeZone: 'America/Caracas', year: 'numeric', month: '2-digit', day: '2-digit'
+                        }).formatToParts(new Date(s.created_at));
+                        const part = type => parts.find(p => p.type === type)?.value || '';
+                        const key = `${part('year')}-${part('month')}-${part('day')}`;
+                        if (!grouped[key]) grouped[key] = { date: key, label: formatDate(key), count: 0, totalUSD: 0, totalBs: 0 };
+                        grouped[key].count++;
+                        grouped[key].totalUSD += Number(s.total || 0);
+                        grouped[key].totalBs += Number(s.total || 0) * Number(s.exchange_rate_used || this.exchangeRate);
+                    });
+                    this.monthlyDailySummary = Object.values(grouped).sort((a, b) => a.date.localeCompare(b.date));
                 },
 
                 async generateSalesReport(requestId) {
@@ -2796,6 +2988,8 @@
                 exportReport(format) {
                     const generators = {
                         ventas: { pdf: 'generateVentasPDF', excel: 'generateVentasExcel' },
+                        ventas_mensual_resumen: { pdf: 'generateMonthlyGroupedPDF', excel: 'generateMonthlyGroupedExcel' },
+                        ventas_mensual_detalle: { pdf: 'generateMonthlyDetailPDF', excel: 'generateMonthlyDetailExcel' },
                         ventas_producto: { pdf: 'generateVentasProductoPDF', excel: 'generateVentasProductoExcel' },
                         ventas_servicio: { pdf: 'generateVentasServicioPDF', excel: 'generateVentasServicioExcel' },
                         ventas_metodo: { pdf: 'generateVentasMetodoPDF', excel: 'generateVentasMetodoExcel' },
@@ -2959,6 +3153,121 @@
                 },
 
                 // ✅ NUEVO: Genera el PDF de "Relación de Ventas" con el estilo solicitado
+                monthlyReportHeader(doc, subtitle) {
+                    doc.setFontSize(19); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 58, 95);
+                    doc.text("D' La Mar Caribe", 14, 15);
+                    doc.setFontSize(11); doc.setTextColor(30, 30, 30); doc.text(subtitle, 14, 22);
+                    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+                    doc.text(`Sucursal: ${this.branchLabel()}`, 14, 28);
+                    doc.text(`Período: ${formatDate(this.startDate)} al ${formatDate(this.endDate)}`, 14, 33);
+                    doc.setFontSize(8); doc.setTextColor(120, 120, 120);
+                    doc.text(`Generado por ${this.userName || 'Sistema'} | ${formatDate(getCaracasDateString())}`, 14, 38);
+                },
+
+                generateMonthlyGroupedPDF() {
+                    if (!this.monthlyDailySummary.length) { showToast('No hay datos para exportar', 'warning'); return; }
+                    try {
+                        const { jsPDF } = window.jspdf;
+                        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+                        this.monthlyReportHeader(doc, 'REPORTE MENSUAL DE VENTAS - FACTURAS POR DÍA');
+                        const body = this.monthlyDailySummary.map(d => [d.label, String(d.count), formatNumber(d.totalUSD), formatNumber(d.totalBs)]);
+                        doc.autoTable({
+                            head: [['Fecha', 'N.º de facturas', 'Total USD', 'Total Bs.']], body, startY: 44,
+                            theme: 'grid', headStyles: { fillColor: [30, 58, 95], textColor: 255, fontStyle: 'bold', halign: 'center' },
+                            styles: { fontSize: 9, cellPadding: 2.5, halign: 'center' }, alternateRowStyles: { fillColor: [245, 249, 255] },
+                            foot: [['TOTALES', String(this.monthlyInvoiceData.length),
+                                formatNumber(this.monthlyDailySummary.reduce((a, d) => a + d.totalUSD, 0)),
+                                formatNumber(this.monthlyDailySummary.reduce((a, d) => a + d.totalBs, 0))]],
+                            footStyles: { fillColor: [226, 232, 240], textColor: [30, 41, 59], fontStyle: 'bold' }
+                        });
+                        doc.save(`ventas_mensuales_por_dia_${this.startDate}_a_${this.endDate}.pdf`);
+                        showToast('PDF generado', 'success');
+                    } catch (e) { console.error(e); showToast('Error al generar el PDF', 'error'); }
+                },
+
+                generateMonthlyDetailPDF() {
+                    if (!this.monthlyInvoiceData.length) { showToast('No hay datos para exportar', 'warning'); return; }
+                    try {
+                        const { jsPDF } = window.jspdf;
+                        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+                        this.monthlyReportHeader(doc, 'LISTADO DETALLADO DE FACTURAS');
+                        const body = this.monthlyInvoiceData.map(s => [
+                            formatDate(s.created_at), new Date(s.created_at).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Caracas' }),
+                            s.invoiceLabel, s.customer_name || 'Cliente Anónimo', getPaymentMethodName(s.payment_method),
+                            formatNumber(s.total || 0), formatNumber((s.total || 0) * (s.exchange_rate_used || this.exchangeRate))
+                        ]);
+                        doc.autoTable({
+                            head: [['Fecha', 'Hora', 'Factura', 'Cliente', 'Método de pago', 'Total USD', 'Total Bs.']], body, startY: 44,
+                            theme: 'grid', headStyles: { fillColor: [30, 58, 95], textColor: 255, fontStyle: 'bold', halign: 'center' },
+                            styles: { fontSize: 7.5, cellPadding: 1.8, halign: 'center' }, columnStyles: { 3: { halign: 'left' } },
+                            alternateRowStyles: { fillColor: [245, 249, 255] }
+                        });
+                        const y = doc.lastAutoTable.finalY + 7;
+                        doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+                        doc.text(`Total de facturas: ${this.monthlyInvoiceData.length}`, 14, y);
+                        doc.save(`ventas_mensuales_detalladas_${this.startDate}_a_${this.endDate}.pdf`);
+                        showToast('PDF generado', 'success');
+                    } catch (e) { console.error(e); showToast('Error al generar el PDF', 'error'); }
+                },
+
+                async buildMonthlyExcel(title, sheetName, headers, rows, filename) {
+                    if (!rows.length) { showToast('No hay datos para exportar', 'warning'); return; }
+                    try {
+                        if (typeof ExcelJS === 'undefined') { showToast('La librería de Excel no está cargada', 'error'); return; }
+                        const wb = new ExcelJS.Workbook();
+                        wb.creator = this.userName || 'Sistema'; wb.created = new Date();
+                        const ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: 6 }] });
+                        const last = this.reportType === 'ventas_mensual_resumen' ? 'D' : 'G';
+                        ws.mergeCells(`A1:${last}1`); ws.getCell('A1').value = "D' La Mar Caribe";
+                        ws.getCell('A1').font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF1E3A5F' } };
+                        ws.getCell('A1').alignment = { horizontal: 'center' };
+                        ws.mergeCells(`A2:${last}2`); ws.getCell('A2').value = title;
+                        ws.getCell('A2').font = { bold: true, size: 12 }; ws.getCell('A2').alignment = { horizontal: 'center' };
+                        ws.mergeCells(`A3:${last}3`); ws.getCell('A3').value = `Sucursal: ${this.branchLabel()}`;
+                        ws.getCell('A3').alignment = { horizontal: 'center' };
+                        ws.mergeCells(`A4:${last}4`); ws.getCell('A4').value = `Período: ${formatDate(this.startDate)} al ${formatDate(this.endDate)}`;
+                        ws.getCell('A4').alignment = { horizontal: 'center' };
+                        const head = ws.getRow(6);
+                        headers.forEach((h, i) => {
+                            const c = head.getCell(i + 1); c.value = h; c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } }; c.alignment = { horizontal: 'center' };
+                        });
+                        rows.forEach((r, i) => {
+                            const row = ws.addRow(r); row.eachCell(c => {
+                                c.alignment = { horizontal: 'center', vertical: 'middle' };
+                                c.border = { top: { style: 'thin', color: { argb: 'FFDDDDDD' } }, bottom: { style: 'thin', color: { argb: 'FFDDDDDD' } } };
+                                if (i % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F9FF' } };
+                            });
+                        });
+                        ws.columns = headers.map((h, i) => ({ width: [24, 16, 18, 18, 22, 16, 18][i] || 18 }));
+                        const buffer = await wb.xlsx.writeBuffer();
+                        const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([buffer]));
+                        link.download = filename; document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                        showToast('Excel generado', 'success');
+                    } catch (e) { console.error(e); showToast('Error al generar el Excel', 'error'); }
+                },
+
+                generateMonthlyGroupedExcel() {
+                    const rows = this.monthlyDailySummary.map(d => [d.label, d.count, round2(d.totalUSD), round2(d.totalBs)]);
+                    rows.push(['TOTALES', this.monthlyInvoiceData.length,
+                        round2(this.monthlyDailySummary.reduce((a, d) => a + d.totalUSD, 0)),
+                        round2(this.monthlyDailySummary.reduce((a, d) => a + d.totalBs, 0))]);
+                    return this.buildMonthlyExcel('REPORTE MENSUAL DE VENTAS - FACTURAS POR DÍA', 'Por día',
+                        ['Fecha', 'N.º de facturas', 'Total USD', 'Total Bs.'], rows,
+                        `ventas_mensuales_por_dia_${this.startDate}_a_${this.endDate}.xlsx`);
+                },
+
+                generateMonthlyDetailExcel() {
+                    const rows = this.monthlyInvoiceData.map(s => [
+                        formatDate(s.created_at), new Date(s.created_at).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Caracas' }),
+                        s.invoiceLabel, s.customer_name || 'Cliente Anónimo', getPaymentMethodName(s.payment_method),
+                        round2(s.total || 0), round2((s.total || 0) * (s.exchange_rate_used || this.exchangeRate))
+                    ]);
+                    return this.buildMonthlyExcel('LISTADO DETALLADO DE FACTURAS', 'Detalle facturas',
+                        ['Fecha', 'Hora', 'Factura', 'Cliente', 'Método de pago', 'Total USD', 'Total Bs.'], rows,
+                        `ventas_mensuales_detalladas_${this.startDate}_a_${this.endDate}.xlsx`);
+                },
+
                 generateVentasPDF() {
                     const datos = this.salesData;
                     if (!datos || datos.length === 0) {
