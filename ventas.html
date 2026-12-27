@@ -3865,6 +3865,7 @@
                         this.loadCustomers()
                     ]);
                     this.refreshPendingNotesCount();
+                    this.openNotesFromUrl();
                     this.$watch('selectedCustomer', () => this.onCustomerChange());
                     this.$watch('deliveryType', () => this.watchDeliveryType());
                     // ✅ NUEVO: Mantener deliveryAddress sincronizado con los dropdowns de Delivery
@@ -4626,6 +4627,51 @@
                     this.notesFilter = { status: 'pendiente', q: '' };
                     this.showNotesModal = true;
                     await this.loadNotes();
+                },
+                // 🔗 Abre las notas que llegan desde Notas por Cobrar (?nota=ID o ?notas_cliente=ID).
+                // Solo abre y selecciona: el cobro lo confirma el usuario.
+                async openNotesFromUrl() {
+                    const url = new URL(window.location.href);
+                    const noteId = url.searchParams.get('nota');
+                    const customerKey = url.searchParams.get('notas_cliente');
+                    if (!noteId && !customerKey) return;
+                    // Se limpia la dirección para que al recargar la página no se repita
+                    url.searchParams.delete('nota');
+                    url.searchParams.delete('notas_cliente');
+                    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+                    try {
+                        await this.openNotesModal();
+                        let query = supabase.from('delivery_notes')
+                            .select('*, delivery_note_items(*)')
+                            .eq('branch', this.userBranch)
+                            .eq('status', 'pendiente');
+                        if (noteId) {
+                            query = query.eq('id', noteId);
+                        } else if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(customerKey) || /^\d+$/.test(customerKey)) {
+                            query = query.eq('customer_id', customerKey);
+                        } else {
+                            // Notas sin cliente registrado: el enlace trae el nombre
+                            query = query.is('customer_id', null).eq('customer_name', customerKey);
+                        }
+                        const { data, error } = await query;
+                        if (error) throw error;
+                        if (!data || data.length === 0) {
+                            showToast('No se encontraron notas pendientes para ese enlace', 'warning');
+                            return;
+                        }
+                        const found = data.map(n => ({
+                            ...n,
+                            delivery_note_items: (n.delivery_note_items || []).slice().sort((a, b) => (a.line_no || 0) - (b.line_no || 0))
+                        }));
+                        const ids = found.map(n => n.id);
+                        this.notesList = [...found, ...this.notesList.filter(n => !ids.includes(n.id))]
+                            .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+                        this.notesFilter.q = found[0].customer_name || '';
+                        this.selectedNoteIds = ids;
+                    } catch (err) {
+                        console.error('Error abriendo las notas del enlace:', err);
+                        showToast('No se pudieron abrir las notas del enlace', 'error');
+                    }
                 },
                 closeNotesModal() {
                     this.showNotesModal = false;
