@@ -2852,7 +2852,7 @@
             const cfg = DELIVERY_NOTE_CONFIG, b = INVOICE_CONFIG.business;
             const W = 215.9, mx = 10, xr = W - mx, cw = W - 2 * mx, top = 7;
             const usd = v => '$' + fmtNum(v, 2);
-            const qty = it => (it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : (Number.isInteger(Number(it.quantity)) ? String(it.quantity) : fmtQty(it.quantity)));
+            const qty = it => (it.weighed ? fmtNum(round3(it.quantity), 3) + ' ' + UNIT_LABEL : (Number.isInteger(Number(it.quantity)) ? String(it.quantity) : fmtQty(it.quantity)));
             pdf.setDrawColor(0); pdf.setTextColor(0); pdf.setLineWidth(0.3);
 
             // Encabezado: logo + empresa (izquierda) | título + QR (derecha)
@@ -3023,7 +3023,7 @@
             r.items.forEach(it => {
                 y += 0.5;
                 y = pdfLines(pdf, pdfWrap(pdf, it.name, cw, fs, 'bold'), mx, y, fs, 'bold');
-                row(`${it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : it.quantity} x ${bs(round2(it.price * r.rate))}${it.weighed ? '/' + UNIT_LABEL : ''}`, bs(round2(it.total * r.rate)));
+                row(`${it.weighed ? fmtNum(round3(it.quantity), 3) + ' ' + UNIT_LABEL : it.quantity} x ${bs(round2(it.price * r.rate))}${it.weighed ? '/' + UNIT_LABEL : ''}`, bs(round2(it.total * r.rate)));
             });
             sep();
             y = pdfText(pdf, 'SUBTOTAL:', mx, y, fs, 'bold');
@@ -3224,7 +3224,7 @@
 
             const itemsHtml = r.items.map(it => `
                 <div class="item-name">${e(it.name)}</div>
-                <div class="row"><span>${it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : it.quantity} x ${bs(round2(it.price * r.rate))}${it.weighed ? '/' + UNIT_LABEL : ''}</span><span>${bs(round2(it.total * r.rate))}</span></div>`).join('');
+                <div class="row"><span>${it.weighed ? fmtNum(round3(it.quantity), 3) + ' ' + UNIT_LABEL : it.quantity} x ${bs(round2(it.price * r.rate))}${it.weighed ? '/' + UNIT_LABEL : ''}</span><span>${bs(round2(it.total * r.rate))}</span></div>`).join('');
 
             let paymentHtml = '';
             if (r.type === 'credito') {
@@ -3366,7 +3366,7 @@
             const b = INVOICE_CONFIG.business;
             const e = escapeHtml;
             const usd = v => '$' + fmtNum(v, 2);
-            const qty = it => (it.weighed ? fmtQty(it.quantity) + ' ' + UNIT_LABEL : (Number.isInteger(Number(it.quantity)) ? String(it.quantity) : fmtQty(it.quantity)));
+            const qty = it => (it.weighed ? fmtNum(round3(it.quantity), 3) + ' ' + UNIT_LABEL : (Number.isInteger(Number(it.quantity)) ? String(it.quantity) : fmtQty(it.quantity)));
             const mode = cfg.layout === 'half-letter-pages' ? 'half' : (n.items.length <= cfg.maxRowsStacked ? 'stacked' : 'letter');
             const pageSize = mode === 'half' ? '8.5in 5.5in' : 'letter';
 
@@ -4573,7 +4573,7 @@
                     }));
                     const mappedItems = rawItems.map(it => ({
                         name: it.product_name || productMap.get(String(it.product_id)) || 'Producto',
-                        quantity: Number(it.quantity || 0), weighed: !Number.isInteger(Number(it.quantity)),
+                        quantity: Number(it.quantity || 0), weighed: true,
                         price: Number(it.unit_price || 0), total: Number(it.total || 0)
                     }));
                     return {
