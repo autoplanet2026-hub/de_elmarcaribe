@@ -375,7 +375,8 @@
                                 <p class="text-sm text-gray-600 mb-1">Entrega más antigua</p>
                                 <p class="text-3xl font-extrabold text-gray-900"><span x-text="portfolio.oldest"></span>
                                     <span class="text-base font-semibold text-gray-500"
-                                        x-text="portfolio.oldest === 1 ? 'día' : 'días'"></span></p>
+                                        x-text="portfolio.oldest === 1 ? 'día' : 'días'"></span>
+                                </p>
                                 <p class="text-xs text-gray-500 mt-1 truncate max-w-[220px]"
                                     x-text="portfolio.oldestName || '—'"></p>
                                 <p class="text-xs text-amber-600 font-medium mt-2"><i
@@ -567,7 +568,8 @@
                         <div>
                             <div
                                 class="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
-                                <i class="fas fa-check text-4xl text-green-600"></i></div>
+                                <i class="fas fa-check text-4xl text-green-600"></i>
+                            </div>
                             <p class="text-xl font-bold text-gray-800">¡Todo al día!</p>
                             <p class="text-sm text-gray-500 mt-1">No hay notas de entrega pendientes por cobrar.</p>
                         </div>
@@ -941,7 +943,7 @@
         function initials(name) { return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; }
         function qtyText(it) {
             const q = Number(it.quantity);
-            return it.weighed ? q.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' kg' : (Number.isInteger(q) ? String(q) : q.toLocaleString('es-VE', { maximumFractionDigits: 3 }));
+            return it.weighed ? q.toLocaleString('es-VE', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' kg' : (Number.isInteger(q) ? String(q) : q.toLocaleString('es-VE', { maximumFractionDigits: 3 }));
         }
         function bucketOf(key) { return AGING.find(b => b.key === key) || AGING[0]; }
         function bucketForDays(d) { return AGING.find(b => d >= b.min && d <= b.max) || AGING[AGING.length - 1]; }
